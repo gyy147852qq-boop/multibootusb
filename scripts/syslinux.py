@@ -151,7 +151,7 @@ def syslinux_default(usb_disk):
         win_usb_disk_no = get_physical_disk_number(usb_disk)
         _windd = resource_path(os.path.join("data", "tools", "dd", "dd.exe"))
         _input = "if=" + mbr_bin
-        _output = 'of=\\\.\\physicaldrive' + str(win_usb_disk_no)
+        _output = r'of=\\.\physicaldrive' + str(win_usb_disk_no)
         mbr_install_cmd = _windd + ' ' + _input + ' ' + _output + ' count=1'
 
 
@@ -332,7 +332,7 @@ def syslinux_distro_dir(usb_disk, iso_link, distro):
                                         distro_sys_install_bs)
             elif platform.system() == "Windows":
                 syslinux_path = resource_path(os.path.join(multibootusb_host_dir(), "syslinux", "bin")) + \
-                                "\syslinux" + config.syslinux_version + ".exe"
+                                r"\syslinux" + config.syslinux_version + ".exe"
                 distro_syslinux_install_dir = "/" + distro_syslinux_install_dir.replace("\\", "/")
                 distro_sys_install_bs = distro_sys_install_bs.replace("/", "\\")
                 sys_cmd = [syslinux_path] + options + \

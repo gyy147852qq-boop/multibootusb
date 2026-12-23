@@ -27,23 +27,23 @@ python_version = sys.version
 _platform = platform.platform()
 print('Using python version ', python_version, 'on platform', _platform)
 
-# Had trouble in importing scripts directory. Had to add few lines below to ensure it works on source as well as
-# post install
+# Import the package. Never swallow the real ImportError: hiding it turns a
+# missing dependency into a confusing NameError further down.
 try:
     from scripts.mbusb_cli import *
     from scripts import admin
     from scripts import gen
     from scripts import config
     from scripts import osdriver
-except ImportError:
-    try:
-        from .scripts.mbusb_cli import *
-        from .scripts import admin
-        from .scripts import gen
-        from .scripts import config
-        from .scripts import osdriver
-    except ImportError:
-        import scripts
+except ImportError as exc:
+    sys.stderr.write(
+        "MultiBootUSB failed to load its Python dependencies: {0}\n"
+        "Install them first, for example:\n"
+        "    python -m pip install -e .\n"
+        "On Linux also install the system packages: python3-dbus, 7zip, parted, mtools, util-linux.\n"
+        .format(exc)
+    )
+    raise SystemExit(1)
 
 gui = True
 uninstall = False
@@ -137,10 +137,6 @@ def start_gui():
 
 
 if __name__ == '__main__':
-    if platform.system() == 'Windows':
-        if not admin.isUserAdmin():
-            admin.runAsAdmin()
-            sys.exit(0)
     try:
         opts, args = getopt.getopt(
             sys.argv[1:], 'i:t:yvhcudrsp:',
@@ -188,6 +184,12 @@ if __name__ == '__main__':
             '''
 
 def main():
+
+    # Elevate only after option parsing so -h and -v work without UAC.
+    if platform.system() == 'Windows':
+        if not admin.isUserAdmin():
+            admin.runAsAdmin()
+            sys.exit(0)
 
     if config.debug is True:
         from scripts.debug import colors

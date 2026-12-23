@@ -6,14 +6,19 @@
 # Licence:  This file is a part of multibootusb package. You can redistribute it or modify
 # under the terms of GNU General Public License, v.2 or above
 
-from distutils.core import setup
-#from setuptools import setup, find_packages
+from setuptools import setup
 import os
-from scripts.gen import mbusb_version
-import shutil
 
 
-Version = mbusb_version()
+def read_version():
+    """Read data/version.txt directly so building does not import the package."""
+    version_file = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                'data', 'version.txt')
+    with open(version_file, 'r') as f:
+        return f.read().strip()
+
+
+Version = read_version()
 
 
 def get_data(_dir):
@@ -47,14 +52,20 @@ def root_files(_dir):
 setup(
     name='multibootusb',
     version=Version,
+    python_requires='>=3.9',
     packages=['scripts', 'scripts.pyudev', 'scripts.pyudev.device', 'scripts.pyudev._ctypeslib', 'scripts.pyudev._os',
               'scripts.gui', 'scripts.progressbar'],
     # packages=find_packages(),
     include_package_data=True,
     scripts=['multibootusb', 'multibootusb-pkexec'],
-    platforms=['Linux'],
+    platforms=['Linux', 'Windows'],
     url='http://multibootusb.org/',
     license='General Public License (GPL)',
+    install_requires=[
+        'PyQt5>=5.15',
+        'wmi; sys_platform == "win32"',
+        'pywin32; sys_platform == "win32"',
+    ],
     author='Sundar',
     author_email='feedback.multibootusb@gmail.com',
     description='Create multi boot live Linux on a USB disk...',

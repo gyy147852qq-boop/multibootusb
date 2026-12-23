@@ -1,3 +1,9 @@
+> **Maintenance notice (2026-12):** the original `multibootusb.org` domain has expired
+> and is no longer controlled by this project - do not download installers from it.
+> This repository is maintained by the community. Build and run from source:
+> `python -m pip install -e .` then `python multibootusb`.
+> On Linux also install `python3-dbus`, `7zip`, `parted`, `mtools`, `util-linux`.
+
 
 
 ### Only limited instructions are provided here. For detailed instruction please refer [User guide ](http://multibootusb.org/page_guide/)

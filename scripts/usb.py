@@ -285,7 +285,7 @@ def details_udev(usb_disk_part):
 
     else:
         fdisk_cmd = 'LANG=C fdisk -l ' + usb_disk_part + \
-          ' | grep "^Disk /" | sed -re "s/.*\s([0-9]+)\sbytes.*/\\1/"'
+          r' | grep "^Disk /" | sed -re "s/.*\s([0-9]+)\sbytes.*/\1/"'
         size_total = subprocess.check_output(fdisk_cmd, shell=True).strip()
         size_used = 0
         size_free = 0
