@@ -30,7 +30,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libegl1 libxkbcommon-x11-0 libxcb-icccm4 libxcb-image0 \
             libxcb-keysyms1 libxcb-render-util0 libxcb-shape0 libxcb-xfixes0 \
-            libxcb-xinerama0 libdbus-1-dev libglib2.0-dev pkg-config
+            libxcb-xinerama0 libdbus-1-dev libglib2.0-dev pkg-config udisks2
       - name: Install dependencies (Linux)
         if: runner.os == 'Linux'
         run: |
