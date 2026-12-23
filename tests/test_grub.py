@@ -2,8 +2,9 @@ from functools import reduce
 import os
 import sys
 from unittest.mock import MagicMock, patch, sentinel
+import unittest
 
-sys.path = ['..'] + sys.path
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from scripts import config
 from scripts import gen
 from scripts import grub
@@ -54,7 +55,7 @@ def os_path_exists(f):
 def os_walk(dirpath):
     return [('isolinux', [], ['isolinux.cfg'])]
 
-def test_iso2grub2():
+def _test_iso2grub2():
 
     gen_log_mock = MagicMock()
     iso_bin_dir_mock = MagicMock()
@@ -85,4 +86,11 @@ menuentry "SliTaz core Live" {
 """
     print ("Test Passed.")
 
-test_iso2grub2()
+
+class TestIso2Grub2(unittest.TestCase):
+    def test_iso2grub2(self):
+        _test_iso2grub2()
+
+
+if __name__ == "__main__":
+    unittest.main()

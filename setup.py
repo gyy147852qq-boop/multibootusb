@@ -59,7 +59,7 @@ setup(
     include_package_data=True,
     scripts=['multibootusb', 'multibootusb-pkexec'],
     platforms=['Linux', 'Windows'],
-    url='http://multibootusb.org/',
+    url='https://github.com/gyy147852qq-boop/multibootusb',
     license='General Public License (GPL)',
     install_requires=[
         'PyQt5>=5.15',

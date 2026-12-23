@@ -1,8 +1,9 @@
+import os
 import sys
 import unittest
 from unittest.mock import MagicMock as MM, patch, mock_open
 
-sys.path = ['..'] + sys.path
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from scripts import distro
 from scripts import gen
 
