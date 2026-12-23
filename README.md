@@ -74,7 +74,37 @@ python multibootusb -c -s -t G:
 
 Run `python multibootusb -h` for the full option list.
 
+## Build a standalone Windows executable
+
+Releases ship as a self-contained Windows bundle built with PyInstaller (onedir layout plus
+`data/` payload, zipped). Build it yourself from a checkout on Windows:
+
+```powershell
+python -m pip install -e .
+python -m pip install pyinstaller
+python packaging/build_windows.py
+```
+
+What the script does:
+
+- builds `packaging/multibootusb.spec` into `dist\multibootusb\` (runnable folder, entry point
+  `dist\multibootusb\multibootusb.exe`, `data\` bundled inside `_internal\data`)
+- smoke-tests the fresh executable with `-v` and checks the reported version
+- writes `dist/multibootusb-<version>-windows-x64.zip` and a matching `.sha256` checksum file
+
+Notes:
+
+- The executable embeds a `requireAdministrator` manifest (`uac_admin`), matching how the app
+  writes to USB disks. Unzip the archive first, then launch `multibootusb.exe`.
+- `console=True` is kept so that CLI options (`-c`, `-h`, `-v`) still work from a terminal; a
+  GUI launch shows one console window behind the main window.
+- If you invoke PyInstaller yourself (`pyinstaller packaging/multibootusb.spec`), make sure
+  no unrelated `PYTHONPATH` is set, otherwise PyQt5 plugin discovery can pick the wrong prefix.
+- GitHub Actions builds the same bundle on every push (job `build-windows`) and uploads it as
+  the `multibootusb-windows-x64` workflow artifact.
+
 ## Tests
+
 
 ```bash
 python -m unittest discover -s tests -v
@@ -96,6 +126,7 @@ The GitHub Actions CI runs this suite on Windows and Linux across Python 3.9, 3.
   - absorbed upstream PR #539 (Ubuntu live-server GRUB menu) and #542 (Finnix GRUB menu)
   - removed Python 3.13 `SyntaxWarning`s; added GitHub Actions CI
   - README rewritten; dead `multibootusb.org` links removed
+  - reproducible Windows packaging via PyInstaller (`packaging/multibootusb.spec`, `packaging/build_windows.py`)
 - Please open issues and pull requests on the fork:
   <https://github.com/gyy147852qq-boop/multibootusb/issues>
 

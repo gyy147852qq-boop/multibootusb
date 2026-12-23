@@ -30,6 +30,10 @@ var/
 #  before PyInstaller builds the exe, so as to inject date/other infos into it.
 *.manifest
 *.spec
+!packaging/*.spec
+
+# Runtime log written to the working directory
+multibootusb.log
 
 # Installer logs
 pip-log.txt
