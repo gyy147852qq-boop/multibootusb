@@ -198,18 +198,23 @@ def main():
 
     if gui is False:
         check_admin()
-        if uninstall is True and config.usb_disk != '':
+        # config.image_path / config.usb_disk default to None, not '', so check
+        # for both sentinels; otherwise "-c" without enough options falls
+        # through to cli_install_distro() with a missing image or target.
+        image_path_given = config.image_path not in ('', None)
+        usb_disk_given = config.usb_disk not in ('', None)
+        if uninstall is True and usb_disk_given:
             cli_uninstall_distro()
-        elif uninstall is True and config.usb_disk == '':
+        elif uninstall is True and not usb_disk_given:
             log('\nYou must provide \'-t\' option to point to your USB disk for uninstalling a distro.\n'
                 'See the usage example below.')
             usage()
-        elif config.image_path == '' and config.usb_disk == '':
+        elif not image_path_given and not usb_disk_given:
             log('\nNo option provided. See the usage below.')
             usage()
-        elif config.cli_syslinux is True and config.usb_disk != '':
+        elif config.cli_syslinux is True and usb_disk_given:
             cli_install_syslinux()
-        elif config.image_path == '' or config.usb_disk == '':
+        elif not image_path_given or not usb_disk_given:
             log('\nOptions \'-i\' and \'-t\' must be supplied together. See the usage below.')
             usage()
         elif config.cli_dd is True:

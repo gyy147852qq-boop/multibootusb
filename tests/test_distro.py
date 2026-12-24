@@ -1,5 +1,6 @@
 import os
 import sys
+import tempfile
 import unittest
 from unittest.mock import MagicMock as MM, patch, mock_open
 
@@ -187,5 +188,106 @@ class ModernDistroDetection(unittest.TestCase):
                          'debian')
 
 
+
+class StrictDetectionTests(unittest.TestCase):
+    """perform_strict_detections inspects files in the cfg staging dir."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+
+    def write(self, relpath, content):
+        path = os.path.join(self.tmp.name, *relpath.split('/'))
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, 'wb') as f:
+            f.write(content)
+
+    def test_wifislax_menu_is_detected(self):
+        self.write('boot/syslinux/menu/vesamenu.cfg',
+                   b'MENU LABEL Wifislax64 Live\n')
+        self.assertEqual(
+            distro.perform_strict_detections(self.tmp.name, []), 'wifislax')
+
+    def test_salix_main_menu_is_detected(self):
+        self.write('boot/menus/mainmenu.cfg', b'MENU LABEL SALIX LIVE\n')
+        self.assertEqual(
+            distro.perform_strict_detections(self.tmp.name, []), 'salix-live')
+
+    def test_grml_vesamenu_is_detected_case_insensitively(self):
+        self.write('boot/isolinux/vesamenu.cfg',
+                   b'MENU TITLE  Grml - Live Linux\n')
+        self.assertEqual(
+            distro.perform_strict_detections(self.tmp.name, []), 'grml')
+
+    def test_missing_files_return_none(self):
+        self.assertIsNone(
+            distro.perform_strict_detections(self.tmp.name, []))
+
+    def test_strict_detection_takes_precedence_over_file_list(self):
+        self.write('boot/syslinux/menu/vesamenu.cfg',
+                   b'MENU LABEL Wifislax64 Live\n')
+        with patch('scripts.iso.isolinux_bin_exist', MM(return_value=False)), \
+             patch('scripts._7zip.list_iso',
+                   MM(return_value=['casper/vmlinuz', 'boot/grub/grub.cfg'])):
+            self.assertEqual(
+                distro.distro(self.tmp.name, 'image.iso'), 'wifislax')
+
+
+class CfgScanningTests(unittest.TestCase):
+    """Walk a real temp cfg dir; only ISO probing is mocked."""
+
+    def detect(self, files, iso_link='image.iso', file_list=None):
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, content in files:
+                with open(os.path.join(tmp, name), 'w',
+                          encoding='utf-8') as f:
+                    f.write(content)
+            with patch('scripts.iso.isolinux_bin_exist',
+                       MM(return_value=False)), \
+                 patch('scripts._7zip.list_iso',
+                       MM(return_value=file_list or [])):
+                return distro.distro(tmp, iso_link)
+
+    def test_i18n_cfg_is_skipped_for_salix(self):
+        # '(acentos)' contains 'centos'; i18n.cfg must not trigger centos.
+        self.assertEqual(
+            self.detect([('i18n.cfg',
+                          'MENU LABEL English US (acentos)\n')]),
+            'memdisk_iso')
+
+    def test_non_cfg_files_are_ignored(self):
+        self.assertEqual(
+            self.detect([('README.md', 'boot=casper')]), 'memdisk_iso')
+
+    def test_txt_and_lst_files_are_scanned(self):
+        self.assertEqual(
+            self.detect([('readme.txt', 'BOOT=CASPER\n')]), 'ubuntu')
+        self.assertEqual(
+            self.detect([('menu.lst',
+                          'linux /arch/boot/x86_64/vmlinuz-linux'
+                          ' ARCHISOSEARCHUUID=2024-10-01\n')]),
+            'arch')
+
+    def test_fedora_label_root(self):
+        self.assertEqual(
+            self.detect([('grub.cfg',
+                          'append root=live:LABEL=Fedora-41 rd.live.image'
+                          ' quiet\n')]),
+            'fedora')
+
+    def test_img_extension_is_memdisk_img(self):
+        self.assertEqual(self.detect([], iso_link='floppy.img'),
+                         'memdisk_img')
+
+    def test_unknown_extension_without_match_returns_none(self):
+        self.assertIsNone(self.detect([], iso_link='archive.bin'))
+
+    def test_file_list_detection_is_case_insensitive(self):
+        self.assertEqual(
+            distro.detect_iso_from_file_list(['CasPer/VmlinuZ']), 'ubuntu')
+        self.assertEqual(
+            distro.detect_iso_from_file_list(
+                ['ARCH/Boot/x86_64/VMlinuz-linux']), 'arch')
+        self.assertIsNone(distro.detect_iso_from_file_list(['random.bin']))
 if __name__ == '__main__':
     unittest.main()

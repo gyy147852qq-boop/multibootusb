@@ -34,6 +34,9 @@ class PartitionNotMounted(Exception):
 
     def __init__(self, partition):
         self.message = 'Partition is not mounted: {}'.format(partition)
+        # Populate Exception.args so str(e) carries the message; callers log
+        # str(e) and would otherwise print an empty line.
+        super(PartitionNotMounted, self).__init__(self.message)
 
 
 def is_block(usb_disk):
