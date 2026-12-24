@@ -339,5 +339,38 @@ class KeywordMisdetectionTests(unittest.TestCase):
             self.assertEqual(
                 self.detect([('isolinux.cfg', kw + '\n')]), 'slitaz')
 
+class KeywordScanOrderTests(unittest.TestCase):
+    """Regression tests for upstream issue #503."""
+
+    def detect(self, order, files):
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, content in files:
+                with open(os.path.join(tmp, name), 'w',
+                          encoding='utf-8') as f:
+                    f.write(content)
+            walk_result = [(tmp, [], [files[i][0] for i in order])]
+            with patch('scripts.iso.isolinux_bin_exist',
+                       MM(return_value=True)), \
+                 patch('scripts._7zip.list_iso',
+                       MM(return_value=['isolinux/isolinux.bin'])), \
+                 patch('os.walk', MM(return_value=walk_result)):
+                return distro.distro(tmp, 'clonezilla-live.iso')
+
+    def test_boot_live_not_shadowed_by_redhat_mention(self):
+        # #503: Clonezilla/GParted cfg files mention Red Hat in one file
+        # while syslinux.cfg carries 'boot=live'. Detection must not depend
+        # on the os.walk() order of the extracted cfg files.
+        files = [
+            ('readme.txt', 'Based on redhat and Debian\n'),
+            ('syslinux.cfg',
+             'append initrd=/live/initrd.img boot=live union=overlay\n'),
+        ]
+        for order in ((0, 1), (1, 0)):
+            self.assertEqual(self.detect(order, files), 'debian')
+
+    def test_redhat_only_file_is_still_redhat(self):
+        files = [('isolinux.cfg', 'KERNEL vmlinuz\nMENU redhat\n')]
+        self.assertEqual(self.detect((0,), files), 'redhat')
+
 if __name__ == '__main__':
     unittest.main()

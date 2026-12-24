@@ -1,5 +1,7 @@
 Unreleased
 ----------
+* distro: match keyword rules against all extracted cfg/txt/lst files before returning, so a generic keyword such as "redhat" in one file no longer shadows a specific rule (e.g. debian boot=live) in another because of the os.walk() file order; fixes Clonezilla and GParted being detected as redhat on Windows (#503)
+* tests: cover cfg keyword detection for both file walk orders and keep the single-file redhat case (#503)
 * setup: install the missing mboot.c32 and plpbt files together with the other data/multibootusb resources (list the whole top-level directory in data_files instead of enumerating single files), so installed packages include the COM32 module ReactOS needs and the Plop boot manager binary instead of failing to boot (#413)
 * tests: check that setup.py installs every top-level data/multibootusb file (including mboot.c32 and plpbt) and keeps the grub resources installed (#413)
 * grub: quote menuentry titles and path arguments containing spaces (escaping embedded single quotes) in the GRUB configs we generate or rewrite, so ISOs such as `ubuntu-18.04_LTS amd64.iso` boot instead of being truncated at the first space in grub.cfg, generated loopback.cfg, memdisk/raw-ISO entries and rewritten distro GRUB configs (#422)

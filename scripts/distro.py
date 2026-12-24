@@ -158,6 +158,7 @@ def distro(iso_cfg_ext_dir, iso_link, expose_exception=False):
     # avoid removal to not alter the behaviour.
     fallback_match = None
     if platform.system() == "Linux" or platform.system() == "Windows":
+        contents = []
         for path, subdirs, files in os.walk(iso_cfg_ext_dir):
             for name in files:
                 name_lower = name.lower()
@@ -176,20 +177,26 @@ def distro(iso_cfg_ext_dir, iso_link, expose_exception=False):
                 except IOError:
                     log("Read Error on %s." % name)
                     continue
+                contents.append((name_lower, string.lower()))
 
-                for distro_, predicate in test_vector:
-                    predicates = [predicate] if callable(predicate) \
-                                 else predicate
-                    if all( p(name_lower, string.lower(), iso_file_list_lower,
-                              v_isolinux_bin_exists) for p in predicates ):
-                        return distro_
+        # Matching is rule first, file second: a generic keyword found in
+        # one file must not shadow a more specific rule matched by another
+        # file, regardless of the os.walk() order (issue #503).
+        for distro_, predicate in test_vector:
+            predicates = [predicate] if callable(predicate) \
+                         else predicate
+            for name_lower, string in contents:
+                if all( p(name_lower, string, iso_file_list_lower,
+                          v_isolinux_bin_exists) for p in predicates ):
+                    return distro_
 
-                for distro_, predicate in fallback_vector:
-                    predicates = [predicate] if callable(predicate) \
-                                 else predicate
-                    if all( p(name_lower, string.lower(), iso_file_list_lower,
-                              v_isolinux_bin_exists) for p in predicates ):
-                        fallback_match = distro_
+        for distro_, predicate in fallback_vector:
+            predicates = [predicate] if callable(predicate) \
+                         else predicate
+            for name_lower, string in contents:
+                if all( p(name_lower, string, iso_file_list_lower,
+                          v_isolinux_bin_exists) for p in predicates ):
+                    fallback_match = distro_
 
         if fallback_match:
             return fallback_match
