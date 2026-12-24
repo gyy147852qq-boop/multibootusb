@@ -1,5 +1,7 @@
 Unreleased
 ----------
+* imager: fix Linux dd progress not filling the bar (#400): run dd with LC_ALL=C/LANG=C so status lines stay in English, parse GNU dd progress records robustly (ignoring localized or non-progress lines, clamping to 0-100%, safe on empty images) and always report 100% once dd finishes successfully
+* tests: cover dd progress parsing, C-locale environment injection and 100% reporting on success
 * gui: honour MULTIBOOTUSB_EDITOR / VISUAL / EDITOR when editing syslinux.cfg; under sudo/root skip desktop launchers (xdg-open, gedit, kate, kwrite) that refuse to run as root and use a terminal editor (nano, vim, ...) or terminal emulator instead; launch editors with an argument list rather than shell=True (#484)
 * tests: cover editor selection (env override, root vs normal user, TTY/terminal emulator, paths with spaces/quotes) and the GUI edit flow
 * iso: detect El Torito bootable images that have no MBR signature (e.g. DSLinux, #113)

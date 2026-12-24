@@ -4,12 +4,52 @@ import logging.handlers
 import os
 import platform
 import queue
+import re
 import shutil
 import signal
 import subprocess
 import sys
 import tempfile
 import time
+
+# GNU dd prints a progress record on stderr when it receives SIGUSR1.  The
+# signal only exists on POSIX; keep this module importable on Windows (#400).
+DD_STATUS_SIGNAL = getattr(signal, 'SIGUSR1', None)
+
+# GNU dd status line in the C locale, e.g.
+#   '1048576 bytes (1.0 MB, 1.0 MiB) copied, 0.12 s, 8.7 MB/s'
+#   '1048576 bytes copied, 0.12 s, 8.7 MB/s'
+# or a short '1048576 bytes copied'.
+_DD_PROGRESS_RE = re.compile(r'^\s*(\d+)\s+bytes\b')
+
+
+def parse_dd_progress(line, total_bytes):
+    """Return copy progress in percent for a GNU dd status line (#400).
+
+    Returns None when *line* is not an (untranslated) dd progress record,
+    e.g. an error message, a 'records in/out' line or a localized status
+    line, and when *total_bytes* is not a positive number.
+    """
+    if isinstance(line, bytes):
+        line = line.decode('utf-8', errors='replace')
+    if not isinstance(line, str) or not line:
+        return None
+    try:
+        total = float(total_bytes)
+    except (TypeError, ValueError):
+        return None
+    if total <= 0:
+        return None
+    match = _DD_PROGRESS_RE.match(line)
+    if match is None:
+        return None
+    bytes_copied = int(match.group(1))
+    percentage = bytes_copied / total * 100.0
+    if percentage <= 0:
+        return 0.0
+    if percentage >= 100:
+        return 100.0
+    return percentage
 
 if platform.system() == 'Windows':
     import wmi
@@ -276,8 +316,13 @@ class Base:
         output_lines = [output_q.get() for i in range(output_q.qsize())]
         for l in output_lines:
             log('dd: ' + l)
-        return self.dd_iso_image_interpret_result(
+        result = self.dd_iso_image_interpret_result(
             dd_process.returncode, output_lines)
+        if result is None:
+            # dd does not necessarily emit a final progress record before
+            # exiting; make sure the bar always reaches 100% on success (#400)
+            gui_update(100.0)
+        return result
 
 class Windows(Base):
 
@@ -359,29 +404,41 @@ class Linux(Base):
         cmd_vec.append('oflag=sync')
 
     def add_dd_iso_image_popen_args(self, dd_iso_image_popen_args):
-        pass
+        # Force GNU dd to emit untranslated status lines (e.g. "123456 bytes
+        # (123 kB, 123 KiB) copied") so the progress parser can read them
+        # regardless of the user's locale (#400).
+        env = dd_iso_image_popen_args.get('env')
+        env = dict(os.environ if env is None else env)
+        env['LC_ALL'] = 'C'
+        env['LANG'] = 'C'
+        dd_iso_image_popen_args['env'] = env
 
     def dd_iso_image_readoutput(self, dd_process, gui_update, in_file_size,
                                 output_q):
         # If this time delay is not given, the Popen does not execute
         # the actual command
         time.sleep(0.1)
-        dd_process.send_signal(signal.SIGUSR1)
+        if DD_STATUS_SIGNAL is not None:
+            try:
+                dd_process.send_signal(DD_STATUS_SIGNAL)
+            except ProcessLookupError:
+                # dd has already exited; fall through and drain stderr
+                pass
         dd_process.stderr.flush()
         while True:
             time.sleep(0.1)
-            out_error = dd_process.stderr.readline().decode('utf-8', errors='replace')
-            if out_error:
-                if 'bytes' in out_error:
-                    bytes_copied = float(out_error.split(' ', 1)[0])
-                    gui_update( bytes_copied / in_file_size * 100. )
-                    break
-                if 15 < output_q.qsize():
-                    output_q.get()
-                output_q.put(out_error.rstrip())
-            else:
+            raw_output = dd_process.stderr.readline()
+            if not raw_output:
                 # stderr is closed
                 break
+            out_error = raw_output.decode('utf-8', errors='replace')
+            percentage = parse_dd_progress(out_error, in_file_size)
+            if percentage is not None:
+                gui_update(percentage)
+                break
+            if 15 < output_q.qsize():
+                output_q.get()
+            output_q.put(out_error.rstrip())
 
     def dd_iso_image_interpret_result(self, returncode, output_list):
         return None if returncode==0 else '\n'.join(output_list)
