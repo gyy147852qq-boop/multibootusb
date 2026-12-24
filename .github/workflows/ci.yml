@@ -79,7 +79,8 @@ jobs:
           }
       - name: Build Windows bundle
         run: |
-          .venv\Scripts\python.exe packaging/build_windows.py      - name: Upload Windows bundle
+          .venv\Scripts\python.exe packaging/build_windows.py
+      - name: Upload Windows bundle
         uses: actions/upload-artifact@v4
         with:
           name: multibootusb-windows-x64
