@@ -1,5 +1,7 @@
 Unreleased
 ----------
+* grub: quote menuentry titles and path arguments containing spaces (escaping embedded single quotes) in the GRUB configs we generate or rewrite, so ISOs such as `ubuntu-18.04_LTS amd64.iso` boot instead of being truncated at the first space in grub.cfg, generated loopback.cfg, memdisk/raw-ISO entries and rewritten distro GRUB configs (#422)
+* tests: cover GRUB quoting for ISO names and paths with spaces, single quotes and backslashes, and verify syslinux configs stay unquoted (#422)
 * grub: resolve relative kernel/initrd paths against the distribution's ancestor directories when converting syslinux configs to loopback.cfg, so nested isolinux setups such as archiso/BlackArch no longer boot with "invalid file name ... you need to load the kernel first" (#467)
 * tests: cover kernel/initrd path resolution in generated loopback.cfg (#467)
 * docs: document QEMU as an optional dependency for the GUI test-boot actions (#553), describe the supported distributions (#477), and add docs/adding-distros.md, docs/translations.md and docs/binary-assets.md (#509, #481, #225); fix the "responsile" typo in the ISO Imager warning in both the .ui and generated Python files (#523, #567)

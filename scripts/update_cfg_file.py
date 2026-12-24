@@ -37,7 +37,29 @@ def dont_require_tweaking(fname, content, match_start, match_end):
         content[match_start-4:match_start+1] == 'init='):
         return True
 
-def fix_abspath_r(pattern, string, install_dir, iso_name, kept_paths):
+def _is_grub_config(config_fname, install_dir=None):
+    """Return True when config_fname looks like a GRUB script config file.
+
+    GRUB splits words on whitespace, so rewritten paths need GRUB quoting.
+    Syslinux configs use a different syntax and must not get GRUB quotes.
+    """
+    name = (config_fname or '').replace('\\', '/')
+    if install_dir:
+        prefix = install_dir.replace('\\', '/').rstrip('/') + '/'
+        if name.lower().startswith(prefix.lower()):
+            name = name[len(prefix):]
+    parts = [p.lower() for p in name.split('/') if p]
+    if not parts:
+        return False
+    base = parts[-1]
+    if base == 'loopback.cfg' or (base.startswith('grub') and
+                                  base.endswith('.cfg')):
+        return True
+    return any(p in ('grub', 'grub2') for p in parts[:-1])
+
+
+def fix_abspath_r(pattern, string, install_dir, iso_name, kept_paths,
+                  quote_paths=False):
     """Return a list of tuples consisting of 'string' with replaced path and a bool representing if /boot/ was prepended in the expression."""
     m = pattern.search(string)
     if not m:
@@ -49,7 +71,7 @@ def fix_abspath_r(pattern, string, install_dir, iso_name, kept_paths):
         return [(string[:start] + prologue + '/' + specified_path,
                  '/%s is kept as is.' % specified_path)] \
                 + fix_abspath_r(pattern, string[end:], install_dir, iso_name,
-                                kept_paths)
+                                kept_paths, quote_paths)
 
     # See if a path that has 'boot/' prepended is a better choice.
     # E.g. Debian debian-live-9.4.0-amd64-cinnamon has a loopback.cfg
@@ -82,19 +104,24 @@ def fix_abspath_r(pattern, string, install_dir, iso_name, kept_paths):
             kept_paths.append(specified_path)
         selected_path, fixed = specified_path, False
 
-    out = string[:start] + prologue + '/multibootusb/' + iso_name + '/' \
-          + selected_path.replace('\\', '/')
+    rewritten_path = '/multibootusb/' + iso_name + '/' \
+                     + selected_path.replace('\\', '/')
+    if quote_paths:
+        rewritten_path = grub.quote_grub_path(rewritten_path)
+    out = string[:start] + prologue + rewritten_path
     return [(out, fixed)] \
         + fix_abspath_r(pattern, string[end:], install_dir, iso_name,
-                        kept_paths)
+                        kept_paths, quote_paths)
 
 def fix_abspath(string, install_dir, iso_name, config_fname):
     """Rewrite what appear to be a path within 'string'. If a file does not exist with specified path, one with '/boot' prepended is tried."""
 
+    quote_paths = _is_grub_config(config_fname, install_dir)
     path_expression = re.compile(r'([ \t=,])/(.*?)((?=[,|\s*])|$)')
     kept_paths = []
     chunks = fix_abspath_r(
-        path_expression, string, install_dir, iso_name,  kept_paths)
+        path_expression, string, install_dir, iso_name, kept_paths,
+        quote_paths)
     if len(kept_paths)==1:
         log("In '%s', '/%s' is kept as is though it does not exist."
             % (config_fname, kept_paths[0]))
@@ -106,6 +133,11 @@ def fix_abspath(string, install_dir, iso_name, config_fname):
             log('  /' + kept_path)
     tweaked_chunks = [c for c in chunks if c[1]]
     if len(tweaked_chunks) == 0:
+        if quote_paths:
+            def _quoted_path(m):
+                return m.group(1) + grub.quote_grub_path(
+                    '/multibootusb/' + iso_name + '/' + m.group(2))
+            return path_expression.sub(_quoted_path, string)
         # Fallback to the legacy implementation so that
         # this tweak brings as little breakage as possible.
         replace_text = r'\1/multibootusb/' + iso_name + '/'

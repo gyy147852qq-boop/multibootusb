@@ -22,7 +22,8 @@ def pc_tool_config(syslinux=True, grub=False):
         return """KERNEL /system/stage1
 APPEND initrd=/system/stage2 root=/dev/ram0 rw rdinit=/linuxrc video=vesa:ywrap,mtrr vga=0x303 loglevel=0 splash boot=cdrom\n"""
     elif grub is True:
-        return """menuentry """ + iso.iso_basename(config.image_path) + """ {
+        from .grub import quote_grub_arg
+        return """menuentry """ + quote_grub_arg(iso.iso_basename(config.image_path)) + """ {
 linux /system/stage1 root=/dev/ram0 rw rdinit=/linuxrc video=vesa:ywrap,mtrr vga=0x303 loglevel=0 splash boot=cdrom
 initrd /system/stage2\n}"""
 
@@ -44,7 +45,8 @@ def rising(syslinux=True, grub=False):
     :return: 
     """
     if grub is True:
-        return """menuentry """ + iso.iso_basename(config.image_path) + """ {
+        from .grub import quote_grub_arg
+        return """menuentry """ + quote_grub_arg(iso.iso_basename(config.image_path)) + """ {
 linux /multibootusb/linux/boot/isolinux/vmlinuz lang=us ramdisk_size=100000 init=/etc/init apm=power-off pnpbios=off vga=0x314 nomce quiet BOOT_IMAGE=rising 
 initrd /multibootusb/linux/boot/isolinux/ravroot.gz\n}"""
 
@@ -66,10 +68,14 @@ def memdisk_iso_cfg(syslinux=True, grub=False):
         'INITRD /multibootusb/' + iso.iso_basename(config.image_path) + '/' + iso.iso_name(config.image_path) + '\n' \
         'APPEND iso vmalloc=' + str(avl_mem) + 'M\n'
     elif grub is True:
-        menu_entry = '    search --set -f /multibootusb/' + iso.iso_basename(config.image_path) + '/' + iso.iso_name(config.image_path) + '\n' \
-                     '    menuentry ' + iso.iso_basename(config.image_path) + ' {\n' \
+        from .grub import quote_grub_arg, quote_grub_path
+        iso_base = iso.iso_basename(config.image_path)
+        iso_path = quote_grub_path(
+            '/multibootusb/' + iso_base + '/' + iso.iso_name(config.image_path))
+        menu_entry = '    search --set -f ' + iso_path + '\n' \
+                     '    menuentry ' + quote_grub_arg(iso_base) + ' {\n' \
                      '    linux16 /multibootusb/memdisk iso vmalloc=' + str(avl_mem) + 'M\n' \
-                     '    initrd16 /multibootusb/' + iso.iso_basename(config.image_path) + '/' + iso.iso_name(config.image_path) + '\n' \
+                     '    initrd16 ' + iso_path + '\n' \
                      '}\n'
 
     return menu_entry
@@ -92,10 +98,14 @@ def memdisk_img_cfg(syslinux=True, grub=False):
         'INITRD /multibootusb/' + iso.iso_basename(config.image_path) + '/' + iso.iso_name(config.image_path) + '\n' \
         'APPEND raw vmalloc=' + str(avl_mem) + 'M\n'
     elif grub is True:
-        menu_entry = '    search --set -f /multibootusb/' + iso.iso_basename(config.image_path) + '/' + iso.iso_name(config.image_path) + '\n' \
-                     '    menuentry ' + iso.iso_basename(config.image_path) + ' {\n' \
+        from .grub import quote_grub_arg, quote_grub_path
+        iso_base = iso.iso_basename(config.image_path)
+        iso_path = quote_grub_path(
+            '/multibootusb/' + iso_base + '/' + iso.iso_name(config.image_path))
+        menu_entry = '    search --set -f ' + iso_path + '\n' \
+                     '    menuentry ' + quote_grub_arg(iso_base) + ' {\n' \
                      '    linux16 /multibootusb/memdisk raw vmalloc=' + str(avl_mem) + 'M\n' \
-                     '    initrd16 /multibootusb/' + iso.iso_basename(config.image_path) + '/' + iso.iso_name(config.image_path) + '\n' \
+                     '    initrd16 ' + iso_path + '\n' \
                      '}\n'
 
     return menu_entry

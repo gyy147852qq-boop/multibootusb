@@ -15,6 +15,41 @@ from .usb import bytes2human
 from . import menus
 
 
+# Characters that are inert inside a GRUB script word. Anything else
+# (whitespace, quotes, backslashes, shell metacharacters ...) has to be
+# quoted so GRUB does not split or expand the argument.
+_GRUB_SAFE_ARG_RE = re.compile(r'^[A-Za-z0-9_@%+=:,./~-]+$')
+
+
+def quote_grub_arg(arg):
+    """Quote a single GRUB script argument when it needs quoting.
+
+    GRUB splits words on whitespace, so a menuentry title or path such as
+    ``/multibootusb/ubuntu-18.04_LTS amd64/boot/grub/grub.cfg`` has to be
+    wrapped in single quotes. Embedded single quotes are escaped the usual
+    shell/GRUB way (``'`` becomes ``'\\''``). Arguments made only of safe
+    characters are returned unchanged so existing output stays stable.
+    """
+    if arg is None:
+        return ''
+    arg = str(arg)
+    if arg == '' or _GRUB_SAFE_ARG_RE.match(arg):
+        return arg
+    return "'" + arg.replace("'", "'\\''") + "'"
+
+
+def quote_grub_path(path):
+    """Quote a GRUB path argument, normalising Windows separators first."""
+    if path is None:
+        return ''
+    return quote_grub_arg(str(path).replace('\\', '/'))
+
+
+def quote_grub_paths(paths):
+    """Quote and join several GRUB path arguments with single spaces."""
+    return ' '.join(quote_grub_path(p) for p in paths)
+
+
 def mbusb_update_grub_cfg():
     """
     Function to update grub.cfg file to support UEFI/EFI systems
@@ -23,6 +58,8 @@ def mbusb_update_grub_cfg():
 
     install_dir = os.path.join(config.usb_mount, 'multibootusb',
                                iso.iso_basename(config.image_path))
+    iso_base = iso.iso_basename(config.image_path)
+    menu_title = quote_grub_arg(iso_base)
     grub_cfg_path = None
     syslinux_menu = None
     mbus_grub_cfg_path = os.path.join(config.usb_mount, 'multibootusb',
@@ -97,32 +134,32 @@ def mbusb_update_grub_cfg():
                 f.write("#start " + iso.iso_basename(config.image_path) + "\n")
                 if grub_cfg_path is not None:
                     if  config.distro == 'grub2only':
-                        f.write('     menuentry ' + iso.iso_basename(config.image_path) + ' {configfile '
-                                + '/' + grub_cfg_path.replace('\\', '/') + '}' + "\n")
+                        f.write('     menuentry ' + menu_title + ' {configfile '
+                                + quote_grub_path('/' + grub_cfg_path.replace('\\', '/')) + '}' + "\n")
                     else:
-                        f.write('     menuentry ' + iso.iso_basename(config.image_path) + ' {configfile '
-                                + '/multibootusb/' + iso.iso_basename(config.image_path) + '/' + grub_cfg_path + '}' + "\n")
+                        f.write('     menuentry ' + menu_title + ' {configfile '
+                                + quote_grub_path('/multibootusb/' + iso_base + '/' + grub_cfg_path) + '}' + "\n")
                 elif config.distro == 'f4ubcd':
-                    f.write('     menuentry ' + iso.iso_basename(config.image_path) +
-                            ' {linux /multibootusb/grub.exe --config-file=/multibootusb' +
-                            iso.iso_basename(config.image_path) + '/menu.lst}'"\n")
+                    f.write('     menuentry ' + menu_title +
+                            ' {linux /multibootusb/grub.exe --config-file=' +
+                            quote_grub_path('/multibootusb' + iso_base + '/menu.lst') + '}\n')
                 elif config.distro == 'pc-unlocker':
-                    f.write('     menuentry ' + iso.iso_basename(config.image_path) +
+                    f.write('     menuentry ' + menu_title +
                             ' {\n    linux /ldntldr\n    ntldr /ntldr }' + "\n")
                 elif config.distro == 'ReactOS':
-                    f.write('     menuentry ' + iso.iso_basename(config.image_path) +
+                    f.write('     menuentry ' + menu_title +
                             ' {multiboot /loader/setupldr.sys}' + "\n")
                 elif config.distro == 'memdisk_img':
                     f.write(menus.memdisk_img_cfg(syslinux=False, grub=True))
                 elif config.distro == 'memdisk_iso':
                     f.write(menus.memdisk_iso_cfg(syslinux=False, grub=True))
                 elif config.distro == 'memtest':
-                    f.write('     menuentry ' + iso.iso_basename(config.image_path) +
-                            ' {linux16 ' + '/multibootusb/' + iso.iso_basename(config.image_path) + '/BISOLINUX/MEMTEST}' + "\n")
+                    f.write('     menuentry ' + menu_title +
+                            ' {linux16 ' + quote_grub_path('/multibootusb/' + iso_base + '/BISOLINUX/MEMTEST') + '}' + "\n")
                 elif syslinux_menu is not None:
-                    f.write('     menuentry ' + iso.iso_basename(config.image_path) + ' {syslinux_configfile '
-                            + '/multibootusb/' + iso.iso_basename(config.image_path) + '/' + syslinux_menu + '}' + "\n")
-                f.write("#end " + iso.iso_basename(config.image_path) + "\n")
+                    f.write('     menuentry ' + menu_title + ' {syslinux_configfile '
+                            + quote_grub_path('/multibootusb/' + iso_base + '/' + syslinux_menu) + '}' + "\n")
+                f.write("#end " + iso_base + "\n")
 
     # Ascertain if the entry is made..
     if gen.check_text_in_file(mbus_grub_cfg_path, iso.iso_basename(config.image_path)):
@@ -176,10 +213,13 @@ def grub_raw_iso(mbus_grub_cfg_path):
     Generic menu entry for booting ISO files directly using memdisk. Should have enough memory to load to RAM
     :return:
     """
-    menu_entry = '    search --set -f /multibootusb/' + iso.iso_basename(config.image_path) + '/' + iso.iso_name(config.image_path) + '\n' \
-                 '    menuentry ' + iso.iso_basename(config.image_path) + ' {\n' \
+    iso_base = iso.iso_basename(config.image_path)
+    iso_path = quote_grub_path(
+        '/multibootusb/' + iso_base + '/' + iso.iso_name(config.image_path))
+    menu_entry = '    search --set -f ' + iso_path + '\n' \
+                 '    menuentry ' + quote_grub_arg(iso_base) + ' {\n' \
                  '    linux16 /multibootusb/memdisk iso raw vmalloc=750M\n' \
-                 '    initrd16 /multibootusb/' + iso.iso_basename(config.image_path) + '/' + iso.iso_name(config.image_path) + '\n' \
+                 '    initrd16 ' + iso_path + '\n' \
                  '}\n'
     with open(mbus_grub_cfg_path, 'a', encoding='utf-8') as f:
         f.write("#start " + iso.iso_basename(config.image_path) + "\n")
@@ -262,18 +302,20 @@ def tweak_bootfile_path(img_file_spec, isolinux_dir):
     raw_paths = img_file_spec.split(',')
     converted_paths = [locate_kernel_file(p, isolinux_dir) for p in raw_paths]
     if raw_paths != converted_paths: # Tweaked the paths successfully?
-        return ' '.join(converted_paths)
+        return quote_grub_paths(converted_paths)
 
     if 'z,' in img_file_spec:
         # Fallback to legacy code.
         # "... I found this only in dban"
         iso_dir = iso.isolinux_bin_dir(config.image_path)
-        replacement = ' /multibootusb/' + iso.iso_basename(config.image_path) \
-                      + '/' \
-                      + iso_dir.replace('\\', '/') + '/'
+        # Quote the inserted prefix only: whatever follows 'z,' is the rest
+        # of the path and belongs to the same GRUB word.
+        replacement = ' ' + quote_grub_path(
+            '/multibootusb/' + iso.iso_basename(config.image_path)
+            + '/' + iso_dir.replace('\\', '/') + '/')
         return img_file_spec.replace('z,', replacement)
     # Give up and return the original with replaced delimeters.
-    return ' '.join(img_file_spec.split(','))
+    return quote_grub_paths(img_file_spec.split(','))
 
 
 def extract_initrd_params_and_fix_kernel(value, isolinux_dir):
@@ -286,13 +328,13 @@ def extract_initrd_params_and_fix_kernel(value, isolinux_dir):
             # deal with 'append linux /boot/bzImage' in salitaz-rolling
             if 0<len(tokens):
                 kernel_file = locate_kernel_file(tokens.pop(), isolinux_dir)
-                others.extend(['linux', kernel_file])
+                others.extend(['linux', quote_grub_path(kernel_file)])
             else:
                 others.append('linux')
         elif token.startswith('initrd='):
             paths = [locate_kernel_file(s, isolinux_dir) for s
                      in token[len('initrd='):].split(',')]
-            initrd_line = 'initrd ' + ' '.join(paths)
+            initrd_line = 'initrd ' + quote_grub_paths(paths)
         else:
             others.append(token)
     return  initrd_line, ' '.join(others),
