@@ -52,8 +52,12 @@ class MenusLayoutTests(unittest.TestCase):
             in_zip = {n: z.read(n) for n in z.namelist()
                       if not n.endswith('/')}
         self.assertEqual(sorted(on_disk), sorted(in_zip))
+        # The archive was packed on Windows (CRLF); git checkouts on other
+        # platforms may use LF, so compare after normalising line endings.
+        def normalise(data):
+            return data.replace(b'\r\n', b'\n')
         for name, data in on_disk.items():
-            self.assertEqual(data, in_zip[name], name)
+            self.assertEqual(normalise(data), normalise(in_zip[name]), name)
 
     def test_ubuntu_2404_desktop_matches_menu(self):
         self.assertEqual(
