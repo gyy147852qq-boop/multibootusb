@@ -1,3 +1,10 @@
+Version - 9.3.1
+---------------
+* distro: fix keyword misdetection of slitaz and PartedMagic (#420, #401): drop the over-broad PING keyword and make the Super Grub Disk rule a last-resort fallback
+* tests: 5 new unit tests for keyword misdetection (total 98)
+* docs: add README.zh-CN.md; rework README top section for the community fork
+* packaging: Windows bundle rebuilt for 9.3.1
+
 Version - 9.3.0
 ---------------
 * Provide information about free and total space of selected USB device in the main GUI

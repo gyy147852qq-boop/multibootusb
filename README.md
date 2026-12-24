@@ -1,17 +1,45 @@
 # MultiBootUSB
 
-> **Community-maintained fork.** The original MultiBootUSB was created by Sundar and
-> co-authored by Ian Bruce. The upstream repository (`mbusb/multibootusb`) has had no
-> maintainer since 2019. This fork keeps the project buildable and usable on current
-> Python, Windows and Linux releases.
+[![CI](https://github.com/gyy147852qq-boop/multibootusb/actions/workflows/ci.yml/badge.svg?branch=maintenance/bootstrap)](https://github.com/gyy147852qq-boop/multibootusb/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/gyy147852qq-boop/multibootusb)](https://github.com/gyy147852qq-boop/multibootusb/releases/latest)
+[![License: GPL-2.0-or-later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)](LICENSE.txt)
+[![Python 3.9+](https://img.shields.io/badge/python-3.9%20%7C%203.12%20%7C%203.13-3776AB)](https://www.python.org/)
+
+**English** | [简体中文](README.zh-CN.md)
+
+> **Community-maintained revival.** The original MultiBootUSB was created by Sundar and
+> co-authored by Ian Bruce. The upstream repository (`mbusb/multibootusb`) has been
+> unmaintained since 2019 (last release v9.2.0, April 2018). This fork keeps the project
+> buildable and usable on current Python, Windows and Linux releases.
 >
 > **The original website `multibootusb.org` has expired and is no longer controlled by
-> this project.** Do not download installers from it. Build and run from source using the
-> instructions below.
+> this project.** Do not download installers from it. Get builds from this repository's
+> [Releases](https://github.com/gyy147852qq-boop/multibootusb/releases) or run from source
+> using the instructions below.
 
 ## Download
 
-Prebuilt Windows x64 bundle: see [Releases](https://github.com/gyy147852qq-boop/multibootusb/releases) (latest: v9.3.0). Linux users: run from source (below).
+| Platform | What you get | Where |
+|---|---|---|
+| **Windows 10/11 x64** | Portable bundle, no Python install needed (`multibootusb-<version>-windows-x64.zip` + `.sha256`) | [Latest release](https://github.com/gyy147852qq-boop/multibootusb/releases/latest) |
+| **Linux** | Run from source (Python 3.9+; see below) | this README |
+| **Any OS** | Latest source code | `git clone` (below) |
+
+Unzip the Windows bundle and run `multibootusb\multibootusb.exe` (it asks for UAC elevation,
+which is required to write to a USB disk).
+
+## Why this fork?
+
+- **Runs on modern Python** - Python 3.9 / 3.12 / 3.13; `pip install -e .` works again; missing
+  dependencies give an actionable error instead of upstream's `NameError: admin`
+  (#253, #468); `-h` / `-v` no longer trigger a UAC prompt.
+- **Modern distro ISOs are recognised** - Ubuntu 22.04/24.04 (no `boot=casper` since 19.10),
+  Debian 10-13 live, Arch 2023+ (`vmlinuz-linux` layout), plus upstream PRs #571, #539, #542.
+- **Tested** - GitHub Actions CI on Windows + Linux x Python 3.9/3.12/3.13; 98 unit tests
+  (upstream had no CI, and its two test files could not be discovered).
+- **Prebuilt Windows bundle** - CI builds the same PyInstaller package on every push.
+- **Docs that match the code** - CLI reference, troubleshooting table, and a triage of all
+  191 open upstream issues in [`docs/issue-triage.md`](docs/issue-triage.md).
 
 MultiBootUSB is a cross-platform (Windows and Linux) utility to create multi-boot live
 Linux USB disks. It can install several distributions on one USB disk without erasing
@@ -182,26 +210,23 @@ Notes:
 python -m unittest discover -s tests -v
 ```
 
-The GitHub Actions CI runs this suite on Windows and Linux across Python 3.9, 3.12 and
-3.13, plus an import smoke test of the core modules.
+The GitHub Actions CI runs this suite (98 tests) on Windows and Linux across Python 3.9,
+3.12 and 3.13, plus an import smoke test of the core modules.
 
 ## Project status and contributing
 
-- Upstream is inactive: last upstream release was v9.2.0 (2018-04-04), last upstream
-  commit was 2019-12-03. Issues and pull requests on `mbusb/multibootusb` are answered
-  by nobody.
-- Maintained changes in this fork so far:
-  - packaging/dependency fixes (`setup.py`, `pyproject.toml`) so `pip install -e .` works
-    on a clean modern Python environment
-  - clearer startup errors and no UAC prompt for `-h`/`-v`
-  - absorbed upstream PR #571 (crash after selecting the second drop-down, #554/#565)
-  - absorbed upstream PR #539 (Ubuntu live-server GRUB menu) and #542 (Finnix GRUB menu)
-  - removed Python 3.13 `SyntaxWarning`s; added GitHub Actions CI
-  - README rewritten; dead `multibootusb.org` links removed
-  - README: documented CLI options/examples and a troubleshooting table
-  - reproducible Windows packaging via PyInstaller (`packaging/multibootusb.spec`, `packaging/build_windows.py`)
-- Please open issues and pull requests on the fork:
-  <https://github.com/gyy147852qq-boop/multibootusb/issues>
+Upstream `mbusb/multibootusb` is inactive: the last upstream release was v9.2.0
+(2018-04-04) and the last upstream commit was 2019-12-03. Issues and pull requests on
+upstream are answered by nobody. This fork is the actively maintained line; the full list
+of changes is in [`CHANGELOG`](CHANGELOG) and the release notes under
+[Releases](https://github.com/gyy147852qq-boop/multibootusb/releases).
+
+- **Issues / PRs for this fork**: <https://github.com/gyy147852qq-boop/multibootusb/issues>
+  (please do not file new issues against upstream)
+- **Contributing guide**: [`CONTRIBUTING.md`](CONTRIBUTING.md)
+- **Looking for something to do?** [`docs/issue-triage.md`](docs/issue-triage.md)
+  classifies every open upstream issue; its doable-work bucket (95 items) is a ready-made
+  task queue.
 
 ## Licence and credits
 
