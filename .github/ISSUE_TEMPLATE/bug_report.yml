@@ -1,0 +1,100 @@
+name: Bug report / 问题反馈
+description: Report a crash, wrong behaviour, or a USB that does not boot. / 报告崩溃、错误行为或 U 盘无法引导。
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before submitting, please read the troubleshooting notes in the [README](../README.md) and
+        search existing issues. Include the **log file** (`multibootusb.log`) - issues without it
+        are hard to act on.
+        提交前请查看 README 排障说明并搜索已有 issue，务必附上 `multibootusb.log` 日志。
+
+  - type: input
+    id: mbsb-version
+    attributes:
+      label: MultiBootUSB version / 版本
+      description: Output of `python multibootusb -v`, or the release zip name. / `python multibootusb -v` 的输出或发布包名称。
+      placeholder: "9.3.0"
+    validations:
+      required: true
+
+  - type: input
+    id: os-version
+    attributes:
+      label: Operating system and version / 系统与版本
+      description: e.g. Windows 11 23H2, Ubuntu 24.04, where you run MultiBootUSB. / 运行 MultiBootUSB 的系统。
+      placeholder: "Windows 11 23H2"
+    validations:
+      required: true
+
+  - type: input
+    id: iso-distro
+    attributes:
+      label: ISO distribution and version / ISO 发行版与版本
+      description: Exact name and version of the ISO you are installing. / 你安装的 ISO 发行版与版本。
+      placeholder: "Ubuntu 24.04.1 desktop amd64"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: disk-gpt-uefi
+    attributes:
+      label: USB disk partitioning and boot mode / U 盘分区与启动模式
+      description: Is the USB disk GPT or MBR, and did the machine boot via UEFI or legacy BIOS? / U 盘是 GPT 还是 MBR，测试机是 UEFI 还是传统 BIOS 启动？
+      options:
+        - "GPT + UEFI"
+        - "GPT + legacy BIOS"
+        - "MBR + UEFI"
+        - "MBR + legacy BIOS"
+        - "Not sure / 不确定"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Affected area / 涉及环节
+      description: Where the problem happens, see README for what each step does. / 问题出现在哪个环节。
+      options:
+        - "USB disk not detected / U 盘未识别"
+        - "ISO not detected or wrong distro / ISO 未识别或误判"
+        - "Install / write to USB / 写入 U 盘"
+        - "Uninstall / 卸载发行版"
+        - "Boot menu (GRUB/syslinux) / 启动菜单"
+        - "GUI / CLI startup / 启动异常"
+        - "Other / 其他"
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / 重现步骤
+      description: What you did, in order, and what you expected vs. what happened. / 按顺序描述操作、预期结果与实际结果。
+      placeholder: |
+        1. Start MultiBootUSB as administrator
+        2. Select ISO ...
+        3. Select USB partition ...
+        4. Result: ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / 日志
+      description: Paste `multibootusb.log` (or the console output). Remove personal paths or account names you do not want public. / 粘贴 `multibootusb.log` 或控制台输出，注意移除不想公开的个人路径。
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots / 截图
+      description: Optional. Screenshot of the error dialog or the USB contents. / 选填，报错对话框或 U 盘内容截图。
+      placeholder: Drag and drop images here.
+    validations:
+      required: false

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Troubleshooting and requirements / 排障与依赖说明
+    url: https://github.com/gyy147852qq-boop/multibootusb/blob/maintenance/bootstrap/README.md
+    about: Read requirements, install steps and packaging notes before opening an issue. / 提问前请先阅读 README 的依赖、安装与打包说明。
+  - name: Existing issues / 已有 issue
+    url: https://github.com/gyy147852qq-boop/multibootusb/issues?q=is%3Aissue
+    about: Search open issues first; upstream triage notes live in docs/issue-triage.md. / 先搜索是否已有同类问题，分类整理见 docs/issue-triage.md。

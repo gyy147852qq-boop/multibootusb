@@ -1,0 +1,74 @@
+name: Distro or ISO request / 发行版支持请求
+description: Request support for a distribution, or report that it is not detected or boots to a wrong menu. / 请求支持某发行版，或反馈识别/引导失败。
+title: "[Distro] "
+labels: ["distro-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form when MultiBootUSB does not recognise an ISO, picks the wrong distribution,
+        or boots to an empty/incorrect GRUB menu. Please paste the real GRUB config from the ISO -
+        it is the single most useful piece of information.
+        用于：ISO 未被识别、被误判为其他发行版、或引导菜单为空/错误。请尽量附上 ISO 内的真实 GRUB 配置片段。
+
+  - type: input
+    id: distro-version
+    attributes:
+      label: Distribution and version / 发行版与版本
+      description: e.g. Ubuntu 24.04.1, Debian 12.7 live, Arch Linux 2024.11.01 / 系统名称与版本号。
+      placeholder: "Debian 12.7 live"
+    validations:
+      required: true
+
+  - type: input
+    id: iso-filename
+    attributes:
+      label: ISO file name / ISO 文件名
+      description: The exact file name of the ISO image. / ISO 的完整文件名（含架构）。
+      placeholder: "debian-live-12.7.0-amd64-gnome.iso"
+    validations:
+      required: true
+
+  - type: textarea
+    id: grub-cfg
+    attributes:
+      label: grub.cfg / loopback.cfg fragment / GRUB 配置片段
+      description: Copy the `menuentry` and `linux`/`initrd` lines from the ISO (`boot/grub/grub.cfg`, `loopback.cfg`, or the equivalent path inside the image). / 从 ISO 内复制对应的 `menuentry` 与 `linux`/`initrd` 行。
+      placeholder: |
+        menuentry "Debian GNU/Linux Live ..." {
+          linux /live/vmlinuz-6.1.0-25-amd64 boot=live components ...
+          initrd /live/initrd.img-6.1.0-25-amd64
+        }
+      render: text
+    validations:
+      required: false
+
+  - type: dropdown
+    id: problem-type
+    attributes:
+      label: What goes wrong? / 问题类型
+      description: Pick the closest symptom; you can add details in the fields below. / 选择最接近的现象，细节可写在下方字段。
+      options:
+        - "Not detected as a bootable/known distro / 未被识别为已知发行版"
+        - "Detected as the wrong distro / 被误判为其他发行版"
+        - "Detected but GRUB menu is empty or wrong / 已识别但菜单为空或错误"
+        - "Boots to an error (please paste it below) / 引导报错"
+        - "New distro request only / 仅请求新增支持"
+    validations:
+      required: true
+
+  - type: textarea
+    id: error-message
+    attributes:
+      label: Boot error or screenshots / 引导报错或截图
+      description: Optional. Error shown by GRUB or the kernel, or a screenshot. / 选填，GRUB/内核报错信息或截图。
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist / 确认
+      options:
+        - label: I searched existing issues and this distro is not already reported. / 已搜索现有 issue，无同类报告。
+          required: true
