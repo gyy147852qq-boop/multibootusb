@@ -93,6 +93,7 @@ class AppGui(qemu.Qemu, Imager, QtWidgets.QMainWindow, Ui_MainWindow):
         #  Update progressbar and status  (Main ISO install)
         self.progress_thread_install = GuiInstallProgress()
         self.progress_thread_install.finished.connect(self.install_syslinux)
+        self.progress_thread_install.failed.connect(self.install_failed)
         self.progress_thread_install.update.connect(self.ui.progressbar.setValue)
         self.progress_thread_install.status.connect(self.ui.statusbar.showMessage)
 
@@ -360,6 +361,19 @@ class AppGui(qemu.Qemu, Imager, QtWidgets.QMainWindow, Ui_MainWindow):
         slide_value = self.ui.slider_persistence.value() * 1024 * 1024
         self.ui.label_persistence_value.setText(bytes2human(slide_value))
         config.persistence = slide_value
+
+    def install_failed(self):
+        config.process_exist = None
+        self.ui.statusbar.showMessage("Status: Idle")
+        self.ui.progressbar.setValue(0)
+        self.ui_update_persistence()
+        self.ui_enable_controls()
+        msg = self.progress_thread_install.error or 'Unknown error'
+        log("Installation failed: " + msg)
+        QtWidgets.QMessageBox.information(
+            self, 'Installation failed',
+            msg + '\n\nThe ISO could not be copied completely to the USB disk. '
+                  'Check the free space and the USB connection, then try again.')
 
     def install_syslinux(self):
         try:
@@ -895,14 +909,17 @@ class GuiInstallProgress(QtCore.QThread):
     update = QtCore.pyqtSignal(int)
     status = QtCore.pyqtSignal(str)
     finished = QtCore.pyqtSignal()
+    failed = QtCore.pyqtSignal()
 
     def __init__(self):
         QtCore.QThread.__init__(self)
+        self.error = None
 
     def __del__(self):
         self.wait()
 
     def run(self):
+        self.error = None
         install_dir = os.path.join(config.usb_mount, "multibootusb", iso_basename(config.image_path))
         self.thread = GenericThread(install_progress)
         status_text = "Status: "
@@ -919,6 +936,15 @@ class GuiInstallProgress(QtCore.QThread):
 
         self.update.emit(100)
         self.update.emit(0)
+
+        if getattr(self.thread, 'error', None) is not None:
+            self.error = str(self.thread.error)
+            config.status_text = ""
+            config.percentage = 0
+            self.status.emit("Status: " + self.error)
+            log("Distro installation failed: " + self.error)
+            self.failed.emit()
+            return
 
         self.status.emit("Status: Installing boot loader...")
 
@@ -1017,12 +1043,17 @@ class GenericThread(QtCore.QThread):
         self.function = function
         self.args = args
         self.kwargs = kwargs
+        self.error = None
 
     def __del__(self):
         self.wait()
 
     def run(self):
-        self.function(*self.args, **self.kwargs)
+        try:
+            self.function(*self.args, **self.kwargs)
+        except Exception as exc:
+            self.error = exc
+            traceback.print_exc()
         return
 
 

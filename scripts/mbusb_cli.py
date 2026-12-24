@@ -108,7 +108,11 @@ def iso_install(iso_image):
                 log('Skipping user confirmation for ' + iso_image)
             config.distro = _distro
             copy_mbusb_dir_usb(config.usb_disk)
-            install_progress()
+            try:
+                install_progress()
+            except Exception as err:
+                log('Installation failed: ' + str(err))
+                return
             syslinux_distro_dir(config.usb_disk, iso_image, _distro)
             syslinux_default(config.usb_disk)
             replace_grub_binary()

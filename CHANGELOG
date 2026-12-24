@@ -1,5 +1,8 @@
 Unreleased
 ----------
+* install: verify ISO copies and report copy failures instead of finishing with 'installed successfully' (#432)
+* install: propagate installer errors to the GUI (message box, controls re-enabled) and CLI instead of silently continuing
+* tests: cover ISO copy verification and installer error propagation
 * entry: on Linux, default XDG_RUNTIME_DIR to a private per-uid directory when the session has not set it (silences the Qt warning and avoids a shared /tmp runtime dir under sudo; #510, #260)
 * tests: cover the XDG_RUNTIME_DIR default
 

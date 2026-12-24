@@ -138,19 +138,39 @@ def install_distro():
 def copy_iso(src, dst):
     """
     A simple wrapper for copying larger files. This is necessary as
-    shutil copy files is much slower under Windows platform
+    shutil copy files is much slower under Windows platform.
+    The copy is verified afterwards so that a failed or truncated copy is
+    reported instead of being treated as a successful installation.
     :param src: Path to source file
     :param dst: Destination directory
-    :return:
+    :return: Path to the copied file
     """
+    src = os.fspath(src)
+    dst = os.fspath(dst)
     if platform.system() == "Windows":
         # Note that xcopy asks if the target is a file or a directory when
         # source filename (or dest filename) contains space(s) and the target
         # does not exist.
         assert os.path.exists(dst)
-        subprocess.call(['xcopy', '/Y', src, dst], shell=True)
+        result = subprocess.run(['xcopy', '/Y', src, dst], shell=True,
+                                stdout=subprocess.DEVNULL,
+                                stderr=subprocess.STDOUT)
+        if result.returncode != 0:
+            raise IOError(
+                'xcopy failed with exit code %d while copying %s to %s'
+                % (result.returncode, os.path.basename(src), dst))
     elif platform.system() == "Linux":
         shutil.copy(src, dst)
+    copied_path = os.path.join(dst, os.path.basename(src))
+    if not os.path.isfile(copied_path):
+        raise IOError('Copied file not found: ' + copied_path)
+    expected_size = os.path.getsize(src)
+    actual_size = os.path.getsize(copied_path)
+    if actual_size != expected_size:
+        raise IOError(
+            'Incomplete copy of %s: expected %d bytes, got %d bytes'
+            % (os.path.basename(src), expected_size, actual_size))
+    return copied_path
 
 
 def install_progress():
@@ -167,7 +187,17 @@ def install_progress():
 
     config.usb_mount = usb_details['mount_point']
     usb_size_used = usb_details['size_used']
-    thrd = threading.Thread(target=install_distro, name="install_progress")
+    install_errors = []
+
+    def _run_install():
+        try:
+            install_distro()
+        except Exception as err:
+            install_errors.append(err)
+            log('Installation failed: ' + str(err))
+            config.status_text = 'Status: ' + str(err)
+
+    thrd = threading.Thread(target=_run_install, name="install_progress")
     # thrd.daemon()
     # install_size = usb_size_used / 1024
 #     install_size = iso_size(config.image_path) / 1024
@@ -176,12 +206,14 @@ def install_progress():
     pbar = progressbar.ProgressBar(maxval=100).start()  # bar = progressbar.ProgressBar(redirect_stdout=True)
     while thrd.is_alive():
         current_size = shutil.disk_usage(usb_details['mount_point'])[1]
-        percentage = int((current_size / final_size) * 100)
+        percentage = int((current_size / final_size) * 100) if final_size else 0
         if percentage > 100:
             percentage = 100
         config.percentage = percentage
         pbar.update(percentage)
         time.sleep(0.1)
+    if install_errors:
+        raise install_errors[0]
 
 
 def replace_syslinux_modules(syslinux_version, under_this_dir):
