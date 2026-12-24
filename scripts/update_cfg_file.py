@@ -806,6 +806,15 @@ class UbuntuConfigTweaker(ConfigTweakerWithDebianStylePersistenceParam):
     LIVE_BOOT_DETECT_PARAM = 'boot=casper'
     PERSISTENCY_TOKEN = 'persistent'
 
+    def on_liveboot_params(self, starter, params):
+        # Ubuntu 19.10 and newer no longer pass 'boot=casper' because casper
+        # is the default; those entries boot the kernel from /casper/.
+        if super(UbuntuConfigTweaker, self).on_liveboot_params(starter, params):
+            return True
+        # fix_abspath() may have rewritten the kernel path to
+        # /multibootusb/<iso-name>/casper/vmlinuz already.
+        return any('/casper/' in p for p in params)
+
     def param_operations(self):
         return [
             ([add_tokens('ignore_bootid'),

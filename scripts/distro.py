@@ -88,7 +88,7 @@ def distro(iso_cfg_ext_dir, iso_link, expose_exception=False):
         # mounting fat filesystem hard coded in to initrd.
         # Can be modified only under linux.
         ('mageialive', contains('mgalive')),
-        ('arch',       contains('archisolabel|misolabel|parabolaisolabel')),
+        ('arch',       contains('archisolabel|misolabel|parabolaisolabel|archisosearchuuid')),
         ('chakra',     contains('chakraisolabel')),
         ('kaos',       contains('kdeosisolabel')),
         ('debian',     [contains('boot=live'), isolinux_bin_exists(True)]),
@@ -208,7 +208,16 @@ def detect_iso_from_file_list(iso_file_list):
         (['memtest.img'], 'memtest'),
         (['mt86.png', 'isolinux'], 'raw_iso'),
         (['menu.lst'], 'grub4dos'),
-        (['bootwiz.cfg', 'bootmenu_logo.png'], 'grub4dos_iso') ]
+        (['bootwiz.cfg', 'bootmenu_logo.png'], 'grub4dos_iso'),
+        # Ubuntu 19.10 and newer (and derivatives such as Kubuntu, Xubuntu
+        # and Linux Mint) no longer pass 'boot=casper' in their *.cfg files,
+        # because casper is the default. Identify them by the casper payload
+        # so that they are not mistaken for memdisk images. See #478, #511.
+        (['casper/vmlinuz'], 'ubuntu'),
+        # archiso 2023+ ships the kernel and initrd under new names, while
+        # older images keep using vmlinuz/archiso.img. Detect both layouts.
+        (['arch/boot/x86_64/vmlinuz-linux'], 'arch'),
+        ]
 
     filenames = [f.lower() for f in iso_file_list]
     for keys, distro in keys_to_distro:

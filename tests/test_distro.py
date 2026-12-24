@@ -143,5 +143,49 @@ class DistoDetection(unittest.TestCase):
                 'grub4dos_iso'
         _()
     
+class ModernDistroDetection(unittest.TestCase):
+    """Detection of current images that no longer carry legacy cfg hints."""
+
+    def detect(self, file_list, input_text='', isobin_exists=False):
+        with patch('scripts.iso.isolinux_bin_exist',
+                   MM(return_value=isobin_exists)), \
+             patch('os.walk', MM(return_value=[('/', [], ['grub.cfg'])])), \
+             patch('scripts._7zip.list_iso', MM(return_value=file_list)), \
+             patch('builtins.open', mock_open(read_data=input_text)):
+            return distro.distro('{iso-cfg-dir}', 'image.iso')
+
+    def test_ubuntu_2004_by_file_list(self):
+        files = ['boot/grub/grub.cfg', 'boot/grub/loopback.cfg',
+                 'casper/vmlinuz', 'casper/initrd',
+                 'casper/filesystem.squashfs', '.disk/info',
+                 'EFI/boot/bootx64.efi']
+        self.assertEqual(self.detect(files), 'ubuntu')
+
+    def test_ubuntu_2404_by_file_list(self):
+        files = ['.disk/casper-uuid-generic', 'boot/grub/grub.cfg',
+                 'boot/grub/loopback.cfg', 'casper/vmlinuz', 'casper/initrd',
+                 'casper/install-sources.yaml']
+        text = ('linux /casper/vmlinuz file=/cdrom/preseed/ubuntu.seed'
+                ' maybe-ubiquity quiet splash ---')
+        self.assertEqual(self.detect(files, text), 'ubuntu')
+
+    def test_arch_modern_by_file_list(self):
+        files = ['arch/boot/x86_64/vmlinuz-linux',
+                 'arch/boot/x86_64/initramfs-linux.img']
+        self.assertEqual(self.detect(files), 'arch')
+
+    def test_arch_modern_by_cfg_keyword(self):
+        text = ('linux /arch/boot/x86_64/vmlinuz-linux'
+                ' archisosearchuuid=2024-10-01-10-11-12 rw')
+        self.assertEqual(self.detect([], text), 'arch')
+
+    def test_debian_12_live(self):
+        text = ('append initrd=/live/initrd.img boot=live components'
+                ' quiet splash ---')
+        files = ['isolinux/isolinux.bin', 'live/vmlinuz', 'live/initrd.img']
+        self.assertEqual(self.detect(files, text, isobin_exists=True),
+                         'debian')
+
+
 if __name__ == '__main__':
     unittest.main()
