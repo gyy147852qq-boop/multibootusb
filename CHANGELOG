@@ -1,5 +1,7 @@
 Unreleased
 ----------
+* grub: resolve relative kernel/initrd paths against the distribution's ancestor directories when converting syslinux configs to loopback.cfg, so nested isolinux setups such as archiso/BlackArch no longer boot with "invalid file name ... you need to load the kernel first" (#467)
+* tests: cover kernel/initrd path resolution in generated loopback.cfg (#467)
 * docs: document QEMU as an optional dependency for the GUI test-boot actions (#553), describe the supported distributions (#477), and add docs/adding-distros.md, docs/translations.md and docs/binary-assets.md (#509, #481, #225); fix the "responsile" typo in the ISO Imager warning in both the .ui and generated Python files (#523, #567)
 * repo: add .gitattributes enforcing LF for Python/shell scripts and normalize the remaining CRLF-indexed Python files (setup.py, scripts/admin.py, scripts/mbusb_gui.py) to LF (#506)
 * tests: add documentation and repository hygiene checks

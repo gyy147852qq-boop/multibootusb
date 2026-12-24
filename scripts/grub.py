@@ -197,13 +197,37 @@ def write_to_file(file_path, _strings):
         gen.log('Error writing to %s...' % file_path)
 
 
+def _kernel_search_dirs(iso_basename, isolinux_dir):
+    """Return candidate directories (relative to the USB mount) for locating
+    a kernel/initrd file referenced from a syslinux configuration.
+
+    Paths in syslinux configs are relative to the root of the ISO, but the ISO
+    is extracted below ``multibootusb/<iso_basename>/<distro_root>/`` and the
+    isolinux config usually lives in a nested directory (archiso, for example,
+    stores it in ``blackarch/boot/syslinux``). Walk up from ``isolinux_dir``
+    through every ancestor to the distribution root, then keep the legacy
+    fallbacks.
+    """
+    base_parts = ['multibootusb', iso_basename]
+    rel_dir = (isolinux_dir or '').replace('\\', '/').strip('/')
+    parts = [p for p in rel_dir.split('/') if p not in ('', '.')]
+    candidates = []
+    for depth in range(len(parts), -1, -1):
+        candidates.append(os.path.join(*(base_parts + parts[:depth])))
+    # Legacy fallback: some ISOs keep boot files under an extra 'arch' dir.
+    candidates.append(os.path.join(*(base_parts + ['arch'])))
+    unique = []
+    for candidate in candidates:
+        if candidate not in unique:
+            unique.append(candidate)
+    return unique
+
+
 def locate_kernel_file(subpath, isolinux_dir):
     subpath_original = subpath
-    # Looks like relative paths don't work in grub.
-    #if subpath[0] != '/':
-    #    gen.log("Accepting a relative kernel/initrd path '%s' as is."
-    #            % subpath)
-    #    return subpath
+    # Normalize Windows separators so lookups behave the same on every host
+    # and the resulting GRUB path always uses forward slashes.
+    subpath = subpath.replace('\\', '/')
     if subpath[:1] != '/':
         subpath = '/' + subpath
     if os.path.exists(os.path.join(config.usb_mount, subpath[1:])):
@@ -216,18 +240,11 @@ def locate_kernel_file(subpath, isolinux_dir):
         # Paths is already drive-relative make it install-dir-relative.
         subpath = subpath[len(drive_relative_prefix):]
     gen.log("Trying to locate kernel/initrd file '%s'" % subpath)
-    for d in [
-            os.path.join('multibootusb', _iso_basename, isolinux_dir or ''),
-            # Down below are dire attemps to find.
-            os.path.join('multibootusb', _iso_basename),
-            os.path.join('multibootusb', _iso_basename, 'arch'),
-            ]:
+    for d in _kernel_search_dirs(_iso_basename, isolinux_dir):
         fullpath = os.path.join(config.usb_mount, d, subpath)
         if os.path.exists(fullpath):
             gen.log("Digged out '%s' at '%s'" % (subpath, fullpath))
-            unix_style_path = os.path.join(d, subpath).\
-                              replace('\\', '/').\
-                              lstrip('/')
+            unix_style_path = (d.replace('\\', '/').strip('/') + '/' + subpath)
             return ('/' + unix_style_path)
     return subpath_original
         
