@@ -1,5 +1,7 @@
 Unreleased
 ----------
+* gui: honour MULTIBOOTUSB_EDITOR / VISUAL / EDITOR when editing syslinux.cfg; under sudo/root skip desktop launchers (xdg-open, gedit, kate, kwrite) that refuse to run as root and use a terminal editor (nano, vim, ...) or terminal emulator instead; launch editors with an argument list rather than shell=True (#484)
+* tests: cover editor selection (env override, root vs normal user, TTY/terminal emulator, paths with spaces/quotes) and the GUI edit flow
 * iso: detect El Torito bootable images that have no MBR signature (e.g. DSLinux, #113)
 * tests: cover El Torito boot catalog detection in isodump3/iso.is_bootable()
 * install: remove the partially installed distro directory when installation fails so a retry is not treated as already installed
