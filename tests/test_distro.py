@@ -289,5 +289,55 @@ class CfgScanningTests(unittest.TestCase):
             distro.detect_iso_from_file_list(
                 ['ARCH/Boot/x86_64/VMlinuz-linux']), 'arch')
         self.assertIsNone(distro.detect_iso_from_file_list(['random.bin']))
+class KeywordMisdetectionTests(unittest.TestCase):
+    """Regression tests for upstream issues #420 and #401."""
+
+    def detect(self, files, isobin=False):
+        with tempfile.TemporaryDirectory() as tmp:
+            for rel, content in files:
+                path = os.path.join(tmp, *rel.split('/'))
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                with open(path, 'w', encoding='utf-8') as f:
+                    f.write(content)
+            with patch('scripts.iso.isolinux_bin_exist',
+                       MM(return_value=isobin)), \
+                 patch('scripts._7zip.list_iso', MM(return_value=[])):
+                return distro.distro(tmp, 'image.iso')
+
+    def test_ping_keyword_no_longer_matches_slitaz(self):
+        # #420: 'PING' matched any text containing 'keeping'/'shopping'.
+        for text in ('Please keep keeping your files', 'PING'):
+            self.assertEqual(
+                self.detect([('readme.txt', text + '\n')]),
+                'memdisk_iso')
+
+    def test_reactos_not_detected_as_slitaz(self):
+        self.assertEqual(
+            self.detect([('README.txt', 'keeping notes\n'),
+                         ('grub.cfg', 'module /ReactOS\n')]),
+            'ReactOS')
+
+    def test_super_grub_disk_still_detected_alone(self):
+        self.assertEqual(
+            self.detect([('grub.cfg', 'set title=Super Grub Disk\n')]),
+            'sgrubd2')
+
+    def test_super_grub_disk_does_not_shadow_partedmagic(self):
+        # #401: PartedMagic ISOs mention Super Grub Disk in one file and
+        # must still be reported as parted-magic, regardless of file order.
+        for order in ((0, 1), (1, 0)):
+            files = [
+                ('a/menu.cfg', 'Super Grub Disk\n'),
+                ('b/isolinux.cfg', 'append pmagic\n'),
+            ]
+            self.assertEqual(
+                self.detect([files[i] for i in order], isobin=True),
+                'parted-magic')
+
+    def test_partial_slitaz_keywords_still_work(self):
+        for kw in ('slitaz', 'lkrn', 'tinycore', 'OSForensics'):
+            self.assertEqual(
+                self.detect([('isolinux.cfg', kw + '\n')]), 'slitaz')
+
 if __name__ == '__main__':
     unittest.main()

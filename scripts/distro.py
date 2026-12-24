@@ -106,7 +106,7 @@ def distro(iso_cfg_ext_dir, iso_link, expose_exception=False):
                                 '|android-x86.png|riplinux|lebel dummy'
                                 '|http://pogostick.net/~pnh/ntpasswd/'
                                 '|AVG Rescue CD|AntivirusLiveCD'
-                                '|lkrn|Nanolinux|OSForensics|PING')),
+                                '|lkrn|Nanolinux|OSForensics')),
         ('slitaz',     contains('minimal Slackware|Slackware-HOWTO')),
         #('suse',      contains('suse')),
         ('opensuse-install', contains('class opensuse')),
@@ -143,12 +143,20 @@ def distro(iso_cfg_ext_dir, iso_link, expose_exception=False):
         ('rising-av',      contains('BOOT_IMAGE=rising')),
         ('Avira-RS',       contains('Avira Rescue System')),
         ('insert',         contains('BOOT_IMAGE=insert')),
+        ]
+
+    # Rules that are too generic to be checked interleaved with the rest:
+    # they only apply when no specific distro matched, so that e.g. a
+    # PartedMagic ISO mentioning Super Grub Disk in one of its files is
+    # still reported as PartedMagic (issue #401).
+    fallback_vector = [
         ('sgrubd2',    contains('Super Grub Disk')),
         ]
 
 
     # I'm not sure if this platform check is necessary but I will
     # avoid removal to not alter the behaviour.
+    fallback_match = None
     if platform.system() == "Linux" or platform.system() == "Windows":
         for path, subdirs, files in os.walk(iso_cfg_ext_dir):
             for name in files:
@@ -175,6 +183,16 @@ def distro(iso_cfg_ext_dir, iso_link, expose_exception=False):
                     if all( p(name_lower, string.lower(), iso_file_list_lower,
                               v_isolinux_bin_exists) for p in predicates ):
                         return distro_
+
+                for distro_, predicate in fallback_vector:
+                    predicates = [predicate] if callable(predicate) \
+                                 else predicate
+                    if all( p(name_lower, string.lower(), iso_file_list_lower,
+                              v_isolinux_bin_exists) for p in predicates ):
+                        fallback_match = distro_
+
+        if fallback_match:
+            return fallback_match
 
     if distro:
         return distro
