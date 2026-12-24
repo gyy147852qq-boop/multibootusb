@@ -4,7 +4,8 @@ Unreleased
 * install: propagate installer errors to the GUI (message box, controls re-enabled) and CLI instead of silently continuing
 * tests: cover ISO copy verification and installer error propagation
 * entry: on Linux, default XDG_RUNTIME_DIR to a private per-uid directory when the session has not set it (silences the Qt warning and avoids a shared /tmp runtime dir under sudo; #510, #260)
-* tests: cover the XDG_RUNTIME_DIR default
+* syslinux: do not crash with `TypeError: 'NoneType' object is not subscriptable` when the USB device details can not be read (#517): fall back to udisks2 when udev can not report details, report a clear error and abort the GUI/CLI install instead of claiming success
+* tests: cover the missing-device-details paths (usb backend fallback, syslinux, GUI/CLI abort)
 
 Version - 9.3.1
 ---------------

@@ -514,8 +514,19 @@ def details(disk_or_partition):
     if platform.system() == 'Linux':
         try:
             details = details_udev(disk_or_partition)
-        except:
-            details = details_udisks2(disk_or_partition)
+        except Exception:
+            details = None
+        if not details:
+            # details_udev() also returns None when pyudev or fdisk can not
+            # read the device (for example when it has just been removed).
+            # Try the udisks2 backend before reporting that no details are
+            # available.
+            try:
+                details = details_udisks2(disk_or_partition)
+            except PartitionNotMounted:
+                raise
+            except Exception:
+                details = None
     elif platform.system() == 'Windows':
         if type(disk_or_partition) == int:
             details = osdriver.wmi_get_physicaldrive_info_ex(disk_or_partition)

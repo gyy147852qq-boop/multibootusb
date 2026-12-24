@@ -60,6 +60,10 @@ def cli_install_distro():
         except PartitionNotMounted as e:
             log(str(e))
             exit(1)
+        if not usb_details:
+            log("ERROR: Could not read details of " + str(config.usb_disk) +
+                ". The device may have been removed or is not accessible.")
+            exit(1)
         config.usb_mount = usb_details['mount_point']
         config.usb_uuid = usb_details['uuid']
         config.usb_label = usb_details['label']

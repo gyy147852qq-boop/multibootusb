@@ -128,6 +128,27 @@ def create_syslinux_bs(usb_disk, usb_mount):
                     os.path.join(usb_mount, 'multibootusb', 'syslinux.bin'),
                     512, 1)
 
+def _usb_details(usb_disk):
+    """
+    Return usb.details(usb_disk) or None (after logging why) when the
+    device details can not be read, e.g. the partition has been removed
+    or is not accessible any more.
+    """
+    try:
+        details = usb.details(usb_disk)
+    except usb.PartitionNotMounted as e:
+        log(str(e))
+        return None
+    except Exception as e:
+        log("ERROR: Could not read details of " + str(usb_disk) + ": " + str(e))
+        return None
+    if not details:
+        log("ERROR: Could not read details of " + str(usb_disk) +
+            ". The device may have been removed or is not accessible.")
+        return None
+    return details
+
+
 def syslinux_default(usb_disk):
     """
     Install Syslinux of a selected drive
@@ -135,10 +156,9 @@ def syslinux_default(usb_disk):
     :version: Default version is 4. Change it if you wish. But necessary files needs to be copied accordingly
     :return: Bootable USB disk :-)
     """
-    try:
-        usb_details = usb.details(config.usb_disk)
-    except usb.PartitionNotMounted as e:
-        log(str(e))
+    usb_details = _usb_details(config.usb_disk)
+    if usb_details is None:
+        config.status_text = 'Could not read USB device details...'
         return False
 
     usb_fs = usb_details['file_system']
@@ -281,11 +301,10 @@ def syslinux_distro_dir(usb_disk, iso_link, distro):
     :param iso_link: Path to ISO file
     :return:
     """
-    try:
-        usb_details = usb.details(config.usb_disk)
-    except usb.PartitionNotMounted as e:
-        log(str(e))
-        return
+    usb_details = _usb_details(config.usb_disk)
+    if usb_details is None:
+        config.status_text = 'Could not read USB device details...'
+        return False
 
     usb_fs = usb_details['file_system']
     usb_mount = usb_details['mount_point']

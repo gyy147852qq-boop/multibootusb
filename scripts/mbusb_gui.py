@@ -170,6 +170,10 @@ class AppGui(qemu.Qemu, Imager, QtWidgets.QMainWindow, Ui_MainWindow):
                     = self.ui.combo_drives.currentText()
                 config.usb_details \
                     = usb.details(config.usb_disk)
+                if not config.usb_details:
+                    raise RuntimeError(
+                        "Could not read details of " +
+                        str(config.usb_disk) + ".")
             except Exception as e:
                 o = io.StringIO()
                 traceback.print_exc(None, o)
@@ -401,8 +405,16 @@ class AppGui(qemu.Qemu, Imager, QtWidgets.QMainWindow, Ui_MainWindow):
         :return:
         """
         self.ui.statusbar.showMessage(str("Status: Installing Syslinux..."))
-        syslinux_distro_dir(config.usb_disk, config.image_path, config.distro)
-        syslinux_default(config.usb_disk)
+        # A False return means the selected device could no longer be read
+        # or syslinux failed to install (upstream #517). Stop here instead
+        # of reporting a successful installation.
+        if syslinux_distro_dir(config.usb_disk, config.image_path,
+                               config.distro) is False or \
+                syslinux_default(config.usb_disk) is False:
+            config.status_text = 'Failed to install syslinux...'
+            raise RuntimeError(
+                "Could not install syslinux on " + str(config.usb_disk) +
+                ". The USB device may have been removed or is no longer accessible.")
         replace_grub_binary()
         update_distro_cfg_files(config.image_path, config.usb_disk,
                     config.distro, config.persistence)
