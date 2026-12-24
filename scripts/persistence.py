@@ -134,7 +134,7 @@ def create_persistence_using_resize2fs(persistence_fname, persistence_size):
 
     current_size = os.stat(persistence_path)[stat.ST_SIZE]
     if current_size < persistence_size:
-        msg = 'Extending the persistence file by %.1f MB...' % \
+        msg = 'Extending the persistence file by %.1f MiB...' % \
               ((persistence_size - current_size) / float(1024*1024))
         config.status_text = msg
         gen.log(msg)

@@ -111,8 +111,8 @@ class Imager(QtWidgets.QMainWindow, Ui_MainWindow):
             log("Path " + config.image_path + " exists...")
             self.iso_size = str(round(os.path.getsize(config.image_path) / 1024 / 1024))
             self.ui.imager_iso_size.setVisible(True)
-            self.ui.imager_iso_size.setText("ISO Size: " + self.iso_size + " MB")
-            log("ISO Size is " + self.iso_size + " MB")
+            self.ui.imager_iso_size.setText("ISO Size: " + self.iso_size + " MiB")
+            log("ISO Size is " + self.iso_size + " MiB")
 
     @staticmethod
     def imager_list_usb(partition=1):

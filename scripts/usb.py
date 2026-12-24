@@ -370,7 +370,9 @@ def bytes2human(n):
         n = int(n)
     except:
         return 'Unknown'
-    symbols = ('K', 'M', 'G', 'T', 'P', 'E', 'Z', 'Y')
+    # Sizes are divided by powers of 1024, so use IEC binary prefixes
+    # (KiB, MiB, GiB, ...) rather than the ambiguous K/M/G (#438).
+    symbols = ('KiB', 'MiB', 'GiB', 'TiB', 'PiB', 'EiB', 'ZiB', 'YiB')
     prefix = {}
     for i, s in enumerate(symbols):
         prefix[s] = 1 << (i + 1) * 10
@@ -500,9 +502,9 @@ def details(disk_or_partition):
                 uuid        == > returns uuid of an inserted USB device.
                 file_system == > returns type of filesystem of an inserted USB device.
                 device      == > returns device path of an inserted USB device.
-                size_total  == > returns total size in MB/GB of an inserted USB device.
-                size_free   == > returns free size in MB/GB of an inserted USB device.
-                size_used   == > returns used size in MB/GB of an inserted USB device.
+                size_total  == > returns total size in bytes of an inserted USB device.
+                size_free   == > returns free size in bytes of an inserted USB device.
+                size_used   == > returns used size in bytes of an inserted USB device.
                 vendor      == > returns the name of the manufacturer.
                 model       == > returns the model name of the USB.
     """
