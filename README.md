@@ -9,6 +9,10 @@
 > this project.** Do not download installers from it. Build and run from source using the
 > instructions below.
 
+## Download
+
+Prebuilt Windows x64 bundle: see [Releases](https://github.com/gyy147852qq-boop/multibootusb/releases) (latest: v9.3.0). Linux users: run from source (below).
+
 MultiBootUSB is a cross-platform (Windows and Linux) utility to create multi-boot live
 Linux USB disks. It can install several distributions on one USB disk without erasing
 existing data, uninstall them later, write ISO images directly to a disk, and boot ISOs
