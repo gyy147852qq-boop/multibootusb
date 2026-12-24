@@ -64,10 +64,22 @@ jobs:
           .venv\Scripts\python.exe -m pip install --upgrade pip
           .venv\Scripts\python.exe -m pip install -e .
           .venv\Scripts\python.exe -m pip install pyinstaller
+      - name: Make Qt plugins visible to PyInstaller
+        shell: pwsh
+        run: |
+          # PyInstaller's PyQt5 hook occasionally resolves QLibraryInfo's plugin
+          # directory against the base interpreter prefix (C:\hostedtoolcache\...\plugins)
+          # instead of the venv's PyQt5\Qt5\plugins, which aborts the build.
+          # Point the base prefix at the real plugin directory when it is missing.
+          $plugins = (Resolve-Path ".venv\Lib\site-packages\PyQt5\Qt5\plugins").Path
+          $prefix = & .venv\Scripts\python.exe -c "import sys; print(sys.base_prefix)"
+          $target = Join-Path $prefix "plugins"
+          if (-not (Test-Path $target)) {
+            New-Item -ItemType Junction -Path $target -Target $plugins | Out-Null
+          }
       - name: Build Windows bundle
         run: |
-          .venv\Scripts\python.exe packaging/build_windows.py
-      - name: Upload Windows bundle
+          .venv\Scripts\python.exe packaging/build_windows.py      - name: Upload Windows bundle
         uses: actions/upload-artifact@v4
         with:
           name: multibootusb-windows-x64
