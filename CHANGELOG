@@ -1,5 +1,7 @@
 Unreleased
 ----------
+* setup: install the missing mboot.c32 and plpbt files together with the other data/multibootusb resources (list the whole top-level directory in data_files instead of enumerating single files), so installed packages include the COM32 module ReactOS needs and the Plop boot manager binary instead of failing to boot (#413)
+* tests: check that setup.py installs every top-level data/multibootusb file (including mboot.c32 and plpbt) and keeps the grub resources installed (#413)
 * grub: quote menuentry titles and path arguments containing spaces (escaping embedded single quotes) in the GRUB configs we generate or rewrite, so ISOs such as `ubuntu-18.04_LTS amd64.iso` boot instead of being truncated at the first space in grub.cfg, generated loopback.cfg, memdisk/raw-ISO entries and rewritten distro GRUB configs (#422)
 * menus: drop the removed `union=aufs` boot option from the 64-bit Tails GRUB menu (Live and Troubleshooting entries) so Tails 5.x boots instead of stopping in the initramfs with "unable to find a live medium containing a live file system" (#559)
 * tests: cover the Tails GRUB menu and the corresponding menus.zip entry (no union=aufs, required boot options kept, archive matches directory) (#559)
