@@ -1,5 +1,7 @@
 Unreleased
 ----------
+* iso: detect El Torito bootable images that have no MBR signature (e.g. DSLinux, #113)
+* tests: cover El Torito boot catalog detection in isodump3/iso.is_bootable()
 * install: remove the partially installed distro directory when installation fails so a retry is not treated as already installed
 * cli: exit 0 after installing syslinux with --yes (was 2); exit 1 on failure
 * tests: cover partial-install cleanup and CLI syslinux exit codes

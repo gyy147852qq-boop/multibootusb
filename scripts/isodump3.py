@@ -115,6 +115,7 @@ class ISO9660:
         self.priVol = None
         self.rootDir = None
         self.rripOffset = -1
+        self.elToritoCatalogLba = None
 
         desc_nr = 0
         while True:
@@ -123,6 +124,9 @@ class ISO9660:
                 self.isoFile.seek(BLOCK_SIZE*(15+desc_nr))
                 volume_dsc = self.isoFile.read(BLOCK_SIZE)
                 flag = struct.unpack('B',volume_dsc[0:1])[0]
+                if flag == 0:
+                    self.__readBootRecord__(volume_dsc)
+                    continue
                 if flag == 1:
                     self.__readPrimaryVolume__(volume_dsc)
                     continue
@@ -261,6 +265,19 @@ class ISO9660:
         # while (True) end #
         return rr
 
+    def __readBootRecord__(self, volume_dsc):
+        """ Remember the El Torito boot catalog location of a Boot Record
+        Volume Descriptor, if the descriptor is one. """
+        if len(volume_dsc) < 75:
+            return
+        if volume_dsc[1:6] != b'CD001':
+            return
+        if volume_dsc[7:30] != b'EL TORITO SPECIFICATION':
+            return
+        lba = struct.unpack('<L', volume_dsc[71:75])[0]
+        if lba > 0:
+            self.elToritoCatalogLba = lba
+
     def checkISOBootable(self):
         """ Struct of a classical generic MBR.
 
@@ -274,20 +291,46 @@ class ISO9660:
                                        Boot signature
             0x01FF         AAh
 
+        An ISO may also be bootable through El Torito only (e.g. DSLinux)
+        without carrying an MBR signature, so fall back to the boot catalog
+        referenced by the Boot Record Volume Descriptor.
         """
-        self.isoFile.seek(0x01FE)
-        h = self.isoFile.read(2)
-        s1 = struct.unpack('B', h[0:1])[0]
-        s2 = struct.unpack('B', h[1:2])[0]
+        try:
+            self.isoFile.seek(0x01FE)
+            h = self.isoFile.read(2)
+            if len(h) == 2 and h[0] == 0x55 and h[1] == 0xAA:
+                return True   # "Bootable"
+            return self.__checkElToritoBootable__()
+        except Exception:
+            return False
 
-        #gen.log "-->(0x%x,0x%x)" %(s1, s2)
-
-        if (s1 == 0x55) and (s2 == 0xAA):
-            result = True   # "Bootable"
-        else:
-            result = False  # "Not bootable"
-
-        return result
+    def __checkElToritoBootable__(self):
+        """ Check the El Torito boot catalog for a bootable (0x88) entry. """
+        lba = self.elToritoCatalogLba
+        if not lba:
+            return False
+        self.isoFile.seek(lba * 2048)
+        catalog = self.isoFile.read(2048)
+        if len(catalog) < 64:
+            return False
+        validation = catalog[0:32]
+        # Validation entry: header ID 0x01, key bytes 0x55/0xAA at the end
+        # and a 16-bit little-endian checksum that sums to 0 mod 65536.
+        if validation[0] != 0x01:
+            return False
+        if validation[30] != 0x55 or validation[31] != 0xAA:
+            return False
+        if sum(struct.unpack('<16H', validation)) % 0x10000 != 0:
+            return False
+        for offset in range(32, len(catalog) - 31, 32):
+            entry = catalog[offset:offset + 32]
+            if not any(entry):
+                break
+            if entry[0] == 0x88:
+                return True   # bootable (initial or section) entry
+            # 0x90/0x91 section headers and 0x44 extension entries are skipped;
+            # 0x00 marks a non-bootable entry, keep scanning later entries.
+        return False
 
     def searchDir(self, path):
         # /root/abc/ - ['', 'root', 'abc', '']
