@@ -189,6 +189,16 @@ def install_progress():
     usb_size_used = usb_details['size_used']
     install_errors = []
 
+    def _remove_partial_install():
+        try:
+            partial_dir = os.path.join(config.usb_mount, "multibootusb",
+                                       iso_basename(config.image_path))
+            if os.path.isdir(partial_dir):
+                shutil.rmtree(partial_dir)
+                log('Removed partially installed directory ' + partial_dir)
+        except Exception as cleanup_err:
+            log('Unable to clean up partial installation: ' + str(cleanup_err))
+
     def _run_install():
         try:
             install_distro()
@@ -196,6 +206,7 @@ def install_progress():
             install_errors.append(err)
             log('Installation failed: ' + str(err))
             config.status_text = 'Status: ' + str(err)
+            _remove_partial_install()
 
     thrd = threading.Thread(target=_run_install, name="install_progress")
     # thrd.daemon()

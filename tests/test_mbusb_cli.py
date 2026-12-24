@@ -127,12 +127,29 @@ class CliSyslinuxValidationTests(unittest.TestCase):
                 patch('scripts.mbusb_cli.log', log):
             with self.assertRaises(SystemExit) as cm:
                 mbusb_cli.cli_install_syslinux()
-        self.assertEqual(cm.exception.code, 2)
+        self.assertEqual(cm.exception.code, 0)
         gpt_device.assert_called_once_with('G:')
         syslinux_default.assert_called_once_with('G:')
         self.assertTrue(any('Skipping user input' in str(c)
                             for c in log.call_args_list))
         self.assertTrue(any('successfully installed' in str(c)
+                            for c in log.call_args_list))
+
+    def test_windows_yes_failure_exits_nonzero(self):
+        log = MagicMock()
+        syslinux_default = MagicMock(return_value=False)
+        with patch.object(config, 'usb_disk', 'G:'), \
+                patch.object(config, 'yes', True), \
+                patch('scripts.mbusb_cli.platform.system',
+                      return_value='Windows'), \
+                patch('scripts.mbusb_cli.usb.gpt_device'), \
+                patch.object(mbusb_cli.syslinux, 'syslinux_default',
+                             syslinux_default), \
+                patch('scripts.mbusb_cli.log', log):
+            with self.assertRaises(SystemExit) as cm:
+                mbusb_cli.cli_install_syslinux()
+        self.assertEqual(cm.exception.code, 1)
+        self.assertTrue(any('Failed to install syslinux' in str(c)
                             for c in log.call_args_list))
 
     def test_declining_confirmation_does_not_install(self):

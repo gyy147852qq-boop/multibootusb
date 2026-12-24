@@ -208,6 +208,7 @@ def cli_install_syslinux():
             config.usb_disk)
         if syslinux.syslinux_default(config.usb_disk) is True:
             log('Syslinux successfully installed on ' + config.usb_disk)
+            sys.exit(0)
         else:
             log('Failed to install syslinux on ' + config.usb_disk)
-        sys.exit(2)
+            sys.exit(1)

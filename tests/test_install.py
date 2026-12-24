@@ -107,6 +107,31 @@ class InstallProgressErrorTests(unittest.TestCase):
         self._run(lambda: None, bar)
         self.assertEqual(install.config.percentage, 0)
 
+    def test_failed_install_removes_partial_distro_directory(self):
+        with tempfile.TemporaryDirectory() as mount:
+            partial = os.path.join(mount, "multibootusb", "demo")
+
+            def failing_install():
+                os.makedirs(partial)
+                with open(os.path.join(partial, "partial-file"), "wb") as fh:
+                    fh.write(b"partial")
+                raise IOError("Incomplete copy of demo.iso")
+
+            with patch.object(install, "details",
+                              return_value={"mount_point": mount, "size_used": 0}), \
+                 patch.object(install, "iso_size", return_value=100), \
+                 patch.object(install, "install_distro", failing_install), \
+                 patch.object(install.shutil, "disk_usage", return_value=(0, 0, 0)), \
+                 patch.object(progressbar, "ProgressBar",
+                              return_value=FakeProgressBar()), \
+                 patch.object(install.config, "usb_mount", mount), \
+                 patch.object(install.config, "image_path",
+                              os.path.join(mount, "demo.iso")), \
+                 patch.object(install.config, "persistence", 0):
+                with self.assertRaises(IOError):
+                    install.install_progress()
+            self.assertFalse(os.path.exists(partial))
+
 
 if __name__ == "__main__":
     unittest.main()

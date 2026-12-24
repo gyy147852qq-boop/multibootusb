@@ -1,5 +1,8 @@
 Unreleased
 ----------
+* install: remove the partially installed distro directory when installation fails so a retry is not treated as already installed
+* cli: exit 0 after installing syslinux with --yes (was 2); exit 1 on failure
+* tests: cover partial-install cleanup and CLI syslinux exit codes
 * install: verify ISO copies and report copy failures instead of finishing with 'installed successfully' (#432)
 * install: propagate installer errors to the GUI (message box, controls re-enabled) and CLI instead of silently continuing
 * tests: cover ISO copy verification and installer error propagation
