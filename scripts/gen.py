@@ -11,6 +11,7 @@ import sys
 import os
 import platform
 import shutil
+import tempfile
 import string
 import zipfile
 import re
@@ -410,6 +411,31 @@ class MemoryCheck():
         return int(totalMemory)
 
     
+
+def ensure_xdg_runtime_dir():
+    """Give Qt a private runtime directory when the session did not set one.
+
+    Under sudo / pkexec or sessions without logind, ``XDG_RUNTIME_DIR`` is not
+    set; Qt then warns "QStandardPaths: XDG_RUNTIME_DIR not set" and falls
+    back to a shared /tmp path. Create a per-uid 0700 directory on Linux and
+    export it (upstream issues #510, #260).
+    """
+    if platform.system() != 'Linux':
+        return
+    if os.environ.get('XDG_RUNTIME_DIR'):
+        return
+    getuid = getattr(os, 'getuid', None)
+    if getuid is None:
+        return
+    runtime_dir = os.path.join(tempfile.gettempdir(), 'runtime-%d' % getuid())
+    try:
+        os.makedirs(runtime_dir, mode=0o700, exist_ok=True)
+    except OSError as exc:
+        log('Could not create XDG_RUNTIME_DIR %s: %s' % (runtime_dir, exc))
+        return
+    os.environ['XDG_RUNTIME_DIR'] = runtime_dir
+
+
 if __name__ == '__main__':
     log(quote("""Test-string"""))
     log(has_digit("test-string-with-01-digit"))

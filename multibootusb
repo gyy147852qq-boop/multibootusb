@@ -126,6 +126,7 @@ Example for installing syslinux to target USB disk:
 
 
 def start_gui():
+    gen.ensure_xdg_runtime_dir()
     from scripts import mbusb_gui
     gen.log('Starting multibootusb GUI...')
     if platform.system() == 'Linux':

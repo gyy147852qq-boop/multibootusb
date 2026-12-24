@@ -1,3 +1,8 @@
+Unreleased
+----------
+* entry: on Linux, default XDG_RUNTIME_DIR to a private per-uid directory when the session has not set it (silences the Qt warning and avoids a shared /tmp runtime dir under sudo; #510, #260)
+* tests: cover the XDG_RUNTIME_DIR default
+
 Version - 9.3.1
 ---------------
 * distro: fix keyword misdetection of slitaz and PartedMagic (#420, #401): drop the over-broad PING keyword and make the Super Grub Disk rule a last-resort fallback

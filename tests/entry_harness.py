@@ -84,6 +84,7 @@ def run_case(entry, version, args, admin_flag, forced_platform):
     gen = make('gen')
     gen.log = log
     gen.mbusb_version = lambda: version
+    gen.ensure_xdg_runtime_dir = record('gen.ensure_xdg_runtime_dir')
 
     cli = make('mbusb_cli')
     cli.check_admin = record('check_admin', False)
