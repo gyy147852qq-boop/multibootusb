@@ -1,5 +1,8 @@
 Unreleased
 ----------
+* docs: document QEMU as an optional dependency for the GUI test-boot actions (#553), describe the supported distributions (#477), and add docs/adding-distros.md, docs/translations.md and docs/binary-assets.md (#509, #481, #225); fix the "responsile" typo in the ISO Imager warning in both the .ui and generated Python files (#523, #567)
+* repo: add .gitattributes enforcing LF for Python/shell scripts and normalize the remaining CRLF-indexed Python files (setup.py, scripts/admin.py, scripts/mbusb_gui.py) to LF (#506)
+* tests: add documentation and repository hygiene checks
 * imager: fix Linux dd progress not filling the bar (#400): run dd with LC_ALL=C/LANG=C so status lines stay in English, parse GNU dd progress records robustly (ignoring localized or non-progress lines, clamping to 0-100%, safe on empty images) and always report 100% once dd finishes successfully
 * tests: cover dd progress parsing, C-locale environment injection and 100% reporting on success
 * gui: honour MULTIBOOTUSB_EDITOR / VISUAL / EDITOR when editing syslinux.cfg; under sudo/root skip desktop launchers (xdg-open, gedit, kate, kwrite) that refuse to run as root and use a terminal editor (nano, vim, ...) or terminal emulator instead; launch editors with an argument list rather than shell=True (#484)

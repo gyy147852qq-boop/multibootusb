@@ -79,10 +79,23 @@ Before opening an issue, please read the troubleshooting notes in
    called out in the PR description and covered by mocks/unit tests. Do not run real
    write operations on a system disk.
 6. Update `README.md` / `docs/` whenever behaviour or supported ISOs change.
+7. Keep script line endings **LF**. `.gitattributes` enforces `eol=lf` for `*.py`,
+   `*.sh` and the launcher scripts; do not convert files back to CRLF (see #506).
+8. More detailed notes:
+   - adding or updating a distribution (detection rules + GRUB menu templates):
+     [`docs/adding-distros.md`](docs/adding-distros.md)
+   - translations: [`docs/translations.md`](docs/translations.md) (the UI is currently
+     English only; a translation needs catalogs and loader code)
+   - prebuilt binaries and boot files under `data/`: [`docs/binary-assets.md`](docs/binary-assets.md)
 
 > PR 必须基于 `maintenance/bootstrap` 分支；提交前跑
 > `python -m unittest discover -s tests -v`；不引入新依赖；改动写盘/分区/格式化相关路径
 > 必须在 PR 里明确标注并带 mock 单测；不要对系统盘做真实写盘。
+
+## Translations / 翻译
+
+The user interface is English only at the moment. For adding a language (Qt Linguist
+`.ts` -> `.qm` workflow) see [`docs/translations.md`](docs/translations.md).
 
 ## Licence and credits / 许可与署名
 

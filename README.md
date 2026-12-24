@@ -52,11 +52,46 @@ or USB disks with QEMU without rebooting.
 - **Windows 10/11**:
   - Python dependencies are installed automatically by `pip`: `PyQt5`, `wmi`, `pywin32`
   - Administrator rights are required to write to a USB disk; the app asks for UAC elevation
+  - QEMU for the *Boot ISO* / *Boot USB* test-boot actions is bundled with the Windows
+    bundle; no separate install is needed
 - **Linux**:
   - Python dependency: `PyQt5` (installed by `pip`)
   - System packages: `python3-dbus`, `7zip`, `parted`, `mtools`, `util-linux`
     (optional: `python3-pyudev`)
   - Root rights are required to write to a USB disk: run with `sudo`
+  - Optional: **QEMU** is only needed for the GUI's *Boot ISO* / *Boot USB* test-boot
+    actions (booting an image in a virtual machine without rebooting). Ubuntu/Debian:
+    `sudo apt install qemu-system-x86`; Fedora: `sudo dnf install qemu-system-x86`.
+    Without QEMU these actions show `Please install qemu to use this feature.`;
+    installing ISOs, creating the USB disk and booting on real hardware do not use QEMU.
+
+## Supported distributions
+
+MultiBootUSB recognises an ISO from its contents rather than a fixed list. Detection
+rules live in `scripts/distro.py`: strict content checks, an ISO file-list fallback
+(`casper/vmlinuz` -> Ubuntu family, `arch/boot/x86_64/vmlinuz-linux` -> Arch,
+`sources` + `boot.wim` -> Windows, ...) and keyword rules over the extracted boot
+configuration files. GRUB menu templates for booting ISOs directly from
+`/multibootusb/iso` live in `data/multibootusb/grub/menus/<distro>.d/*.cfg`.
+
+Rules and menu templates cover 100+ distributions and rescue tools, including:
+
+- **Ubuntu and derivatives**: Ubuntu, Kubuntu, Xubuntu, Lubuntu, Linux Mint, elementary OS,
+  Zorin OS, KDE neon, Trisquel
+- **Debian and derivatives**: Debian live, Kali, Devuan, MX Linux, antiX, Parrot, Tails, Deepin
+- **Arch family**: Arch Linux, Manjaro, BlackArch, ArchBang, KaOS, Parabola
+- **RPM family**: Fedora, CentOS, RHEL, Oracle Linux, openSUSE, PCLinuxOS
+- **Other Linux**: Gentoo, Slackware, Slax, Porteus, Tiny Core, Void, Alpine (detected from `alpine-release`)
+- **Rescue, diagnostic and security tools**: Clonezilla, GParted Live, PartedMagic,
+  SystemRescueCd, Memtest86+, UBCD, Hiren's BootCD, Super Grub Disk, DBAN, Ophcrack
+- **Other systems**: FreeBSD, OpenBSD, NetBSD, pfSense, FreeDOS, Android-x86, ReactOS
+
+Being listed does not mean every ISO release has been verified on real hardware - see
+"Project status and contributing" below. Any other `.iso` / `.img` is still attempted in
+generic `memdisk` mode (`memdisk_iso` / `memdisk_img`), which loads the whole image into
+RAM; if that fails, open a distro request issue with the ISO name and its `grub.cfg` /
+`loopback.cfg`. To add or update a distribution yourself, see
+[`docs/adding-distros.md`](docs/adding-distros.md).
 
 ## Install and run from source
 
@@ -155,6 +190,7 @@ as `multibootusb.log` (rotating, 1 MB x 5), on Linux it is `/var/log/multibootus
 
 | Symptom / message | Cause | Fix |
 |---|---|---|
+| `No QEMU...` dialog or `Please install qemu to use this feature.` when clicking *Boot ISO* / *Boot USB* | QEMU is an optional dependency for these test-boot actions and is not installed (Linux) or `qemu_use_builtin` was disabled | Install it (`sudo apt install qemu-system-x86` on Ubuntu/Debian, `sudo dnf install qemu-system-x86` on Fedora) or use the Windows bundle, which ships QEMU. Installing ISOs and creating the USB disk work without it |
 | `MultiBootUSB failed to load its Python dependencies: No module named 'PyQt5'` (or `wmi`, `win32api`, ...) | Python dependencies are missing: you are probably outside the virtualenv, or never ran `pip install -e .` | Activate the virtualenv and run `python -m pip install -e .` (installs `PyQt5`, plus `wmi` and `pywin32` on Windows). Check with `python multibootusb -v` |
 | Linux: extraction fails / the log shows `Executing ==> 7z ...` failing or no `7z` found | `7z` (7-Zip) is not installed; it is used to extract `grub.cfg` and `loopback.cfg` from the ISO. Windows bundles `data/tools/7zip/7z.exe`; Linux calls the `7z` command | Install 7-Zip from your distribution (`7zip` on Debian/Ubuntu) |
 | Linux: `ModuleNotFoundError: No module named 'dbus'`, or `Partition is not mounted: /dev/sdb1` although the stick is plugged in | `python3-dbus` / `udisks2` is missing or the udisks2 service is not running, so the partition cannot be mounted automatically | Install `python3-dbus` and `udisks2` with your package manager, make sure the udisks2 service is running, or mount the partition manually. `python3-pyudev` is optional |
@@ -224,6 +260,8 @@ of changes is in [`CHANGELOG`](CHANGELOG) and the release notes under
 - **Issues / PRs for this fork**: <https://github.com/gyy147852qq-boop/multibootusb/issues>
   (please do not file new issues against upstream)
 - **Contributing guide**: [`CONTRIBUTING.md`](CONTRIBUTING.md)
+- **Developer notes**: [adding or updating a distribution](docs/adding-distros.md),
+  [translations](docs/translations.md), [bundled binaries in `data/`](docs/binary-assets.md)
 - **Looking for something to do?** [`docs/issue-triage.md`](docs/issue-triage.md)
   classifies every open upstream issue; its doable-work bucket (95 items) is a ready-made
   task queue.

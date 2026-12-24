@@ -1,0 +1,11 @@
+# Line endings for scripts and text files read or executed on Linux.
+# The repository is developed on Windows too: keep these files LF in the
+# working tree and in the index so shebangs and shell/GUI files never end
+# up with CRLF on Linux (issue #506).
+.gitattributes text eol=lf
+*.py text eol=lf
+*.sh text eol=lf
+*.desktop text eol=lf
+*.policy text eol=lf
+multibootusb text eol=lf
+multibootusb-pkexec text eol=lf

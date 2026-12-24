@@ -41,6 +41,10 @@ python multibootusb -h         # 帮助，不需要管理员权限
 
 Linux 还需要系统包：`python3-dbus`、`7zip`、`parted`、`mtools`、`util-linux`（以及 `udisks2` 服务）。
 
+**可选依赖 QEMU**：仅 GUI 里的「Boot ISO / Boot USB」测试引导功能需要 QEMU（在虚拟机里启动镜像，不用重启真机）。Ubuntu/Debian 安装 `sudo apt install qemu-system-x86`，Fedora 安装 `sudo dnf install qemu-system-x86`；不装 QEMU 只影响这两个测试引导按钮（会提示 `Please install qemu to use this feature.`），安装 ISO、制作 U 盘和真机启动都不受影响。Windows 便携包已内置 QEMU。
+
+**支持的发行版**：识别规则在 `scripts/distro.py`，菜单模板在 `data/multibootusb/grub/menus/<发行版>.d/*.cfg`，覆盖 100+ 发行版与救援工具（Ubuntu/Kubuntu/Lubuntu 等衍生版、Debian/Kali/Devuan/MX/Parrot、Arch/Manjaro、Fedora/CentOS/RHEL、openSUSE、Gentoo、Slackware、Alpine、Clonezilla、GParted Live、PartedMagic、SystemRescueCd、Memtest86+、FreeBSD 等，完整说明见 [README.md](README.md#supported-distributions)）。未识别的 ISO 仍会尝试通用 `memdisk` 方式引导（需足够内存）；如需适配新版 ISO，见 [`docs/adding-distros.md`](docs/adding-distros.md)。
+
 ## 常用命令行
 
 ```text
@@ -61,6 +65,7 @@ python multibootusb -c -r -i image.iso -t G:                # 直接写入整盘
 
 - 提 issue / PR 请到本 fork：<https://github.com/gyy147852qq-boop/multibootusb/issues>
 - 贡献指南：[`CONTRIBUTING.md`](CONTRIBUTING.md)
+- 开发者说明：添加/更新发行版 [`docs/adding-distros.md`](docs/adding-distros.md)、翻译流程 [`docs/translations.md`](docs/translations.md)（当前界面仅英文）、`data/` 内置二进制说明 [`docs/binary-assets.md`](docs/binary-assets.md)
 - 想动手：`docs/issue-triage.md` 的“待办/可做”一栏就是现成的任务池。
 
 ## 许可证与致谢
