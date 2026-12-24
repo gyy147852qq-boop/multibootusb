@@ -24,7 +24,7 @@ Windows 便携包解压后运行 `multibootusb\multibootusb.exe`（会弹 UAC，
 
 - **在现代 Python 上能跑**：Python 3.9 / 3.12 / 3.13；`pip install -e .` 恢复可用；缺依赖时给出可执行的报错，而不是 `NameError: admin`（#253、#468）；`-h` / `-v` 不再触发 UAC。
 - **新版发行版 ISO 能识别**：Ubuntu 22.04/24.04（19.10 起不再写 `boot=casper`）、Debian 10–13 live、Arch（2023+ 的 `vmlinuz-linux` 布局），并吸收上游 PR #571、#539、#542；修复 slitaz / PartedMagic 关键字误判（#420、#401）。
-- **有 CI 和测试**：GitHub Actions 在 Windows + Linux × Python 3.9/3.12/3.13 上跑 98 个单元测试（上游没有 CI）；每次推送自动构建 Windows 便携包。
+- **有 CI 和测试**：GitHub Actions 在 Windows + Linux × Python 3.9/3.12/3.13 上跑 100+ 个单元测试（上游没有 CI）；每次推送自动构建 Windows 便携包。
 - **文档与代码一致**：README 有 11 个命令行选项对照表和 18 条排障对照表；[`docs/issue-triage.md`](docs/issue-triage.md) 把上游 191 个未关 issue 全部归类。
 
 ## 从源码运行

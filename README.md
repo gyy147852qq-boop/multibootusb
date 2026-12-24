@@ -35,7 +35,7 @@ which is required to write to a USB disk).
   (#253, #468); `-h` / `-v` no longer trigger a UAC prompt.
 - **Modern distro ISOs are recognised** - Ubuntu 22.04/24.04 (no `boot=casper` since 19.10),
   Debian 10-13 live, Arch 2023+ (`vmlinuz-linux` layout), plus upstream PRs #571, #539, #542.
-- **Tested** - GitHub Actions CI on Windows + Linux x Python 3.9/3.12/3.13; 98 unit tests
+- **Tested** - GitHub Actions CI on Windows + Linux x Python 3.9/3.12/3.13; 100+ unit tests
   (upstream had no CI, and its two test files could not be discovered).
 - **Prebuilt Windows bundle** - CI builds the same PyInstaller package on every push.
 - **Docs that match the code** - CLI reference, troubleshooting table, and a triage of all
@@ -210,7 +210,7 @@ Notes:
 python -m unittest discover -s tests -v
 ```
 
-The GitHub Actions CI runs this suite (98 tests) on Windows and Linux across Python 3.9,
+The GitHub Actions CI runs this suite (100+ tests) on Windows and Linux across Python 3.9,
 3.12 and 3.13, plus an import smoke test of the core modules.
 
 ## Project status and contributing
