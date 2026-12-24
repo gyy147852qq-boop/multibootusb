@@ -93,7 +93,7 @@ def mbusb_update_grub_cfg():
     if os.path.exists(mbus_grub_cfg_path):
         gen.log('Updating grub.cfg file...')
         if grub_custom_menu(mbus_grub_cfg_path, config.distro) is False:
-            with open(mbus_grub_cfg_path, 'a') as f:
+            with open(mbus_grub_cfg_path, 'a', encoding='utf-8') as f:
                 f.write("#start " + iso.iso_basename(config.image_path) + "\n")
                 if grub_cfg_path is not None:
                     if  config.distro == 'grub2only':
@@ -158,7 +158,7 @@ def grub_custom_menu(mbus_grub_cfg_path, distro):
     if distro in ['sgrubd2', 'raw_iso']:
         grub_raw_iso(mbus_grub_cfg_path)
 
-#         with open(mbus_grub_cfg_path, 'a') as f:
+#         with open(mbus_grub_cfg_path, 'a', encoding='utf-8') as f:
 #             f.write("#start " + iso.iso_basename(config.image_path) + "\n")
 #             f.write(grub_raw_iso())
 #             f.write("#end " + iso.iso_basename(config.image_path) + "\n")
@@ -181,7 +181,7 @@ def grub_raw_iso(mbus_grub_cfg_path):
                  '    linux16 /multibootusb/memdisk iso raw vmalloc=750M\n' \
                  '    initrd16 /multibootusb/' + iso.iso_basename(config.image_path) + '/' + iso.iso_name(config.image_path) + '\n' \
                  '}\n'
-    with open(mbus_grub_cfg_path, 'a') as f:
+    with open(mbus_grub_cfg_path, 'a', encoding='utf-8') as f:
         f.write("#start " + iso.iso_basename(config.image_path) + "\n")
         f.write(menu_entry)
         f.write("#end " + iso.iso_basename(config.image_path) + "\n")
@@ -191,7 +191,7 @@ def grub_raw_iso(mbus_grub_cfg_path):
 def write_to_file(file_path, _strings):
 
     try:
-        with open(file_path, 'a') as f:
+        with open(file_path, 'a', encoding='utf-8') as f:
             f.write(_strings + '\n')
     except:
         gen.log('Error writing to %s...' % file_path)
@@ -310,7 +310,7 @@ def iso2grub2(install_dir, loopback_cfg_path):
             if 'grub' in cfg_file_path:
                 continue
             # we will use only files containing strings which can be converted to grub2 cfg style
-            with open(cfg_file_path, "r", errors='ignore') as f:
+            with open(cfg_file_path, 'r', encoding='utf-8', errors='ignore') as f:
                 data = f.read()
 
             # Make sure that lines with 'label' available for processing.
@@ -422,7 +422,7 @@ def iso2grub2(install_dir, loopback_cfg_path):
                         out_lines.append("# Avoided emitting an empty "
                                          "menu item '%s'." % menu_label)
 
-            with open(loopback_cfg_path, 'a') as f:
+            with open(loopback_cfg_path, 'a', encoding='utf-8') as f:
                 f.write('# Extracted from %s\n' %
                         cfg_file_path.replace('\\', '/'))
                 f.write('\n'.join(out_lines) + '\n')

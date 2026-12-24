@@ -166,7 +166,7 @@ def update_distro_cfg_files(iso_link, usb_disk, distro, persistence=0):
             if f.endswith(".cfg") or f.endswith('.CFG') or f.endswith('.lst') or f.endswith('.conf'):
                 cfg_file = os.path.join(dirpath, f)
                 try:
-                    string = open(cfg_file, errors='ignore').read()
+                    string = open(cfg_file, encoding='utf-8', errors='ignore').read()
                 except IOError:
                     log("Unable to read %s" % cfg_file)
                 else:
@@ -192,7 +192,7 @@ def update_distro_cfg_files(iso_link, usb_disk, distro, persistence=0):
                         config_string = kaspersky_config('kaspersky')
                         config_string = config_string.replace('$INSTALL_DIR', '/multibootusb/' + iso_basename(iso_link))
                         config_string = re.sub(r'root=live:UUID=', 'root=live:UUID=' + usb_uuid, config_string)
-                        with open(os.path.join(usb_mount, 'multibootusb', iso_basename(iso_link), 'kaspersky.cfg'), "a") as f:
+                        with open(os.path.join(usb_mount, 'multibootusb', iso_basename(iso_link), 'kaspersky.cfg'), "a", encoding='utf-8') as f:
                             f.write(config_string)
                 elif distro == "parted-magic":
                     if re.search(r'append', string, re.I):
@@ -267,7 +267,7 @@ def update_distro_cfg_files(iso_link, usb_disk, distro, persistence=0):
                     string = string.replace('%INSTALL_DIR%', 'arch')
                     if 'manjaro' in string:
                         if not os.path.exists(os.path.join(usb_mount, '.miso')):
-                            with open(os.path.join(usb_mount, '.miso'), "w") as f:
+                            with open(os.path.join(usb_mount, '.miso'), "w", encoding='utf-8') as f:
                                 f.write('')
                 elif distro == "kaos":
                     string = re.sub(r'kdeosisolabel=\S*',
@@ -330,7 +330,7 @@ def update_distro_cfg_files(iso_link, usb_disk, distro, persistence=0):
                     string = re.sub(r'initrd=', 'vollabel=' + config.usb_label + ' initrd=', string)
                     string = re.sub(r'root=\S*', 'root=/dev/ram0', string, flags=re.I)
 
-                config_file = open(cfg_file, "w")
+                config_file = open(cfg_file, "w", encoding='utf-8')
                 config_file.write(string)
                 config_file.close()
 
@@ -378,7 +378,7 @@ def update_distro_cfg_files(iso_link, usb_disk, distro, persistence=0):
                            (install_dir_for_grub, partial_path)
                 lines.append(line)
         if updated:
-            with open(theme_file, 'w') as f:
+            with open(theme_file, 'w', encoding='utf-8') as f:
                 f.write('\n'.join(lines))
 
     visitor_callbacks = [
@@ -448,11 +448,11 @@ def update_mbusb_cfg_file(iso_link, usb_uuid, usb_mount, distro):
         if distro == "hbcd":
             if os.path.exists(os.path.join(usb_mount, "multibootusb", "menu.lst")):
                 _config_file = os.path.join(usb_mount, "multibootusb", "menu.lst")
-                config_file = open(_config_file, "w")
+                config_file = open(_config_file, "w", encoding='utf-8')
                 string = re.sub(r'/HBCD', '/multibootusb/' + name_from_iso + '/HBCD', _config_file)
                 config_file.write(string)
                 config_file.close()
-            with open(sys_cfg_file, "a") as f:
+            with open(sys_cfg_file, "a", encoding='utf-8') as f:
                 f.write("#start " + iso_basename(config.image_path) + "\n")
                 f.write("LABEL " + label + "\n")
                 f.write("MENU LABEL " + label + "\n")
@@ -460,7 +460,7 @@ def update_mbusb_cfg_file(iso_link, usb_uuid, usb_mount, distro):
                 f.write("#end " + iso_basename(config.image_path) + "\n")
         elif distro == "Windows":
             if os.path.exists(sys_cfg_file):
-                config_file = open(sys_cfg_file, "a")
+                config_file = open(sys_cfg_file, "a", encoding='utf-8')
                 config_file.write("#start " + name_from_iso + "\n")
                 config_file.write("LABEL " + label + "\n")
                 config_file.write("MENU LABEL " + label + "\n")
@@ -469,7 +469,7 @@ def update_mbusb_cfg_file(iso_link, usb_uuid, usb_mount, distro):
                 config_file.close()
         elif distro == 'f4ubcd':
             if os.path.exists(sys_cfg_file):
-                config_file = open(sys_cfg_file, "a")
+                config_file = open(sys_cfg_file, "a", encoding='utf-8')
                 config_file.write("#start " + name_from_iso + "\n")
                 config_file.write("LABEL " + label + "\n")
                 config_file.write("MENU LABEL " + label + "\n")
@@ -479,7 +479,7 @@ def update_mbusb_cfg_file(iso_link, usb_uuid, usb_mount, distro):
                 config_file.close()
         elif distro == 'kaspersky':
             if os.path.exists(sys_cfg_file):
-                config_file = open(sys_cfg_file, "a")
+                config_file = open(sys_cfg_file, "a", encoding='utf-8')
                 config_file.write("#start " + name_from_iso + "\n")
                 config_file.write("LABEL " + label + "\n")
                 config_file.write("MENU LABEL " + label + "\n")
@@ -491,7 +491,7 @@ def update_mbusb_cfg_file(iso_link, usb_uuid, usb_mount, distro):
         elif distro == 'grub4dos_iso':
             update_grub4dos_iso_menu()
         else:
-            config_file = open(sys_cfg_file, "a")
+            config_file = open(sys_cfg_file, "a", encoding='utf-8')
             config_file.write("#start " + name_from_iso + "\n")
             config_file.write("LABEL " + label + "\n")
             config_file.write("MENU LABEL " + label + "\n")
@@ -590,7 +590,7 @@ def update_menu_lst():
     sys_cfg_file = os.path.join(config.usb_mount, "multibootusb", "syslinux.cfg")
 #     install_dir = os.path.join(config.usb_mount, "multibootusb", iso_basename(config.image_path))
     menu_lst = iso_menu_lst_path(config.image_path).replace("\\", "/")
-    with open(sys_cfg_file, "a") as f:
+    with open(sys_cfg_file, "a", encoding='utf-8') as f:
         f.write("#start " + iso_basename(config.image_path) + "\n")
         f.write("LABEL " + iso_basename(config.image_path) + "\n")
         f.write("MENU LABEL " + iso_basename(config.image_path) + "\n")
@@ -605,7 +605,7 @@ def update_grub4dos_iso_menu():
         install_dir = os.path.join(config.usb_mount, "multibootusb",
                                    iso_basename(config.image_path))
         menu_lst_file = os.path.join(install_dir, 'menu.lst')
-        with open(menu_lst_file, "w") as f:
+        with open(menu_lst_file, "w", encoding='utf-8') as f:
             f.write("title Boot " + iso_name(config.image_path) + "\n")
             f.write("find --set-root --ignore-floppies --ignore-cd /multibootusb/" + iso_basename(config.image_path) + '/'
                     + iso_name(config.image_path) + "\n")
@@ -614,7 +614,7 @@ def update_grub4dos_iso_menu():
             f.write("map --hook" + "\n")
             f.write("chainloader (hd32)")
 
-        with open(sys_cfg_file, "a") as f:
+        with open(sys_cfg_file, "a", encoding='utf-8') as f:
             f.write("#start " + iso_basename(config.image_path) + "\n")
             f.write("LABEL " + iso_basename(config.image_path) + "\n")
             f.write("MENU LABEL " + iso_basename(config.image_path) + "\n")
@@ -745,7 +745,7 @@ class ConfigTweaker:
         fp = self.fullpath(subpath)
         if not os.path.exists(fp):
             return None
-        with open(fp, errors='ignore') as f:
+        with open(fp, encoding='utf-8', errors='ignore') as f:
             return f.read()
 
     def extract_distroinfo_from_file(self, subpath, regex, distro_group,

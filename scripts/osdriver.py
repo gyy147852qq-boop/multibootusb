@@ -370,7 +370,7 @@ class Linux(Base):
         dd_process.stderr.flush()
         while True:
             time.sleep(0.1)
-            out_error = dd_process.stderr.readline().decode()
+            out_error = dd_process.stderr.readline().decode('utf-8', errors='replace')
             if out_error:
                 if 'bytes' in out_error:
                     bytes_copied = float(out_error.split(' ', 1)[0])

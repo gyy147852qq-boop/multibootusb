@@ -223,7 +223,7 @@ class ISO9660:
                     elif flag == 0x04:   # FLAG_PARENT
                         rr.altname += ".."
                     elif flag == 0x01 or flag ==0:  # 1:FLAG_CONTINUE
-                        rr.altname += entry_buf[5:len_entry].decode()
+                        rr.altname += entry_buf[5:len_entry].decode('utf-8', errors='replace')
                     continue
 
                 if sig1 == ord('P') and sig2 == ord('N'):
@@ -356,7 +356,7 @@ class ISO9660:
             elif dirRec.fIdentifier == 1:
                 dirRec.fIdentifier = ".."
         else:
-            dirRec.fIdentifier = desc_buf[33:33+dirRec.lenFi].decode()
+            dirRec.fIdentifier = desc_buf[33:33+dirRec.lenFi].decode('utf-8', errors='replace')
             idx = dirRec.fIdentifier.rfind(";")
             if idx != -1:
                 dirRec.fIdentifier = dirRec.fIdentifier[0:idx]
@@ -428,7 +428,7 @@ class ISO9660:
             t.lenEattr = struct.unpack('B', ptbuf[1:2])[0]
             t.locExtent = struct.unpack('<L', ptbuf[2:6])[0]
             t.pdirNr = struct.unpack('<H', ptbuf[6:8])[0]
-            t.fIdentifier = ptbuf[8:8+t.lenDi].decode()
+            t.fIdentifier = ptbuf[8:8+t.lenDi].decode('utf-8', errors='replace')
             path_table.append(t)
             if t.lenDi % 2 :
                 len_pd = 1
@@ -681,8 +681,8 @@ def dump_primary_volume(privol=None):
         return
     gen.log("===== Dump primary volume descriptor ==")
 
-    gen.log("System Identifier:(%s)" %(privol.sysIdentifier.decode()))
-    gen.log("Volume Identifier:(%s)" %privol.volIdentifier.decode())
+    gen.log("System Identifier:(%s)" %(privol.sysIdentifier.decode('utf-8', errors='replace')))
+    gen.log("Volume Identifier:(%s)" %privol.volIdentifier.decode('utf-8', errors='replace'))
     gen.log("Volume Space size:(0x%x)BLOCKS(2kB)" %privol.volSize)
     gen.log("Volume sequence number:(%d)" %(privol.volSeq))
     gen.log("logic block size:(0x%x)" %(privol.blockSize))

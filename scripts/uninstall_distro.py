@@ -32,9 +32,10 @@ def install_distro_list():
 
     if os.path.exists(sys_cfg_file):
         distro_list = []
-        for line in open(sys_cfg_file):
-            if "#start " in line:
-                distro_list.append(line[7:])
+        with open(sys_cfg_file, encoding='utf-8', errors='replace') as cfg:
+            for line in cfg:
+                if "#start " in line:
+                    distro_list.append(line[7:])
         return distro_list
     else:
         return None
@@ -92,7 +93,7 @@ def delete_frm_file_list(iso_file_list, uninstall_distro_dir_name):
             usb_mount, "multibootusb", uninstall_distro_dir_name,
             "generic.cfg")
         if os.path.exists(generic_cfg_fullpath):
-            with open(generic_cfg_fullpath, "r") as generic_cfg:
+            with open(generic_cfg_fullpath, 'r', encoding='utf-8', errors='replace') as generic_cfg:
                 generic = generic_cfg.read().replace('\n', '')
                 if platform.system() == "Windows":
                     generic = generic_cfg.read().replace("/", "\\")
@@ -129,7 +130,7 @@ def do_uninstall_distro(target_distro, uninstall_distro_dir_name):
     filelist_fname = os.path.join(uninstall_distro_dir_name_fullpath,
                                   "iso_file_list.cfg")
     if os.path.exists(filelist_fname):
-        with open(filelist_fname, "r") as f:
+        with open(filelist_fname, 'r', encoding='utf-8', errors='replace') as f:
             iso_file_list = f.readlines()
     else:
         iso_file_list = []
@@ -191,12 +192,12 @@ def update_sys_cfg_file(uninstall_distro_dir_name):
         gen.log("syslinux.cfg file not found for updating changes.")
     else:
         gen.log("Updating syslinux.cfg file...")
-        string = open(sys_cfg_file).read()
+        string = open(sys_cfg_file, encoding='utf-8', errors='surrogateescape').read()
         string = re.sub(r'#start ' + re.escape(uninstall_distro_dir_name)
                         + '.*?' + '#end '
                         + re.escape(uninstall_distro_dir_name)
                         + r'\s*', '', string, flags=re.DOTALL)
-        config_file = open(sys_cfg_file, "w")
+        config_file = open(sys_cfg_file, 'w', encoding='utf-8', errors='surrogateescape')
         config_file.write(string)
         config_file.close()
 
@@ -213,12 +214,12 @@ def update_grub_cfg_file(uninstall_distro_dir_name):
         gen.log("grub.cfg file not found for updating changes.")
     else:
         gen.log("Updating grub.cfg file...")
-        string = open(grub_cfg_file).read()
+        string = open(grub_cfg_file, encoding='utf-8', errors='surrogateescape').read()
         string = re.sub(r'#start ' + re.escape(uninstall_distro_dir_name)
                         + '.*?' + '#end '
                         + re.escape(uninstall_distro_dir_name)
                         + r'\s*', '', string, flags=re.DOTALL)
-        config_file = open(grub_cfg_file, "w")
+        config_file = open(grub_cfg_file, 'w', encoding='utf-8', errors='surrogateescape')
         config_file.write(string)
         config_file.close()
 
@@ -247,7 +248,7 @@ def uninstall_progress():
         "multibootusb", uninstall_distro_dir_name, "multibootusb.cfg")
     mbcfg_fullpath = os.path.join(usb_mount, drive_relative_mbcfg_path)
     if os.path.exists(mbcfg_fullpath):
-        with open(mbcfg_fullpath,"r") as multibootusb_cfg:
+        with open(mbcfg_fullpath, 'r', encoding='utf-8', errors='replace') as multibootusb_cfg:
             target_distro = multibootusb_cfg.read().replace('\n', '')
     else:
         target_distro = ""

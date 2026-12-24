@@ -128,7 +128,7 @@ class Imager(QtWidgets.QMainWindow, Ui_MainWindow):
                 for line in output.splitlines():
                     line = line.split()
                     if (line[2].strip()) == b'1' and (line[5].strip()) == b'disk':
-                        disk.append(str("/dev/" + str(line[0].strip().decode())))
+                        disk.append(str("/dev/" + str(line[0].strip().decode('utf-8', errors='replace'))))
             elif partition == 1:
                 for line in output.splitlines():
                     line = line.split()
@@ -164,7 +164,7 @@ class Imager(QtWidgets.QMainWindow, Ui_MainWindow):
                     usb_type = "Removable"
                     model = subprocess.check_output(
                         "lsblk -in -f -o MODEL " + physical_disk,
-                        shell=True).decode().strip()
+                        shell=True).decode('utf-8', errors='replace').strip()
                     if not model:
                         model = "Unknown"
         else:
