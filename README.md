@@ -52,7 +52,40 @@ python multibootusb -h
 python multibootusb -v
 ```
 
-### Command line examples
+## Command-line usage
+
+All options are parsed by the `multibootusb` entry script (`getopt`); short and long
+forms are interchangeable. Without `-c/--command` the GUI is launched. `-h/--help` and
+`-v/--version` are handled before the elevation check, so they work without UAC/root.
+
+| Short | Long | Argument | Purpose |
+|---|---|---|---|
+| `-h` | `--help` | none | Print the usage message and exit (exit status 2, the same as a getopt error) |
+| `-v` | `--version` | none | Print `multibootusb version: <version>` and exit 0 |
+| `-c` | `--command` | none | Run in command-line mode instead of starting the GUI. Required for all options below |
+| `-i` | `--iso` | path(s) | ISO file(s) to install; separate several with `,` and no spaces (`a.iso,b.iso`). Must be used together with `-t` |
+| `-t` | `--target` | device | Target USB partition: `/dev/sdb1` on Linux, drive letter `G:` on Windows (`g:` is upper-cased automatically) |
+| `-y` | `--yes` | none | Answer yes to the confirmation prompt(s): unattended install of one or more ISOs. Not accepted with `-r` |
+| `-u` | `--uninstall` | none | List the distributions installed on the target USB disk and uninstall the one you select by number (interactive; requires `-t`) |
+| `-r` | `--raw` | none | Write the ISO image directly to the USB disk (`dd`-style; destroys all data on the disk). Requires `-i` and `-t`; on Linux `-t` must be the whole disk (`/dev/sdb`), not a partition |
+| `-s` | `--syslinux` | none | Install/repair syslinux on the target partition (default `multibootusb` directory). Requires `-t`; on Linux `-t` must be a partition (`/dev/sdb1`) |
+| `-d` | `--debug` | none | Enable verbose debug messages |
+| `-p` | `--persistence-size` | MiB | Size of the persistence file in MiB (integer; `-p 512` = 512 MiB, default 0 = off). Used when installing a distribution that supports persistence (ubuntu, debian, fedora, centos) |
+
+Notes:
+
+- `-i` and `-t` must be supplied together. An incomplete `-c` invocation prints an
+  explanatory message plus the usage text and exits with status 2; unknown options print
+  the usage text and exit 2 as well.
+- Every write operation modifies the target USB disk in place. Back up its contents first
+  and never point `-t` at your system disk.
+- Windows: every mode except `-h`/`-v` re-launches the process elevated through UAC if
+  it is not already running as administrator (see
+  [Troubleshooting](#troubleshooting)). Linux: run with `sudo`.
+- `-c -u` always asks for the index of the distribution to remove and `-c -r` always asks
+  for confirmation (`-y` is rejected on purpose for raw writes).
+
+### Examples
 
 ```text
 # Install ISO(s) to a USB partition
@@ -62,17 +95,52 @@ python multibootusb -c -i C:\isos\linux.iso -t G:               # Windows
 # Install several ISOs unattended
 python multibootusb -c -y -i distro-a.iso,distro-b.iso -t G:
 
-# Uninstall a distribution from a USB disk
+# Install one ISO with a 512 MiB persistence file (ubuntu/debian/fedora/centos)
+python multibootusb -c -i ubuntu.iso -t G: -p 512
+
+# Install with debug output
+python multibootusb -c -d -i C:\isos\linux.iso -t G:
+
+# Uninstall a distribution from a USB disk (interactive)
 python multibootusb -c -u -t G:
 
 # Write an ISO image directly (destroys data on the target disk)
-python multibootusb -c -r -i image.iso -t G:
+python multibootusb -c -r -i image.iso -t G:                     # Windows
+sudo python3 multibootusb -c -r -i image.iso -t /dev/sdb         # Linux: whole disk, not a partition
 
-# Install syslinux to the target USB disk
+# Install syslinux to the target USB partition
 python multibootusb -c -s -t G:
+sudo python3 multibootusb -c -s -t /dev/sdb1
 ```
 
-Run `python multibootusb -h` for the full option list.
+Run `python multibootusb -h` for the built-in usage text.
+
+## Troubleshooting
+
+Check `multibootusb.log` first: on Windows it is written to the current working directory
+as `multibootusb.log` (rotating, 1 MB x 5), on Linux it is `/var/log/multibootusb.log`
+(needs root). Add `-d/--debug` for very verbose console output.
+
+| Symptom / message | Cause | Fix |
+|---|---|---|
+| `MultiBootUSB failed to load its Python dependencies: No module named 'PyQt5'` (or `wmi`, `win32api`, ...) | Python dependencies are missing: you are probably outside the virtualenv, or never ran `pip install -e .` | Activate the virtualenv and run `python -m pip install -e .` (installs `PyQt5`, plus `wmi` and `pywin32` on Windows). Check with `python multibootusb -v` |
+| Linux: extraction fails / the log shows `Executing ==> 7z ...` failing or no `7z` found | `7z` (7-Zip) is not installed; it is used to extract `grub.cfg` and `loopback.cfg` from the ISO. Windows bundles `data/tools/7zip/7z.exe`; Linux calls the `7z` command | Install 7-Zip from your distribution (`7zip` on Debian/Ubuntu) |
+| Linux: `ModuleNotFoundError: No module named 'dbus'`, or `Partition is not mounted: /dev/sdb1` although the stick is plugged in | `python3-dbus` / `udisks2` is missing or the udisks2 service is not running, so the partition cannot be mounted automatically | Install `python3-dbus` and `udisks2` with your package manager, make sure the udisks2 service is running, or mount the partition manually. `python3-pyudev` is optional |
+| Linux: partition/disk-type errors, `parted` / `partprobe` failures, or `Disk '/dev/sdb' is uninitialized and not usable.` | `parted` (and `partprobe` from util-linux) is missing, or the stick has no partition table | Install `parted`, `util-linux` and `mtools`; re-partition the stick as GPT (UEFI) or MSDOS (legacy BIOS) |
+| Linux: `You need to have root privileges to run this application. Please try again using 'sudo'. Exiting.` | CLI mode (`-c`) was started without root | Run with `sudo python3 multibootusb -c ...`, or use the `multibootusb-pkexec` wrapper |
+| Windows: `You need to have admin privileges to run this application. Please open command window with admin rights. Exiting.`; or the process exits right after the UAC prompt | Writing to a physical disk needs elevation. The entry script re-launches itself elevated via UAC (in a new console window) and the original process waits and exits with code 0; declining the prompt aborts | Accept the UAC prompt, or open PowerShell / cmd with "Run as administrator" first. `-h` and `-v` never prompt |
+| `Sorry <file>.iso is not supported at the moment.` (GUI: "Sorry. `<file>.iso` is not supported at the moment.") | The distribution could not be identified from the `grub.cfg` / `loopback.cfg` inside the ISO | Modern Ubuntu 22.04/24.04, Debian 10-13 live and Arch ISOs are recognised in this fork; see [`docs/issue-triage.md`](docs/issue-triage.md) for the detection issues already fixed here. If your ISO still fails, open a distro request issue (the template asks for the `grub.cfg`/`loopback.cfg` lines and the log) |
+| `<target> is not a valid device partition...` | `-t` is not in the form the tool expects | Linux: partition `/dev/sdb1` (whole disk `/dev/sdb` only with `-r`); Windows: drive letter `G:` (not `G:\` or a folder path) |
+| `Selected USB disk is not a partition. Please enter the partition eg. '/dev/sdb1'` (with `-s`) | syslinux is installed on a partition, not on the raw disk | Pass the partition: `python3 multibootusb -c -s -t /dev/sdb1` |
+| `Selected USB is a disk partition. Please select the whole disk eg. '/dev/sdb'` (with `-r`) | Raw ISO write targets the whole disk | Pass `/dev/sdb`, not `/dev/sdb1` |
+| `Auto install is not recommended in direct writing method. Please choose without '-y' option.` | `-r` was combined with `-y` | Raw writes always ask for confirmation: drop `-y` |
+| `<target> does not have enough space...` | The extracted ISO plus persistence does not fit on the stick | Use a larger stick, or free space / uninstall a distribution first |
+| `'<file>.iso' is already installed. Skipping installation.` | The same ISO is already present in `<usb>/multibootusb/` | Remove it first with `-c -u -t <target>` (or delete the directory on the stick), then install again |
+| `You have created live usb using old version of multibootusb. Please remove EFI and multibootusb directory and reinstall distros again.` | The stick was prepared by an old MultiBootUSB release with outdated EFI/GRUB files | Delete the `EFI` and `multibootusb` directories on the stick and reinstall the ISOs with this version |
+| `No distro installed on <target>` (with `-u`) | MultiBootUSB has not installed anything on that partition | Check that `-t` points at the right partition |
+| `Options '-i' and '-t' must be supplied together.` / `No option provided.` / `You must provide '-t' option to point to your USB disk for uninstalling a distro.` | Incomplete CLI invocation (`-c` needs a valid combination, see the table above) | Add the missing option; run `python multibootusb -h` for the built-in examples |
+| USB stick missing from the GUI list, or the partition is busy | On Linux another process (file manager, auto-mounter) holds the partition; on Windows the stick may be mounted under another drive letter or not yet initialised | Close file managers / unmount the partition first (on Linux e.g. `udisksctl unmount -b /dev/sdb1`), re-plug the stick and refresh |
+| No GUI on a headless machine or over SSH | PyQt5 needs a display | Use CLI mode (`-c ...`). For smoke tests only, `QT_QPA_PLATFORM=offscreen` lets the GUI start without a display (the test suite uses this); do not expect a usable window in that mode |
 
 ## Build a standalone Windows executable
 
@@ -126,6 +194,7 @@ The GitHub Actions CI runs this suite on Windows and Linux across Python 3.9, 3.
   - absorbed upstream PR #539 (Ubuntu live-server GRUB menu) and #542 (Finnix GRUB menu)
   - removed Python 3.13 `SyntaxWarning`s; added GitHub Actions CI
   - README rewritten; dead `multibootusb.org` links removed
+  - README: documented CLI options/examples and a troubleshooting table
   - reproducible Windows packaging via PyInstaller (`packaging/multibootusb.spec`, `packaging/build_windows.py`)
 - Please open issues and pull requests on the fork:
   <https://github.com/gyy147852qq-boop/multibootusb/issues>
