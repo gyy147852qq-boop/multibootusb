@@ -1,6 +1,6 @@
 # MultiBootUSB 上游未关 issue 分类 triage
 
-> 生成日期：2026-12-24　最近更新：2026-12-26（二次核对：待办池已修项归位 #241/#336/#354/#409/#470/#471/#490/#533，新增回归测试，同步计数）　数据源：`mbusb/multibootusb` 全部未关闭 issue（`gh issue list --state open --limit 300`）
+> 生成日期：2026-12-24　最近更新：2026-12-26（#389 Puppy 7.5 UEFI grub.cfg 缺 pmedia 条目归入本 fork 已修，新增回归测试，同步计数）　数据源：`mbusb/multibootusb` 全部未关闭 issue（`gh issue list --state open --limit 300`）
 > 共 **191** 条，原始 JSON 快照保存在仓库外 `D:\Dev\oss-screen\multibootusb-audit\issues-open.json`（不提交进 git）。
 >
 > 仅做本地导出，未在 GitHub 上评论、打标签或关闭任何 issue。表格只含公开的 issue 编号、标题、年份与基于标题/正文摘要的人工判断，不含作者名等个人隐私。
@@ -11,9 +11,9 @@
 
 | 处置建议 | 含义 | 条数 | 占比 |
 |---|---|---:|---:|
-| 本 fork 已修 | 根因已在 fork `maintenance/bootstrap` 分支修复并有提交/测试可查（含继承上游修复），上游 issue 仍未关闭。 | 60 | 31.4% |
+| 本 fork 已修 | 根因已在 fork `maintenance/bootstrap` 分支修复并有提交/测试可查（含继承上游修复），上游 issue 仍未关闭。 | 61 | 31.9% |
 | 本 fork 已缓解 | fork 已通过打包、文档、错误提示、继承上游修复或部分功能更新降低影响，但未完全复现/覆盖原 issue。 | 22 | 11.5% |
-| 待办可做 | 可在本地 Windows 环境下通过代码、测试或文档推进，无需真实 U 盘或 Linux 真机。 | 43 | 22.5% |
+| 待办可做 | 可在本地 Windows 环境下通过代码、测试或文档推进，无需真实 U 盘或 Linux 真机。 | 42 | 22.0% |
 | 需 Linux 真机或真实 U 盘 | 涉及写盘、真实引导、Linux 设备/文件系统行为或硬件兼容，必须在真机/真实 U 盘验证，按约定只记录不执行。 | 37 | 19.4% |
 | 上游特性/超范围 | 属于上游未实现的新功能、平台移植（macOS/ARM 等）、治理/基础设施，或依赖第三方签名/仓库，fork 不做。 | 29 | 15.2% |
 
@@ -21,7 +21,7 @@
 
 | 分类 | 条数 | 本 fork 已修 | 本 fork 已缓解 | 待办可做 | 需 Linux 真机或真实 U 盘 | 上游特性/超范围 |
 |---|---:|---:|---:|---:|---:|---:|
-| 发行版/ISO 兼容 | 51 | 21 | 1 | 24 | 2 | 3 |
+| 发行版/ISO 兼容 | 51 | 22 | 1 | 23 | 2 | 3 |
 | 启动/UEFI/GRUB | 27 | 5 | 0 | 4 | 14 | 4 |
 | 崩溃/报错 | 26 | 15 | 5 | 6 | 0 | 0 |
 | U 盘/设备与磁盘 | 22 | 3 | 0 | 1 | 18 | 0 |
@@ -29,18 +29,18 @@
 | Windows | 19 | 2 | 4 | 4 | 3 | 6 |
 | 功能请求/平台扩展 | 14 | 3 | 0 | 3 | 0 | 8 |
 | 网站/文档/治理 | 16 | 6 | 7 | 0 | 0 | 3 |
-| **合计** | **191** | **60** | **22** | **43** | **37** | **29** |
+| **合计** | **191** | **61** | **22** | **42** | **37** | **29** |
 
 ### 快照概况
 
 - 未关 issue 总数：**191**；按创建年份：2017 年 28 条、2018 年 66 条、2019 年 43 条、2020 年 33 条、2021 年 8 条、2022 年 5 条、2023 年 5 条、2024 年 2 条、2025 年 1 条。
 - 带标签的 issue 仅 **3** 条（`enhancement` 1、`help-wanted` 2），其余 **188** 条无标签，上游 issue 管理实际处于停滞状态。
-- 处置分布：`本 fork 已修` 60 条、`本 fork 已缓解` 22 条可直接对应 fork 提交（含继承上游修复）；`待办可做` 43 条是后续识别规则迭代的候选池；`需 Linux 真机或真实 U 盘` 37 条只登记不执行；`上游特性/超范围` 29 条建议保持原状或由维护者统一说明。
+- 处置分布：`本 fork 已修` 61 条、`本 fork 已缓解` 22 条可直接对应 fork 提交（含继承上游修复）；`待办可做` 42 条是后续识别规则迭代的候选池；`需 Linux 真机或真实 U 盘` 37 条只登记不执行；`上游特性/超范围` 29 条建议保持原状或由维护者统一说明。
 
 ## 本 fork 已合并修复对照
 
 以下编号均经 `gh` 核实状态（`gh issue list` / `gh api repos/mbusb/multibootusb/issues/<n>`）：被引用的 #539/#542/#571 实际是 **PR**（`pull_request` 字段存在、状态 open、未合并），因此不在 191 条 open issue 列表内；其余为仍处于 open 的 issue。
-2026-12-26 按 fork 提交与维护台账重新核对：`本 fork 已修` 60 条均可在下表找到提交与回归测试；继承上游修复/部分缓解的条目单列在表末。
+2026-12-26 按 fork 提交与维护台账重新核对：`本 fork 已修` 61 条均可在下表找到提交与回归测试；继承上游修复/部分缓解的条目单列在表末。
 
 | 编号 | 上游类型/状态 | fork 提交 | 对应修复 |
 |---|---|---|---|
@@ -56,6 +56,7 @@
 | #354 | issue（仍 open） | `继承上游 7fd063e + 回归测试` | USB 详情页 update_target_info() 显示 Free :: <free> / Total :: <total>（bytes2human IEC 单位）；tests/test_gui_target_info.py。 |
 | #368 | issue（仍 open） | `b734d0c` | dd 非零退出/空 stderr 也返回非空错误，imager/GUI 不再误报写盘成功；tests/test_dd_write_failure.py。 |
 | #375 | issue（仍 open） | `8a3775d` | Parted Magic 菜单的 linux16/initrd16 条目前加 grub_platform == pc 判断，UEFI 不再报缺命令；tests/test_partedmagic_menu.py。 |
+| #389 | issue（仍 open） | `c039cc5` | Puppy 7.5 UEFI grub.cfg 的 "No KMS" 条目（linux /vmlinuz nomodeset）没有 pmedia=，旧逻辑仅整文件替换 pmedia=cd，该条目缺 pmedia/psubdir，initrd 找不到 puppy_*.sfs；rewrite_puppy_cfg() 逐行处理 linux/append 内核行（替换 pmedia=cd*、为无 pmedia 的 GRUB 内核行补齐或插到 rootfstype 前）；tests/test_puppy_cfg.py。 |
 | #396 | issue（仍 open） | `0d895c4` | SystemRescueCD 5.x 条目追加 subdir=/multibootusb/<iso>；tests/test_systemrescuecd_menu.py。 |
 | #400 | issue（仍 open） | `9edc073` | dd 注入 LC_ALL=C/LANG=C 并解析英文进度行，成功结束报告 100%；tests/test_osdriver_dd_progress.py。 |
 | #401 | issue（仍 open） | `a7c74a9` | Super Grub Disk 规则移入 fallback_vector 末位，不再误判 PartedMagic；tests/test_distro.py::KeywordMisdetectionTests。 |
@@ -113,7 +114,7 @@
 | PR #539 | PR（仍 open） | `dec76b6` | Ubuntu live-server GRUB 菜单；已吸收为 `ubuntu.d/live-server-generic.cfg`。不是 issue，不计入 191 条统计。 |
 | PR #542 | PR（仍 open） | `dec76b6` | Finnix GRUB 菜单；已吸收为 `finnix.d/live-generic.cfg`。不是 issue，不计入 191 条统计。 |
 
-已合并修复涉及的主要 fork 提交：`2ae9068`（打包/依赖/入口诊断/PR #571）、`dec76b6`（吸收 PR #539/#542、README 重写）、`3e883c0`（现代 Ubuntu/Debian/Arch 识别与 GRUB 菜单）、`bf5f195`（入口/CLI/识别单测）、`a7c74a9`（#420/#401）、`c4bbbda`（#461）、`9edfd5e`（#510/#260）、`a0ac8f6`（#432）、`d8eba6c`（#517）、`c4e85c2`（#438）、`b8fd6e0`（#113）、`efd5538`（#484）、`9edc073`（#400）、`bdcd018`（#506/#523/#553/#567/#477/#481/#509/#225）、`eaad027`（#467）、`cd8cdd3`（#422）、`6e4e5f2`（#559）、`479c215`（#413）、`b26587b`（#503）、`d57f213`（#423）、`8c895dd`（#474/#435）、`064cac2`（#442）、`b9a8648`（#525/#486）、`0027449`（#448）、`82c8474`（#171）、`f026041`（#353）、`8a3775d`（#375）、`472374e`（#524）、`1fb767f`（#548）、`b734d0c`（#368）、`5efa1bf`（#412）、`c658143`（#421）、`0d895c4`（#396）、`23109b8`（#555）、`27a91bf`（#329）、`0ccb616`（#408）、`35421d0`/`902f746`（#476）。
+已合并修复涉及的主要 fork 提交：`2ae9068`（打包/依赖/入口诊断/PR #571）、`dec76b6`（吸收 PR #539/#542、README 重写）、`3e883c0`（现代 Ubuntu/Debian/Arch 识别与 GRUB 菜单）、`bf5f195`（入口/CLI/识别单测）、`a7c74a9`（#420/#401）、`c4bbbda`（#461）、`9edfd5e`（#510/#260）、`a0ac8f6`（#432）、`d8eba6c`（#517）、`c4e85c2`（#438）、`b8fd6e0`（#113）、`efd5538`（#484）、`9edc073`（#400）、`bdcd018`（#506/#523/#553/#567/#477/#481/#509/#225）、`eaad027`（#467）、`cd8cdd3`（#422）、`6e4e5f2`（#559）、`479c215`（#413）、`b26587b`（#503）、`d57f213`（#423）、`8c895dd`（#474/#435）、`064cac2`（#442）、`b9a8648`（#525/#486）、`0027449`（#448）、`82c8474`（#171）、`f026041`（#353）、`8a3775d`（#375）、`472374e`（#524）、`1fb767f`（#548）、`b734d0c`（#368）、`5efa1bf`（#412）、`c658143`（#421）、`0d895c4`（#396）、`23109b8`（#555）、`27a91bf`（#329）、`0ccb616`（#408）、`35421d0`/`902f746`（#476）、`c039cc5`（#389）。
 
 ## 分类清单
 
@@ -141,7 +142,7 @@
 | 292 | MorpheusArch Linux is not supported at the moment | 2018 | 待办可做 | MorpheusArch 未收录识别规则 |
 | 308 | WIFISLAX support | 2018 | 待办可做 | Wifislax 已有改写基础，需补全识别规则并验证 |
 | 375 | Parted magic boot errors | 2018 | 本 fork 已修 | `8a3775d`：Parted Magic 菜单的 linux16/initrd16 条目前加 grub_platform == pc 判断，UEFI 不再报缺命令；tests/test_partedmagic_menu.py。 |
-| 389 | Puppy Linux not supported | 2018 | 待办可做 | Puppy Linux 引导方式特殊，需新增支持 |
+| 389 | Puppy Linux not supported | 2018 | 本 fork 已修 | `c039cc5`：Puppy 7.5 UEFI grub.cfg 的 "No KMS" 条目无 pmedia=，旧逻辑仅整文件替换 pmedia=cd 致该条目缺 pmedia/psubdir、找不到 puppy_*.sfs；rewrite_puppy_cfg() 逐行改写 linux/append 内核行补 pmedia=usbflash psubok=TRUE psubdir=/multibootusb/<iso>/；tests/test_puppy_cfg.py。 |
 | 392 | Can't install Ubuntu 18.04 | 2018 | 待办可做 | Ubuntu 18.04 安装失败，需复现早期 casper 路径问题 |
 | 393 | Can't install Ubuntu 14.04.5 simultaneously with Ubuntu 16.04.4 | 2018 | 待办可做 | 同盘安装两个 Ubuntu 存在目录/引导冲突 |
 | 395 | Can't install Slackware 14.2 | 2018 | 待办可做 | Slackware 14.2 未正确安装或引导 |
@@ -353,7 +354,7 @@
 ## 后续建议
 
 1. **待办池已修项复核留项**：#502（Ubuntu 14.04 图标缺失，缺环境）、#188（KDE io-slave 报错，缺复现）、#545（Cannot add ISO，正文无日志）、#395（Slackware 14.2，缺可复现样本）、#192（Fedora 26 netinst 写入失败，缺样本）等保留待办；#513（Clonezilla RAM 模式）、#500（Kali 持久化）本地无确定性根因，见台账。
-2. **发行版识别迭代候选**：#172/#178/#179/#200/#231/#267/#272/#292/#308/#389/#392/#393/#428/#452/#498/#531/#535/#551 等，可按用户反馈的 ISO 逐个补规则并加单测；#395/#192 的实际报错（7z l exit 2 / 写入失败）尚缺可复现样本，保留待办。
+2. **发行版识别迭代候选**：#172/#178/#179/#200/#231/#267/#272/#292/#308/#392/#393/#428/#452/#498/#531/#535/#551 等，可按用户反馈的 ISO 逐个补规则并加单测；#395/#192 的实际报错（7z l exit 2 / 写入失败）尚缺可复现样本，保留待办。
 3. **需真机/U 盘验证（只登记不执行）**：写盘、syslinux 安装、UEFI/BIOS 引导类共 37 条，需用户提供可擦除 U 盘与测试机后再逐项安排。
 4. **上游特性/超范围**：共 29 条（macOS/ARM/FreeBSD 等平台移植、Snap/Flatpak/PPA 打包、Secure Boot、多 Windows 镜像等），fork 维持 README 中的维护边界，不承诺实现。
 5. **建议的 GitHub 操作（本轮不执行）**：优先给 `本 fork 已修` 的 open issue 回复修复说明并请报告者验证，验证后可关闭；给 `上游特性/超范围` 逐条说明维护边界；给其余条目补主题标签（需用户确认后再在 GitHub 上操作）。
