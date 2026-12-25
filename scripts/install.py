@@ -22,6 +22,56 @@ from . import config
 from . import persistence
 
 
+def _ci_child(parent, name):
+    """Return the existing child of *parent* matching *name* in any case.
+
+    If nothing matches, return the path with *name* spelled as given.
+    Extraction from Windows ISOs preserves the ISO's own (mixed) casing
+    while the host filesystem may be case-sensitive, so plain joins are
+    not reliable when looking up EFI paths.
+    """
+    try:
+        for entry in os.listdir(parent):
+            if entry.lower() == name.lower():
+                return os.path.join(parent, entry)
+    except OSError:
+        pass
+    return os.path.join(parent, name)
+
+
+def ensure_windows_bootmgfw(usb_mount):
+    """#353: some MSDN Windows ISOs ship no EFI/Microsoft/Boot/bootmgfw.efi.
+
+    UEFI firmware and the win.cfg GRUB menu chainload that exact path, so
+    when it is missing copy the ISO's EFI/BOOT/bootx64.efi to it.
+    Returns True when the file exists afterwards, False when it could not
+    be provided (nothing is raised so the install itself still finishes).
+    """
+    efi_dir = _ci_child(usb_mount, 'EFI')
+    if not os.path.isdir(efi_dir):
+        log('Windows ISO has no EFI directory; bootmgfw.efi not created.')
+        return False
+    ms_dir = _ci_child(efi_dir, 'Microsoft')
+    boot_dir = _ci_child(ms_dir, 'Boot')
+    target = _ci_child(boot_dir, 'bootmgfw.efi')
+    if os.path.isfile(target):
+        return True
+    src_boot = _ci_child(efi_dir, 'BOOT')
+    source = _ci_child(src_boot, 'bootx64.efi')
+    if not os.path.isfile(source):
+        log('Windows ISO has no EFI/BOOT/bootx64.efi to create '
+            'EFI/Microsoft/Boot/bootmgfw.efi from.')
+        return False
+    try:
+        os.makedirs(boot_dir, exist_ok=True)
+        shutil.copy2(source, os.path.join(boot_dir, 'bootmgfw.efi'))
+    except OSError as e:
+        log('Could not create EFI/Microsoft/Boot/bootmgfw.efi: ' + str(e))
+        return False
+    log('Copied EFI/BOOT/bootx64.efi to EFI/Microsoft/Boot/bootmgfw.efi')
+    return True
+
+
 def install_distro():
     """
     Install selected ISO to USB disk.
@@ -66,6 +116,10 @@ def install_distro():
             or config.distro == 'pc-tool' or config.distro == 'grub2only':
         log("Extracting iso to " + usb_mount)
         iso_extract_full(config.image_path, usb_mount)
+        if config.distro == "Windows":
+            # Some MSDN Windows ISOs lack EFI/Microsoft/Boot/bootmgfw.efi
+            # and need EFI/BOOT/bootx64.efi copied there (issue #353).
+            ensure_windows_bootmgfw(usb_mount)
     elif config.distro == "trinity-rescue":
         iso_extract_full(config.image_path, install_dir)
         relocator.move(('trk3',))

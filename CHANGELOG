@@ -1,5 +1,7 @@
 Unreleased
 ----------
+* install: after extracting a Windows ISO, create EFI/Microsoft/Boot/bootmgfw.efi by copying EFI/BOOT/bootx64.efi when the ISO does not ship bootmgfw.efi (some MSDN Windows builds), so UEFI firmware and the win.cfg GRUB menu can chainload Windows instead of failing with a missing file (#353); paths are matched case-insensitively and a missing source is only logged
+* tests: cover Windows bootmgfw.efi creation from bootx64.efi (mixed/upper case EFI dirs, existing bootmgfw kept, missing files, install branch wiring) (#353)
 * menus: add SystemRescueCD 6.x (archiso layout) GRUB entries to systemrescuecd.d/generic.cfg, selected when the ISO contains sysresccd/boot/x86_64/vmlinuz, booting with img_dev/img_loop/archisobasedir=sysresccd so SystemRescueCD 6.0.x no longer drops to a dracut shell waiting for the SYSRCD603 label; the original 5.x isolinux entries are kept for 5.x ISOs (#448, #474)
 * tests: cover the SystemRescueCD 6.x and 5.x menu branches and the matching menus.zip entry (#448)
 * packaging: list mbr.bin, gptmbr.bin and multibootusb.png in a single data_files entry for /usr/share/multibootusb/data/tools (and dd.exe/diskio.dll for data/tools/dd) so deb packages do not lose the MBR binaries when repeated destinations are collapsed into one files list (#525, #336)
