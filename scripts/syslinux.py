@@ -246,6 +246,21 @@ def syslinux_default(usb_disk):
                 return False
 
 
+def _replace_distro_syslinux_modules(distro_syslinux_install_dir):
+    """
+    Replace the .c32 modules in the distro's isolinux directory with the
+    bundled ones matching config.syslinux_version, so ldlinux.c32 and
+    modules such as libcom32.c32/vesamenu.c32 come from the same syslinux
+    release (#474).
+    """
+    if config.syslinux_version is None:
+        log('Unknown syslinux version. Skipping module replacement.')
+        return
+    from .install import replace_syslinux_modules
+    replace_syslinux_modules(config.syslinux_version,
+                             distro_syslinux_install_dir)
+
+
 def build_distro_bootsector(usb_disk, options,
                             distro_syslinux_install_dir,
                             distro_sys_install_bs):
@@ -254,6 +269,8 @@ def build_distro_bootsector(usb_disk, options,
             usb_disk, options, distro_syslinux_install_dir)
     if tmp_bs:
         shutil.copy(tmp_bs, distro_sys_install_bs)
+        return True
+    return False
 
 
 def build_distro_bootsector_impl(usb_disk, options,
@@ -317,24 +334,25 @@ def syslinux_distro_dir(usb_disk, iso_link, distro):
         isolinux_path = os.path.join(_iso_cfg_ext_dir, isolinux_bin_path(iso_link))
         iso_linux_bin_dir = isolinux_bin_dir(iso_link)
         config.syslinux_version = isolinux_version(isolinux_path)
+        if config.syslinux_version is None:
+            log('Could not detect isolinux version...')
+            config.status_text = 'Could not detect isolinux version...'
+            return False
         if int(config.syslinux_version) < 3:
             log('Distro uses really old isolinux. Installing version 3 instead of 2.')
             config.syslinux_version = '3'
 
         if distro in ["generic"]:
             install_dir = usb_mount
-            distro_syslinux_install_dir = os.path.join(
-                usb_mount, iso_linux_bin_dir.strip("/")).replace(usb_mount, "")
-            distro_sys_install_bs = os.path.join(
-                install_dir, iso_linux_bin_dir.strip("/"), distro + '.bs')
         else:
             install_dir = os.path.join(usb_mount, "multibootusb",
                                        iso_basename(iso_link))
-            distro_syslinux_install_dir = os.path.join(
-                install_dir, iso_linux_bin_dir.strip("/")
-                ).replace(usb_mount, "")
-            distro_sys_install_bs = os.path.join(
-                install_dir, iso_linux_bin_dir.strip("/"), distro + '.bs')
+        distro_syslinux_fs_dir = os.path.join(
+            install_dir, iso_linux_bin_dir.strip("/"))
+        distro_syslinux_install_dir = distro_syslinux_fs_dir.replace(
+            usb_mount, "")
+        distro_sys_install_bs = os.path.join(
+            distro_syslinux_fs_dir, distro + '.bs')
 
 #             log(distro_sys_install_bs)
 #             log(distro_syslinux_install_dir)
@@ -346,9 +364,10 @@ def syslinux_distro_dir(usb_disk, iso_link, distro):
             if not (distro == "generic" and iso_linux_bin_dir == "/"):
                 options.append('-d')
             if platform.system() == "Linux":
-                build_distro_bootsector(usb_disk, options,
-                                        distro_syslinux_install_dir,
-                                        distro_sys_install_bs)
+                if build_distro_bootsector(usb_disk, options,
+                                           distro_syslinux_install_dir,
+                                           distro_sys_install_bs):
+                    _replace_distro_syslinux_modules(distro_syslinux_fs_dir)
             elif platform.system() == "Windows":
                 syslinux_path = resource_path(os.path.join(multibootusb_host_dir(), "syslinux", "bin")) + \
                                 r"\syslinux" + config.syslinux_version + ".exe"
@@ -362,6 +381,7 @@ def syslinux_distro_dir(usb_disk, iso_link, distro):
                 if subprocess.call(sys_cmd) == 0:
                     config.status_text = 'Syslinux install on distro directory is successful...'
                     log("\nSyslinux install was successful on distro directory...\n")
+                    _replace_distro_syslinux_modules(distro_syslinux_fs_dir)
                 else:
                     config.status_text = 'Failed to install syslinux on distro directory...'
                     log("\nFailed to install syslinux on distro directory...\n")
@@ -376,6 +396,7 @@ def syslinux_distro_dir(usb_disk, iso_link, distro):
                 log("Executing ==> " + ext_cmd)
                 if subprocess.call(ext_cmd, shell=True) == 0:
                     log("\nSyslinux install on distro directory is successful...\n")
+                    _replace_distro_syslinux_modules(distro_syslinux_fs_dir)
                     log('Executing ==> ' + dd_cmd, '\n')
                     if subprocess.call(dd_cmd, shell=True) == 0:
                         log("\nBootsector copy is successful...\n")
