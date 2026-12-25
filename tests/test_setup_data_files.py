@@ -67,7 +67,14 @@ class SetupDataFilesTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.setup_kwargs = capture_setup_kwargs()
-        cls.data_files = list(iter_data_files(cls.setup_kwargs.get('data_files', [])))
+        raw = cls.setup_kwargs.get('data_files', [])
+        if isinstance(raw, dict):
+            cls.data_file_entries = [(normalize(dest), sources)
+                                     for dest, sources in raw.items()]
+        else:
+            cls.data_file_entries = [(normalize(dest), sources)
+                                     for dest, sources in raw]
+        cls.data_files = list(iter_data_files(raw))
         cls.by_dest = {}
         for dest, source in cls.data_files:
             cls.by_dest.setdefault(dest, []).append(source)
@@ -114,6 +121,31 @@ class SetupDataFilesTests(unittest.TestCase):
                    if source.startswith('data/multibootusb/')]
         duplicates = sorted({s for s in sources if sources.count(s) > 1})
         self.assertEqual(duplicates, [])
+
+    def test_each_destination_listed_once(self):
+        # deb packaging collapses data_files into a destination -> files map,
+        # so entries sharing a destination overwrite each other and only the
+        # last file list ends up installed (#525).
+        dests = [dest for dest, _ in self.data_file_entries]
+        duplicates = sorted({d for d in dests if dests.count(d) > 1})
+        self.assertEqual(duplicates, [])
+
+    def test_mbr_resources_installed_with_tools_png(self):
+        # mbr.bin and gptmbr.bin are needed by syslinux_default() to flash the
+        # boot sector. Collapse data_files the way deb packaging does (one
+        # files list per destination, the last entry wins): separate entries
+        # sharing data/tools used to leave only multibootusb.png installed (#525).
+        collapsed = {}
+        for dest, sources in self.data_file_entries:
+            if isinstance(sources, str):
+                sources = [sources]
+            collapsed[dest] = [normalize(s) for s in sources]
+        installed = collapsed.get('/usr/share/multibootusb/data/tools', [])
+        for name in ('mbr.bin', 'gptmbr.bin', 'multibootusb.png'):
+            with self.subTest(name=name):
+                self.assertIn('data/tools/' + name, installed)
+                self.assertTrue(os.path.isfile(
+                    os.path.join(REPO_ROOT, 'data', 'tools', name)))
 
 
 if __name__ == '__main__':

@@ -74,12 +74,15 @@ setup(
     data_files=[("/usr/share/applications", ["data/multibootusb.desktop"]),
                 ('/usr/share/pixmaps', ["data/tools/multibootusb.png"]),
                 ('/usr/share/polkit-1/actions/', ['org.debian.pkexec.run-multibootusb.policy']),
-                ('/usr/share/multibootusb/data/tools', ["data/tools/mbr.bin"]),
-                ('/usr/share/multibootusb/data/tools', ["data/tools/gptmbr.bin"]),
                 ('/usr/share/multibootusb/data', ["data/version.txt"]),
-                ('/usr/share/multibootusb/data/tools', ["data/tools/multibootusb.png"]),
-                ('/usr/share/multibootusb/data/tools/dd', ["data/tools/dd/dd.exe"]),
-                ('/usr/share/multibootusb/data/tools/dd', ["data/tools/dd/diskio.dll"]),
+                # Keep one entry per destination directory: deb packaging
+                # collapses data_files into a destination -> files map, so
+                # repeated destinations overwrite each other (#525).
+                ('/usr/share/multibootusb/data/tools', ["data/tools/mbr.bin",
+                                                        "data/tools/gptmbr.bin",
+                                                        "data/tools/multibootusb.png"]),
+                ('/usr/share/multibootusb/data/tools/dd', ["data/tools/dd/dd.exe",
+                                                           "data/tools/dd/diskio.dll"]),
                 ('/usr/share/multibootusb/data/tools/mkfs', ["data/tools/mkfs/mke2fs.exe"]),
                 ('/usr/share/multibootusb/data/EFI/BOOT', get_data('data/EFI')),
                 ('/usr/share/multibootusb/data/multibootusb', root_files('data/multibootusb')),

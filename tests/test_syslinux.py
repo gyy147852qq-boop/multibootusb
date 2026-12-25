@@ -1,5 +1,7 @@
+import inspect
 import os
 import sys
+import tempfile
 import unittest
 from unittest.mock import MagicMock, patch
 
@@ -94,6 +96,52 @@ class SyslinuxMissingDetailsTests(unittest.TestCase):
                             for c in log.call_args_list))
         self.assertTrue(any('Could not read details' in str(c)
                             for c in log.call_args_list))
+
+
+class MissingMbrResourceTests(unittest.TestCase):
+    """#525/#486: missing MBR resources must not crash syslinux_default."""
+
+    def test_get_mbr_bin_path_returns_false_when_mbr_bin_missing(self):
+        with patch.object(config, 'usb_gpt', False), \
+                patch.object(syslinux, 'resource_path', return_value=None), \
+                patch.object(syslinux, 'log'):
+            self.assertIs(syslinux.get_mbr_bin_path('/dev/sdb1'), False)
+
+    def test_get_mbr_bin_path_returns_false_when_gptmbr_bin_missing(self):
+        with patch.object(config, 'usb_gpt', True), \
+                patch.object(syslinux, 'resource_path', return_value=None), \
+                patch.object(syslinux, 'log'):
+            self.assertIs(syslinux.get_mbr_bin_path('/dev/sdb1'), False)
+
+    def test_get_mbr_bin_path_returns_resource_when_present(self):
+        with patch.object(config, 'usb_gpt', False), \
+                patch.object(syslinux, 'resource_path',
+                             return_value='/usr/share/multibootusb/data/tools/mbr.bin'), \
+                patch.object(syslinux, 'log'):
+            self.assertEqual(syslinux.get_mbr_bin_path('/dev/sdb1'),
+                             '/usr/share/multibootusb/data/tools/mbr.bin')
+
+    def test_syslinux_default_returns_false_when_mbr_bin_missing(self):
+        log = MagicMock()
+        details = {'file_system': 'FAT32', 'mount_point': tempfile.gettempdir()}
+        with patch.object(config, 'usb_disk', '/dev/sda1'), \
+                patch.object(syslinux, '_usb_details', return_value=details), \
+                patch.object(syslinux, 'get_mbr_bin_path', return_value=False), \
+                patch.object(syslinux, 'linux_install_default_bootsector') as bootsector, \
+                patch.object(syslinux, 'log', log):
+            self.assertIs(syslinux.syslinux_default('/dev/sda1'), False)
+        bootsector.assert_not_called()
+        self.assertTrue(any('MBR binary' in str(c)
+                            for c in log.call_args_list))
+
+    def test_module_does_not_resolve_removed_windows_tools(self):
+        # Importing the module used to look up gdisk.exe (not shipped on
+        # Linux) and an unused mbr.bin, logging "Could not find resource" on
+        # every start (#486, #525).
+        source = inspect.getsource(syslinux)
+        self.assertNotIn('gdisk', source)
+        self.assertFalse(hasattr(syslinux, 'win_gdisk'))
+        self.assertFalse(hasattr(syslinux, 'mbr_bin'))
 
 
 class GuiInstallAbortTests(unittest.TestCase):

@@ -17,8 +17,6 @@ from . import osdriver
 
 extlinux_path = os.path.join(multibootusb_host_dir(), "syslinux", "bin", "extlinux4")
 syslinux_path = os.path.join(multibootusb_host_dir(), "syslinux", "bin", "syslinux4")
-syslinux_path = os.path.join(multibootusb_host_dir(), "syslinux", "bin", "syslinux4")
-mbr_bin = resource_path(os.path.join("data", "tools", "mbr.bin"))
 
 # Force Linux to install extlinux on NTFS
 if platform.system() == 'Linux':
@@ -27,8 +25,6 @@ if platform.system() == 'Linux':
 else:
     extlinux_fs = ["ext2", "ext3", "ext4", "Btrfs"]
     syslinux_fs = ["vfat", "ntfs", "FAT32", "NTFS"]
-    win_gdisk = resource_path(os.path.join(
-        'data', 'tools', 'gdisk', 'gdisk.exe'))
 
 
 def gpt_part_table(usb_disk):
@@ -53,16 +49,20 @@ def get_mbr_bin_path(usb_disk):
     """
     Check if partition table type is mbr or gpr using parted command under Linux
     :param usb_disk: path to whole USB disk '/dev/sdb'
-    :return: Path to mbr.bin for use
+    :return: Path to mbr.bin for use, or False when it is not available
     """
     if config.usb_gpt is False:
         log('Using mbr.bin msdos mbr install.')
-        return resource_path(os.path.join("data", "tools", "mbr.bin"))
+        mbr_bin = resource_path(os.path.join("data", "tools", "mbr.bin"))
     elif config.usb_gpt is True:
         log('Using gptmbr.bin for mbr install.')
-        return resource_path(os.path.join("data", "tools", "gptmbr.bin"))
+        mbr_bin = resource_path(os.path.join("data", "tools", "gptmbr.bin"))
+    else:
+        mbr_bin = None
 
-    return False
+    if not mbr_bin:
+        return False
+    return mbr_bin
 
 
 def set_boot_flag(usb_disk):
@@ -164,6 +164,10 @@ def syslinux_default(usb_disk):
     usb_fs = usb_details['file_system']
     usb_mount = usb_details['mount_point']
     mbr_bin = get_mbr_bin_path(usb_disk)
+    if not mbr_bin:
+        log('\nFailed to install default syslinux: MBR binary is missing...\n')
+        config.status_text = 'Failed to install default syslinux...'
+        return False
     if platform.system() == 'Linux':
         mbr_install_cmd = 'dd bs=440 count=1 conv=notrunc if=' + mbr_bin \
                           + ' of=' + usb_disk[:-1]
