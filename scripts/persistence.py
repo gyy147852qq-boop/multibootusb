@@ -79,32 +79,41 @@ def create_persistence_using_mkfs(persistence_fname, persistence_size):
         mkfs = gen.resource_path(mke2fs_relative_path)
         dd_relative_path = os.path.join(tools_dir, 'dd', 'dd.exe')
         dd = gen.resource_path(dd_relative_path)
-        persistence_mkfs_cmd = 'echo y|' + mkfs + ' -b 1024 ' + \
-                               '-L ' + volume_name + ' ' + \
-                               persistence_path
+        persistence_mkfs_cmd = [mkfs, '-b', '1024', '-L', volume_name,
+                                persistence_path]
     else:
         mkfs = 'mkfs.ext3'
         dd = 'dd'
-        persistence_mkfs_cmd = mkfs + ' -F ' + persistence_path
+        persistence_mkfs_cmd = [mkfs, '-F', persistence_path]
 
     mbytes =  persistence_size / 1024 / 1024
-    persistence_dd_cmd = dd + ' if=/dev/zero ' + \
-                         'of=' + persistence_path + \
-                         ' bs=1M count=' + str(int(mbytes))
+    persistence_dd_cmd = [dd, 'if=/dev/zero', 'of=' + persistence_path,
+                          'bs=1M', 'count=' + str(int(mbytes))]
 
-    gen.log('Executing ==>' + persistence_dd_cmd)
+    gen.log('Executing ==>' + ' '.join(persistence_dd_cmd))
     config.status_text = 'Creating persistence file...'
 
-    if subprocess.call(persistence_dd_cmd, shell=True) == 0:
+    if subprocess.call(persistence_dd_cmd) == 0:
         gen.log("\nSuccessfully created persistence file...\n")
+    else:
+        gen.log("\nFailed to create persistence file...\n")
 
     if config.distro != 'fedora':
         gen.log('Applying filesystem to persistence file...')
         config.status_text = 'Applying filesystem to persistence file. Please wait...'
-        gen.log('Executing ==> ' + persistence_mkfs_cmd)
+        gen.log('Executing ==> ' + ' '.join(persistence_mkfs_cmd))
         config.status_text = 'Applying filesystem to persistence file...'
-        if subprocess.call(persistence_mkfs_cmd, shell=True) == 0:
+        if platform.system() == 'Windows':
+            # Answer mke2fs' "Proceed anyway? (y,N)" prompt on stdin
+            # without going through a shell.
+            mkfs_returncode = subprocess.run(
+                persistence_mkfs_cmd, input=b'y\n').returncode
+        else:
+            mkfs_returncode = subprocess.call(persistence_mkfs_cmd)
+        if mkfs_returncode == 0:
             gen.log("\nSuccessfully applied filesystem...\n")
+        else:
+            gen.log("\nFailed to apply filesystem...\n")
 
 
 def create_persistence_using_resize2fs(persistence_fname, persistence_size):
