@@ -182,6 +182,12 @@ class AppGui(qemu.Qemu, Imager, QtWidgets.QMainWindow, Ui_MainWindow):
                 QtWidgets.QMessageBox.critical(
                     self, "The disk/partition is not usable.",
                     str(e))
+                # Do not leave the failed selection behind: later actions
+                # (browse_iso, install, dd) must not reuse stale details
+                # or a half-selected device (#548).
+                config.usb_disk = None
+                config.usb_details = ''
+                config.imager_usb_disk = []
                 self.ui.combo_drives.setCurrentIndex(0)
                 # Above statement triggers call to this method.
                 return
@@ -191,6 +197,7 @@ class AppGui(qemu.Qemu, Imager, QtWidgets.QMainWindow, Ui_MainWindow):
             self.update_list_box(config.usb_disk)
             self.ui_update_persistence()
         else:
+            config.usb_details = ''
             self.ui.usb_dev.clear()
             self.ui.usb_vendor.clear()
             self.ui.usb_model.clear()
@@ -303,7 +310,8 @@ class AppGui(qemu.Qemu, Imager, QtWidgets.QMainWindow, Ui_MainWindow):
                         if config.usb_disk:
                             per_max_size = persistence.max_disk_persistence(config.usb_disk)
                             config.persistence_max_size = per_max_size
-                            log('Persistence Max Size: ' + str(bytes2human(per_max_size)))
+                            if per_max_size:
+                                log('Persistence Max Size: ' + str(bytes2human(per_max_size)))
                     else:
                         config.persistence_available = False
                         log('Persistence support is not available for '
@@ -612,7 +620,9 @@ class AppGui(qemu.Qemu, Imager, QtWidgets.QMainWindow, Ui_MainWindow):
         :return:
         """
         for cond, log_msg, dialog_title, dialog_msg in [
-                (lambda: config.usb_disk is None,
+                (lambda: (config.usb_disk in (None, '') or
+                          not isinstance(config.usb_details, dict) or
+                          not config.usb_details),
                  'ERROR: No USB device found.',
                  'No Device...',
                  'No USB device found.\n\nInsert USB and '

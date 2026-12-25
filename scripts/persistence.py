@@ -21,12 +21,25 @@ def max_disk_persistence(usb_disk):
     """
     Detect max persistence value for filesystem on usb_disk
     :param usb_disk: Disk filesystem to check
-    :return: Max persistence supported (bytes)
+    :return: Max persistence supported (bytes), or 0 when the USB device
+             details are not available (for example when selecting the USB
+             disk failed earlier; see issue #548)
     """
     assert usb_disk is not None
 
     fat_max_size = (4096 * 1024 * 1024)
     usb_details = config.usb_details
+    if not isinstance(usb_details, dict) or not usb_details:
+        gen.log('USB device details are not available. '
+                'Skipping persistence size calculation.')
+        return 0
+    missing = [key for key in ('uuid', 'label', 'size_free', 'file_system')
+               if key not in usb_details]
+    if missing:
+        gen.log('USB device details are incomplete (missing ' +
+                ', '.join(missing) +
+                '). Skipping persistence size calculation.')
+        return 0
     config.usb_uuid = usb_details['uuid']
     config.usb_label = usb_details['label']
 
