@@ -1,9 +1,11 @@
+import ast
 import json
 import os
 import subprocess
 import sys
 import tempfile
 import unittest
+import warnings
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ENTRY = os.path.join(REPO_ROOT, 'multibootusb')
@@ -40,6 +42,7 @@ HARNESS_CASES = [
     (('-c', '-p', '512', '-i', 'a.iso', '-t', 'G:'), True),
     (('-c', '-r', '-i', 'x.iso', '-t', 'G:'), True),
     (('-c', '-s', '-t', 'G:'), True),
+    (('-d', '-c', '-i', 'a.iso', '-t', 'G:'), True),
     (('-c', '-u', '-t', 'G:'), True),
     (('-c', '-u'), True),
     (('-c',), True),
@@ -233,6 +236,14 @@ class EntryOptionParsingTests(unittest.TestCase):
             self.assertIn('mbusb_gui.main_gui', report['calls'])
             self.assertNotIn('cli_install_distro', report['calls'])
 
+    def test_short_debug_flag_sets_config_debug(self):
+        report = self.report('-d', '-c', '-i', 'a.iso', '-t', 'G:')
+        self.assertEqual(report['exit'], 0)
+        self.assertTrue(report['config']['debug'])
+        self.assertTrue(any('=== DEBUG ENABLED ===' in line
+                            for line in report['logs']))
+        self.assertIn('cli_install_distro', report['calls'])
+
     def test_windows_non_admin_relaunches_elevated_and_exits(self):
         report = self.report('-c', '-i', 'a.iso', '-t', 'G:', admin=False)
         self.assertEqual(report['exit'], 0)
@@ -255,6 +266,63 @@ class EntryOptionParsingTests(unittest.TestCase):
             self.assertIn('usb.register_exit_cleanup', report['calls'])
             self.assertIn('usb.unmount_remounted_partitions',
                           report['calls'])
+
+
+class EntryScriptRegressionTests(unittest.TestCase):
+    """Startup regressions from #558/#568 (#395/#192 also referenced #550)."""
+
+    LITERAL_TYPES = (str, bytes, int, float)
+
+    def _source(self, path):
+        with open(path, encoding='utf-8') as f:
+            return f.read()
+
+    def test_entry_script_has_no_is_literal_comparisons(self):
+        tree = ast.parse(self._source(ENTRY))
+        offenders = []
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.Compare):
+                continue
+            operands = [node.left] + list(node.comparators)
+            for op, left, right in zip(node.ops, operands, operands[1:]):
+                if isinstance(op, (ast.Is, ast.IsNot)) and any(
+                        type(side) is ast.Constant
+                        and type(side.value) in self.LITERAL_TYPES
+                        for side in (left, right)):
+                    offenders.append('line %d: %s' % (node.lineno,
+                                                      ast.unparse(node)))
+        self.assertEqual(offenders, [])
+
+    def test_entry_and_scripts_compile_without_syntax_warnings(self):
+        scripts_dir = os.path.join(REPO_ROOT, 'scripts')
+        paths = [ENTRY] + [
+            os.path.join(scripts_dir, name)
+            for name in sorted(os.listdir(scripts_dir))
+            if name.endswith('.py')]
+        for path in paths:
+            with self.subTest(path=os.path.relpath(path, REPO_ROOT)):
+                source = self._source(path)
+                with warnings.catch_warnings():
+                    warnings.simplefilter('error', SyntaxWarning)
+                    compile(source, path, 'exec')
+
+    def test_entry_script_imports_config_before_option_parsing(self):
+        # config used to be undefined when the scripts.* import was swallowed
+        # by a bare except ImportError (#558/#568, #253/#468).
+        tree = ast.parse(self._source(ENTRY))
+        imports_config = any(
+            isinstance(node, ast.ImportFrom)
+            and node.module == 'scripts'
+            and any(alias.name == 'config' for alias in node.names)
+            for node in ast.walk(tree))
+        self.assertTrue(imports_config)
+        handled = any(
+            isinstance(node, ast.Try)
+            and any(isinstance(handler.type, ast.Name)
+                    and handler.type.id == 'ImportError'
+                    for handler in node.handlers)
+            for node in ast.walk(tree))
+        self.assertTrue(handled)
 
 
 if __name__ == '__main__':

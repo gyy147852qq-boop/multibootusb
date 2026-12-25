@@ -162,6 +162,22 @@ class ModernDistroDetection(unittest.TestCase):
                  'EFI/boot/bootx64.efi']
         self.assertEqual(self.detect(files), 'ubuntu')
 
+    def test_ubuntu_1810_by_file_list(self):
+        # #435: Ubuntu 18.10 cosmic has casper/vmlinuz but a legacy isolinux
+        # layout; it must be detected as ubuntu instead of memdisk_iso.
+        files = ['isolinux/isolinux.bin', 'isolinux/txt.cfg',
+                 'casper/vmlinuz', 'casper/initrd.lz',
+                 'casper/filesystem.squashfs', 'boot/grub/grub.cfg',
+                 'EFI/boot/bootx64.efi']
+        self.assertEqual(self.detect(files), 'ubuntu')
+        self.assertNotEqual(self.detect(files), 'memdisk_iso')
+
+    def test_ubuntu_1810_by_boot_casper_keyword(self):
+        # Legacy Ubuntu 18.10 configs still pass boot=casper.
+        text = ('append  file=/cdrom/preseed/ubuntu.seed boot=casper'
+                ' initrd=/casper/initrd.lz quiet splash ---')
+        self.assertEqual(self.detect([], text), 'ubuntu')
+
     def test_ubuntu_2404_by_file_list(self):
         files = ['.disk/casper-uuid-generic', 'boot/grub/grub.cfg',
                  'boot/grub/loopback.cfg', 'casper/vmlinuz', 'casper/initrd',

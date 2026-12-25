@@ -1,5 +1,7 @@
 import os
+import re
 import unittest
+from collections import Counter
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -58,6 +60,69 @@ class DocumentationTests(unittest.TestCase):
         for name in ('docs/adding-distros.md', 'docs/translations.md',
                      'docs/binary-assets.md'):
             self.assertIn(name, readme)
+
+
+class TriageDocConsistencyTests(unittest.TestCase):
+    """docs/issue-triage.md summary tables must match the listed rows."""
+
+    STATUSES = ('本 fork 已修', '本 fork 已缓解', '待办可做',
+                '需 Linux 真机或真实 U 盘', '上游特性/超范围')
+    ROW_RE = re.compile(
+        r'^\|\s*(\d+)\s*\|[^|]*\|\s*\d{4}\s*\|([^|]*)\|([^|]*)\|\s*$')
+
+    @classmethod
+    def setUpClass(cls):
+        cls.text = read_text('docs/issue-triage.md')
+        cls.lines = cls.text.splitlines()
+        cls.rows = []
+        section = None
+        for line in cls.lines:
+            m = re.match(r'^### (.+?)（\d+ 条）\s*$', line)
+            if m:
+                section = m.group(1).strip()
+                continue
+            if line.startswith('## '):
+                section = None
+            rm = cls.ROW_RE.match(line)
+            if rm and section:
+                cls.rows.append((rm.group(1), rm.group(2).strip(),
+                                 rm.group(3).strip(), section))
+
+    def test_rows_and_status_counts_match(self):
+        self.assertEqual(len(self.rows), 191)
+        counts = Counter(r[1] for r in self.rows)
+        self.assertEqual(set(counts), set(self.STATUSES))
+        for status in self.STATUSES:
+            m = re.search(
+                r'^\| %s \| .+? \| (\d+) \| ([\d.]+%%?) \|$' % re.escape(status),
+                self.text, re.M)
+            self.assertIsNotNone(m, status)
+            self.assertEqual(int(m.group(1)), counts[status], status)
+
+    def test_theme_matrix_matches_rows(self):
+        themes = []
+        for num, status, reason, section in self.rows:
+            if section not in themes:
+                themes.append(section)
+        for theme in themes:
+            theme_rows = [r for r in self.rows if r[3] == theme]
+            c = Counter(r[1] for r in theme_rows)
+            expected = [str(len(theme_rows))] + [
+                str(c[s]) for s in ('本 fork 已修', '本 fork 已缓解',
+                                    '待办可做', '需 Linux 真机或真实 U 盘',
+                                    '上游特性/超范围')]
+            m = re.search(r'^\| %s \| (.+?) \|$' % re.escape(theme),
+                          self.text, re.M)
+            self.assertIsNotNone(m, theme)
+            self.assertEqual([x.strip() for x in m.group(1).split('|')],
+                             expected, theme)
+
+    def test_total_row_matches(self):
+        counts = Counter(r[1] for r in self.rows)
+        expected = '| **合计** | **%d** | %s |' % (
+            len(self.rows),
+            ' | '.join('**%d**' % counts[s] for s in self.STATUSES))
+        self.assertIn(expected, self.text)
 
 
 if __name__ == '__main__':
