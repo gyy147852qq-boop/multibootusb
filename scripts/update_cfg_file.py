@@ -186,6 +186,56 @@ def fix_abspath(string, install_dir, iso_name, config_fname):
             log("  %s [%d]" % (op_desc, len(sub_chunks)))
         return ''.join([c[0] for c in chunks])
 
+def puppy_boot_params(iso_name):
+    """Return the Puppy Linux kernel parameters needed to boot from USB."""
+    return ('pmedia=usbflash psubok=TRUE psubdir=/multibootusb/'
+            + iso_name + '/')
+
+
+# Lines that carry Puppy Linux kernel parameters: GRUB 'linux' and syslinux
+# 'append' (not linux16/linuxefi, and not comments or menu commands).
+_PUPPY_KERNEL_LINE_RE = re.compile(
+    r'^[ \t]*(?:linux|append)(?=[ \t])', re.IGNORECASE)
+
+
+def rewrite_puppy_cfg(string, iso_name):
+    """Rewrite Puppy Linux kernel command lines so they boot from the USB disk.
+
+    Puppy's initrd only searches the medium named by ``pmedia=`` (``cd`` on
+    every official ISO) and looks for its squashfs in ``psubdir=``.  Some ISO
+    menus omit ``pmedia=`` on individual entries - for example the "No KMS"
+    entry of the Puppy 7.5 UEFI ``grub.cfg`` (``linux /vmlinuz nomodeset``).
+    Those lines used to be left untouched, so Puppy searched the optical
+    drives and failed to find its ``puppy_*.sfs``.  Every kernel line is now
+    handled on its own: ``pmedia=cd*`` is replaced, and lines without any
+    ``pmedia=`` get the parameters appended (or inserted before
+    ``rootfstype`` when that parameter is present).
+    """
+    params = puppy_boot_params(iso_name)
+    rows = []
+    for line in string.splitlines(True):
+        if _PUPPY_KERNEL_LINE_RE.match(line):
+            tokens = line.split()
+            is_append = tokens[0].lower() == 'append'
+            # Syslinux keeps its kernel parameters on the 'append' line, so
+            # a bare 'linux vmlinuz' line is complete on its own.  GRUB
+            # kernel lines carry everything after the kernel path.
+            has_cmdline = is_append or (
+                len(tokens) > 1 and tokens[1][:1] in ('/', '('))
+            if 'pmedia=cd' in line:
+                line = re.sub(r'pmedia=cd\S*', params, line)
+            elif has_cmdline and 'pmedia=' not in line:
+                if 'rootfstype' in line:
+                    line = re.sub(r'rootfstype',
+                                  params + ' rootfstype', line, count=1)
+                else:
+                    body = line.rstrip('\r\n')
+                    eol = line[len(body):]
+                    line = body.rstrip() + ' ' + params + eol
+        rows.append(line)
+    return ''.join(rows)
+
+
 def update_distro_cfg_files(iso_link, usb_disk, distro, persistence=0):
     """
     Main function to modify/update distro specific strings on distro config files.
@@ -290,14 +340,7 @@ def update_distro_cfg_files(iso_link, usb_disk, distro, persistence=0):
                 elif distro == "ipcop":
                     string = re.sub(r'ipcopboot=cdrom\S*', 'ipcopboot=usb', string)
                 elif distro == "puppy":
-                    if 'pmedia=cd' in string:
-                        string = re.sub(r'pmedia=cd\S*',
-                                        'pmedia=usbflash psubok=TRUE psubdir=/multibootusb/' + iso_basename(iso_link) + '/',
-                                        string)
-                    elif 'rootfstype' in string:
-                        string = re.sub(r'rootfstype',
-                                        'pmedia=usbflash psubok=TRUE psubdir=/multibootusb/' + iso_basename(iso_link) + '/ rootfstype',
-                                        string)
+                    string = rewrite_puppy_cfg(string, iso_basename(iso_link))
                 elif distro == "slax":
                     string = re.sub(r'initrd=',
                                     r'from=/multibootusb/' + iso_basename(iso_link) + '/slax changes=/multibootusb/' + iso_basename(iso_link) + '/slax fromusb initrd=', string)
