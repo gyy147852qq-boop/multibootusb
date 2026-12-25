@@ -1,5 +1,7 @@
 Unreleased
 ----------
+* grub: rebuild the bundled BIOS `core.img` with the `ext2` module so the syslinux "Load GRUB2 BootManager" entry can read its `/multibootusb/grub` prefix from an ext2/ext3/ext4 USB partition instead of stopping at "unknown filesystem" and dropping to grub rescue (#555)
+* tests: verify the bundled GRUB core image embeds `ext2` and `fshelp` while keeping the existing BIOS filesystem/partition modules and the `/multibootusb/grub` prefix (#555)
 * menus/systemrescuecd: pass `subdir=/multibootusb/<iso name>` to SystemRescueCD 5.x kernels (#396): the 5.x initramfs searches for `/sysrcd.dat` on the extracted USB directory, so derive the directory from `$iso_path` with GRUB `regexp` and append `subdir=$sysresccd_subdir` to all 5.x `isoloop=` boot options (the 6.x archiso branch already uses `archisobasedir=sysresccd`)
 * tests: verify the SystemRescueCD 5.x subdir derivation and that every 5.x main entry receives it, including the synced `menus.zip` copy (#396)
 * distro: detect GRML Forensic (and other GRML title variants) as `grml` instead of `slitaz` (#412): the strict `boot/isolinux/vesamenu.cfg` check now requires a `menu title` line containing `grml` rather than the exact full-flavour title, so GRML Forensic is identified before the keyword scan where its `ipxe.lkrn` addon config matched the broad `slitaz`/`lkrn` rule
