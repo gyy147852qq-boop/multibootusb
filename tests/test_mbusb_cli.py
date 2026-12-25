@@ -1,3 +1,4 @@
+import inspect
 import os
 import sys
 import tempfile
@@ -222,6 +223,13 @@ class CliInstallValidationTests(unittest.TestCase):
 
 
 class CliUninstallTests(unittest.TestCase):
+
+    def test_uninstall_helpers_are_defined(self):
+        # #409: the CLI used to call an undefined unin_distro() helper.
+        self.assertTrue(callable(mbusb_cli.cli_uninstall_distro))
+        source = inspect.getsource(mbusb_cli)
+        self.assertNotRegex(source, r'\bunin_distro\b')
+        self.assertIn('do_uninstall_distro(', source)
 
     def test_no_installed_distro_is_reported(self):
         log = MagicMock()

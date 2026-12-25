@@ -1,3 +1,4 @@
+import hashlib
 import importlib.util
 import tempfile
 import unittest
@@ -56,6 +57,34 @@ class RunBuildRetryTests(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 bw.run_build(clean=True, skip_smoke=True, attempts=1)
         self.assertTrue(bundle.exists())
+
+
+class ZipChecksumTests(unittest.TestCase):
+    """#471/#490: make_zip() writes a sha256 file next to the archive."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.dist = Path(self.tmp.name) / 'dist'
+        bundle = self.dist / 'multibootusb'
+        (bundle / 'data').mkdir(parents=True)
+        (bundle / 'multibootusb.exe').write_bytes(b'MZ' + b'0' * 100)
+        (bundle / 'data' / 'readme.txt').write_text('hi')
+        patcher = patch.object(bw, 'DIST', self.dist)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_checksum_file_matches_archive_digest(self):
+        archive = bw.make_zip('9.3.1')
+        self.assertEqual(
+            archive, self.dist / 'multibootusb-9.3.1-windows-x64.zip')
+        checksum = self.dist / (archive.name + '.sha256')
+        self.assertTrue(checksum.is_file())
+        content = checksum.read_text(encoding='ascii')
+        digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+        self.assertEqual(content, '{}  {}\n'.format(digest, archive.name))
+        self.assertRegex(
+            content, r'^[0-9a-f]{64}  multibootusb-9\.3\.1-windows-x64\.zip\n$')
 
 
 if __name__ == '__main__':

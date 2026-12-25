@@ -1,6 +1,6 @@
 # MultiBootUSB 上游未关 issue 分类 triage
 
-> 生成日期：2026-12-24　最近更新：2026-12-26（按 fork 提交与维护台账核对归位，同步计数）　数据源：`mbusb/multibootusb` 全部未关闭 issue（`gh issue list --state open --limit 300`）
+> 生成日期：2026-12-24　最近更新：2026-12-26（二次核对：待办池已修项归位 #241/#336/#354/#409/#470/#471/#490/#533，新增回归测试，同步计数）　数据源：`mbusb/multibootusb` 全部未关闭 issue（`gh issue list --state open --limit 300`）
 > 共 **191** 条，原始 JSON 快照保存在仓库外 `D:\Dev\oss-screen\multibootusb-audit\issues-open.json`（不提交进 git）。
 >
 > 仅做本地导出，未在 GitHub 上评论、打标签或关闭任何 issue。表格只含公开的 issue 编号、标题、年份与基于标题/正文摘要的人工判断，不含作者名等个人隐私。
@@ -11,9 +11,9 @@
 
 | 处置建议 | 含义 | 条数 | 占比 |
 |---|---|---:|---:|
-| 本 fork 已修 | 根因已在 fork `maintenance/bootstrap` 分支修复并有提交/测试可查，上游 issue 仍未关闭。 | 52 | 27.2% |
+| 本 fork 已修 | 根因已在 fork `maintenance/bootstrap` 分支修复并有提交/测试可查（含继承上游修复），上游 issue 仍未关闭。 | 60 | 31.4% |
 | 本 fork 已缓解 | fork 已通过打包、文档、错误提示、继承上游修复或部分功能更新降低影响，但未完全复现/覆盖原 issue。 | 22 | 11.5% |
-| 待办可做 | 可在本地 Windows 环境下通过代码、测试或文档推进，无需真实 U 盘或 Linux 真机。 | 51 | 26.7% |
+| 待办可做 | 可在本地 Windows 环境下通过代码、测试或文档推进，无需真实 U 盘或 Linux 真机。 | 43 | 22.5% |
 | 需 Linux 真机或真实 U 盘 | 涉及写盘、真实引导、Linux 设备/文件系统行为或硬件兼容，必须在真机/真实 U 盘验证，按约定只记录不执行。 | 37 | 19.4% |
 | 上游特性/超范围 | 属于上游未实现的新功能、平台移植（macOS/ARM 等）、治理/基础设施，或依赖第三方签名/仓库，fork 不做。 | 29 | 15.2% |
 
@@ -21,42 +21,46 @@
 
 | 分类 | 条数 | 本 fork 已修 | 本 fork 已缓解 | 待办可做 | 需 Linux 真机或真实 U 盘 | 上游特性/超范围 |
 |---|---:|---:|---:|---:|---:|---:|
-| 发行版/ISO 兼容 | 51 | 20 | 1 | 25 | 2 | 3 |
+| 发行版/ISO 兼容 | 51 | 21 | 1 | 24 | 2 | 3 |
 | 启动/UEFI/GRUB | 27 | 5 | 0 | 4 | 14 | 4 |
-| 崩溃/报错 | 26 | 14 | 4 | 8 | 0 | 0 |
-| U 盘/设备与磁盘 | 22 | 2 | 0 | 2 | 18 | 0 |
-| 安装/依赖/打包 | 16 | 4 | 6 | 1 | 0 | 5 |
-| Windows | 19 | 1 | 4 | 5 | 3 | 6 |
-| 功能请求/平台扩展 | 14 | 0 | 0 | 6 | 0 | 8 |
+| 崩溃/报错 | 26 | 15 | 5 | 6 | 0 | 0 |
+| U 盘/设备与磁盘 | 22 | 3 | 0 | 1 | 18 | 0 |
+| 安装/依赖/打包 | 16 | 5 | 5 | 1 | 0 | 5 |
+| Windows | 19 | 2 | 4 | 4 | 3 | 6 |
+| 功能请求/平台扩展 | 14 | 3 | 0 | 3 | 0 | 8 |
 | 网站/文档/治理 | 16 | 6 | 7 | 0 | 0 | 3 |
-| **合计** | **191** | **52** | **22** | **51** | **37** | **29** |
+| **合计** | **191** | **60** | **22** | **43** | **37** | **29** |
 
 ### 快照概况
 
 - 未关 issue 总数：**191**；按创建年份：2017 年 28 条、2018 年 66 条、2019 年 43 条、2020 年 33 条、2021 年 8 条、2022 年 5 条、2023 年 5 条、2024 年 2 条、2025 年 1 条。
 - 带标签的 issue 仅 **3** 条（`enhancement` 1、`help-wanted` 2），其余 **188** 条无标签，上游 issue 管理实际处于停滞状态。
-- 处置分布：`本 fork 已修` 52 条、`本 fork 已缓解` 22 条可直接对应 fork 提交；`待办可做` 51 条是后续识别规则迭代的候选池；`需 Linux 真机或真实 U 盘` 37 条只登记不执行；`上游特性/超范围` 29 条建议保持原状或由维护者统一说明。
+- 处置分布：`本 fork 已修` 60 条、`本 fork 已缓解` 22 条可直接对应 fork 提交（含继承上游修复）；`待办可做` 43 条是后续识别规则迭代的候选池；`需 Linux 真机或真实 U 盘` 37 条只登记不执行；`上游特性/超范围` 29 条建议保持原状或由维护者统一说明。
 
 ## 本 fork 已合并修复对照
 
 以下编号均经 `gh` 核实状态（`gh issue list` / `gh api repos/mbusb/multibootusb/issues/<n>`）：被引用的 #539/#542/#571 实际是 **PR**（`pull_request` 字段存在、状态 open、未合并），因此不在 191 条 open issue 列表内；其余为仍处于 open 的 issue。
-2026-12-26 按 fork 提交与维护台账重新核对：`本 fork 已修` 52 条均可在下表找到提交与回归测试；继承上游修复/部分缓解的条目单列在表末。
+2026-12-26 按 fork 提交与维护台账重新核对：`本 fork 已修` 60 条均可在下表找到提交与回归测试；继承上游修复/部分缓解的条目单列在表末。
 
 | 编号 | 上游类型/状态 | fork 提交 | 对应修复 |
 |---|---|---|---|
 | #113 | issue（仍 open） | `b8fd6e0` | El Torito 无 MBR 签名的可引导镜像被误判不可引导；isodump3.checkISOBootable() 校验 El Torito Boot Record 并扫描可引导项；tests/test_iso_bootable.py。 |
 | #171 | issue（仍 open） | `82c8474` | 退出时统一卸载 config.remounted_partitions（GUI closeEvent、CLI finally、atexit），单个失败不阻断；tests/test_unmount_on_exit.py。 |
 | #225 | issue（仍 open） | `bdcd018` | 新增 docs/translations.md 说明翻译贡献流程；tests/test_docs_hygiene.py。 |
+| #241 | issue（仍 open） | `继承上游 67b3f6f + 回归测试` | Mageia live（mgalive）识别为 mageialive，GRUB 候选取第二项，引导参数改写为 UUID + mgalive.basedir=/multibootusb/<iso>（上游注明 Mageia 6.1 可走 GRUB2 文本菜单，syslinux 引导仍坏）；tests/test_mageia.py。 |
 | #253 | issue（仍 open） | `2ae9068` | 入口脚本吞掉 ImportError 导致 Config/admin 未定义；现改为打印缺失依赖并退出，setup.py 声明 PyQt5/wmi/pywin32 依赖。 |
 | #329 | issue（仍 open） | `27a91bf` | iso2grub2() 按 ISO 架构排序 syslinux 配置/菜单块，优先 x86_64，避免 Manjaro 17 选中缺失的 i686 内核；tests/test_grub_arch_selection.py。 |
+| #336 | issue（仍 open） | `b9a8648` | 安装 syslinux 报 usb_disk[:-1] TypeError：gptmbr.bin 随 data_files 合并安装，get_mbr_bin_path() 缺资源返回 False，syslinux_default() 记错误并返回 False 不再拼接 None；tests/test_syslinux.py::MissingMbrResourceTests、tests/test_setup_data_files.py。 |
 | #350 | issue（仍 open） | `继承上游 + 回归测试` | iso2grub2() 仅探测 .cfg/.CFG 且以 errors='ignore' 读取（上游 grub.py 修正继承），非 UTF-8 文本不再触发 UnicodeDecodeError；tests/test_grub_probe_encoding.py。 |
 | #353 | issue（仍 open） | `f026041` | Windows ISO 缺 EFI/Microsoft/Boot/bootmgfw.efi 时从 EFI/BOOT/bootx64.efi 复制（目录大小写不敏感）；tests/test_windows_bootmgfw.py。 |
+| #354 | issue（仍 open） | `继承上游 7fd063e + 回归测试` | USB 详情页 update_target_info() 显示 Free :: <free> / Total :: <total>（bytes2human IEC 单位）；tests/test_gui_target_info.py。 |
 | #368 | issue（仍 open） | `b734d0c` | dd 非零退出/空 stderr 也返回非空错误，imager/GUI 不再误报写盘成功；tests/test_dd_write_failure.py。 |
 | #375 | issue（仍 open） | `8a3775d` | Parted Magic 菜单的 linux16/initrd16 条目前加 grub_platform == pc 判断，UEFI 不再报缺命令；tests/test_partedmagic_menu.py。 |
 | #396 | issue（仍 open） | `0d895c4` | SystemRescueCD 5.x 条目追加 subdir=/multibootusb/<iso>；tests/test_systemrescuecd_menu.py。 |
 | #400 | issue（仍 open） | `9edc073` | dd 注入 LC_ALL=C/LANG=C 并解析英文进度行，成功结束报告 100%；tests/test_osdriver_dd_progress.py。 |
 | #401 | issue（仍 open） | `a7c74a9` | Super Grub Disk 规则移入 fallback_vector 末位，不再误判 PartedMagic；tests/test_distro.py::KeywordMisdetectionTests。 |
 | #408 | issue（仍 open） | `0ccb616` | GRUB 重写保留 $2/${var} 变量展开并识别 Artix，UEFI Artix 条目正常；tests/test_artix_uefi_menu.py。 |
+| #409 | issue（仍 open） | `继承上游 789fdf6 + 回归测试` | cli_uninstall_distro() 调用已定义的 do_uninstall_distro()，不再调用不存在的 unin_distro()；tests/test_mbusb_cli.py::CliUninstallTests。 |
 | #412 | issue（仍 open） | `5efa1bf` | GRML 严格检测改为 vesamenu.cfg 同时含 menu title 与 grml，Forensic 变体不再被误判 slitaz；tests/test_distro.py::StrictDetectionTests。 |
 | #413 | issue（仍 open） | `479c215` | setup.py 安装 data/multibootusb 顶层全部文件（补充 mboot.c32/plpbt）；tests/test_setup_data_files.py。 |
 | #420 | issue（仍 open） | `a7c74a9` | slitaz 规则去掉过宽 PING 关键字（与 #401 同一提交）；tests/test_distro.py::KeywordMisdetectionTests。 |
@@ -71,12 +75,15 @@
 | #461 | issue（仍 open） | `c4bbbda` | 非 UTF-8 设备字符串与配置文件读写使用 errors=replace/encoding，不再 UnicodeDecodeError；tests/test_encoding.py。 |
 | #467 | issue（仍 open） | `eaad027` | loopback.cfg 相对内核/initrd 路径按发行版祖先目录解析，多 initrd 逐个处理；tests/test_grub_kernel_paths.py。 |
 | #468 | issue（仍 open） | `2ae9068` | 与 #253 同源：`'config' is not defined`；同一提交修复。 |
+| #470 | issue（仍 open） | `继承上游 7fd063e + 回归测试` | 同 #354：USB 详情页显示 Free/Total 容量；tests/test_gui_target_info.py。 |
+| #471 | issue（仍 open） | `2a662bc + 回归测试` | Windows 打包生成 dist/<zip>.sha256 并随 CI artifact 与 Release 发布（v9.3.0/v9.3.1 资产均含 .sha256）；tests/test_build_windows.py::ZipChecksumTests。 |
 | #474 | issue（仍 open） | `8c895dd` | 安装引导扇区后同步 bundled 同版本 .c32 模块，并保护 syslinux_version is None；tests/test_syslinux_modules.py。 |
 | #477 | issue（仍 open） | `bdcd018` | README 中英补受支持发行版清单；tests/test_docs_hygiene.py。 |
 | #478 | issue（仍 open） | `3e883c0` | Ubuntu 19.10+ 不再写 boot=casper；distro.py 按 casper/vmlinuz 识别，update_cfg_file 兼容 /casper/ 路径。 |
 | #481 | issue（仍 open） | `bdcd018` | 新增 docs/binary-assets.md 说明二进制资源生成方式；tests/test_docs_hygiene.py。 |
 | #484 | issue（仍 open） | `efd5538` | 新增 scripts/editor.py（MULTIBOOTUSB_EDITOR/VISUAL/EDITOR 覆盖，root 下改用终端编辑器，Popen 参数列表）；tests/test_editor.py。 |
 | #485 | issue（仍 open） | `3e883c0` | Arch 引导找不到文件：新增 arch/boot/x86_64/vmlinuz-linux 与 archisosearchuuid 识别，菜单兼容新文件名。 |
+| #490 | issue（仍 open） | `2a662bc + 回归测试` | 同 #471：发布资产附 .sha256 校验和；tests/test_build_windows.py::ZipChecksumTests。 |
 | #503 | issue（仍 open） | `b26587b` | 关键字检测改为规则优先跨文件匹配，Clonezilla/GParted 不再被 redhat 误判（正文所述 U 盘识别问题未处理）；tests/test_distro.py::KeywordScanOrderTests。 |
 | #506 | issue（仍 open） | `bdcd018` | 新增 .gitattributes 强制脚本 LF 并归一化 setup.py 等 CRLF；tests/test_docs_hygiene.py。 |
 | #508 | issue（仍 open） | `3e883c0` | Kubuntu 20.04 不识别，与 #478/#511 同源（casper 识别）。 |
@@ -87,6 +94,7 @@
 | #517 | issue（仍 open） | `d8eba6c` | 设备详情读不到时回退 udisks2，syslinux/GUI/CLI 空值防护并中止安装；tests/test_syslinux.py。 |
 | #523 | issue（仍 open） | `bdcd018` | 修正界面/生成代码 responsile → responsible 拼写；tests/test_docs_hygiene.py。 |
 | #524 | issue（仍 open） | `472374e` | 识别官方 MemTest86 ISO 并用 UEFI loopback + chainload MEMTEST.IMG/BOOTX64.EFI，BIOS 给提示；tests/test_memtest86.py。 |
+| #533 | issue（仍 open） | `继承上游 fc56319 + 回归测试` | QEMU 以参数列表 cmd=[qemu]+options+qemu_more_params 交 subprocess.check_output()（无 shell 字符串拼接），含空格路径由 list2cmdline 正确加引号；tests/test_qemu_invocation.py。 |
 | #548 | issue（仍 open） | `1fb767f` | GUI 选择 USB 失败后选 ISO 崩溃：max_disk_persistence 对空/不完整 usb_details 返回 0，GUI 清空脏设备信息。 |
 | #553 | issue（仍 open） | `bdcd018` | README 中英补 QEMU 可选依赖说明；tests/test_docs_hygiene.py。 |
 | #554 | issue（仍 open） | `2ae9068` | 持久化滑块 setMaximum() 传入浮点数；吸收 PR #571 后强制 int()。 |
@@ -125,7 +133,7 @@
 | 200 | bitdefender v3 | 2017 | 待办可做 | Bitdefender Rescue 未收录识别规则 |
 | 222 | Support for pfSense / FreeBSD | 2017 | 上游特性/超范围 | pfSense/FreeBSD 引导链与 Linux 差异大，属上游未实现特性 |
 | 231 | OPNSense does not boot | 2017 | 待办可做 | OPNsense 基于 FreeBSD，无对应菜单 |
-| 241 | Mageia 6 support | 2017 | 待办可做 | 上游已有 Mageia 修复提交，需回归验证后可建议关闭 |
+| 241 | Mageia 6 support | 2017 | 本 fork 已修 | `继承上游 67b3f6f + 回归测试`：mgalive 识别为 mageialive，GRUB 候选取第二项，引导参数改写为 `UUID=<usb> mgalive.basedir=/multibootusb/<iso>`（上游注明 Mageia 6.1 可走 GRUB2，syslinux 仍坏）；tests/test_mageia.py。 |
 | 258 | unable to update kali Linux with persistence | 2018 | 待办可做 | Kali 持久化更新流程未适配 |
 | 262 | work around to debian installs, please post fix | 2018 | 待办可做 | Debian 安装器引导需补充/修正菜单 |
 | 267 | lmde - "Linux Mint Debian Edition" doesnt work | 2018 | 待办可做 | LMDE 未被正确识别或引导 |
@@ -208,7 +216,7 @@
 | 260 | Trouble with startup (on Wayland) | 2018 | 本 fork 已缓解 | 9edfd5e 仅在 Linux 未设 XDG_RUNTIME_DIR 时创建私有目录、消除 Qt 告警；root 无 X display / .Xauthority 与 /tmp 日志权限属宿主环境，未完全覆盖。 |
 | 368 | Error writing to disk - not displayed | 2018 | 本 fork 已修 | `b734d0c`：dd 非零退出/空 stderr 也返回非空错误，imager/GUI 不再误报写盘成功；tests/test_dd_write_failure.py。 |
 | 400 | The progress bar is not filling up | 2018 | 本 fork 已修 | `9edc073`：dd 注入 LC_ALL=C/LANG=C 并解析英文进度行，成功结束报告 100%；tests/test_osdriver_dd_progress.py。 |
-| 409 | cli unin_distro() is not defined | 2018 | 待办可做 | CLI 函数名与文档不一致（unin_distro vs uninstall_distro），需补别名或修文档 |
+| 409 | cli unin_distro() is not defined | 2018 | 本 fork 已修 | `继承上游 789fdf6 + 回归测试`：cli_uninstall_distro() 调用已定义的 do_uninstall_distro()，不再调用不存在的 unin_distro()；tests/test_mbusb_cli.py::CliUninstallTests。 |
 | 423 | fatal error version 9.2.0 on different windows versions | 2018 | 本 fork 已修 | `d57f213`：启动清理临时目录对只读/占用条目容错（3.12 onexc / 旧版 onerror），不再 fatal error；tests/test_host_dir_cleanup.py。 |
 | 432 | Centos 7 1810 - ISO not copied fully - mutibootusb says "Installed Successfully" | 2018 | 本 fork 已修 | `a0ac8f6`：ISO 复制校验返回码与文件大小，失败向上传播，不再提示成功；tests/test_install.py。 |
 | 438 | Nonstandard use of size units (G as 1024 prefix) | 2019 | 本 fork 已修 | `c4e85c2`：大小显示改用 IEC 二进制前缀 KiB/MiB/GiB；tests/test_units.py。 |
@@ -216,7 +224,7 @@
 | 461 | can't open my usb stick after UnicodeDecodeError | 2019 | 本 fork 已修 | `c4bbbda`：非 UTF-8 设备字符串与配置文件读写使用 errors=replace/encoding，不再 UnicodeDecodeError；tests/test_encoding.py。 |
 | 462 | Multiboot usb closes after the installation of iso to usb | 2019 | 待办可做 | 安装 ISO 后程序退出，需复现崩溃栈 |
 | 468 | Cannot launch. ('config' is not defined) | 2019 | 本 fork 已修 | `2ae9068`：与 #253 同源：`'config' is not defined`；同一提交修复。 |
-| 472 | MultiBootUSB 9.2.0 stuck at 100% "Please wait..." | 2019 | 待办可做 | 9.2.0 卡在 100% Please wait，需检查线程/收尾逻辑 |
+| 472 | MultiBootUSB 9.2.0 stuck at 100% "Please wait..." | 2019 | 本 fork 已缓解 | 上游维护者标注与 #336 重复；#336 的缺包/None 拼接 TypeError 已由 b9a8648 修复，卡 100% 现象无独立复现堆栈，记为已缓解 |
 | 480 | the master seems have problem cannot find menus.zip | 2019 | 本 fork 已缓解 | 仓库已含重建后的完整 menus.zip（135 个 cfg），打包内嵌 data/；原缺文件问题已缓解 |
 | 484 | Can't edit syslinux.cfg: editor can not be called | 2019 | 本 fork 已修 | `efd5538`：新增 scripts/editor.py（MULTIBOOTUSB_EDITOR/VISUAL/EDITOR 覆盖，root 下改用终端编辑器，Popen 参数列表）；tests/test_editor.py。 |
 | 494 | Cannot run application due to undefined name. | 2019 | 本 fork 已缓解 | 9.2.0 旧 .deb 的 undefined name；fork 不再依赖旧 deb，改为源码安装与 PyInstaller 打包 |
@@ -240,7 +248,7 @@
 | 264 | does not install syslinux | 2018 | 需 Linux 真机或真实 U 盘 | syslinux 安装失败，需真实 U 盘/分区复现 |
 | 265 | Unable to detect USB disk | 2018 | 需 Linux 真机或真实 U 盘 | 无法识别 U 盘，需真机核对 udisks2/pyudev |
 | 323 | multibootusb deleted 90 GB of my data | 2018 | 需 Linux 真机或真实 U 盘 | 报告删除 90GB 数据，高危写盘缺陷，需真实 U 盘谨慎复现 |
-| 336 | TypeError installing syslinux... usb_disk[:-1] | 2018 | 待办可做 | 安装 syslinux 报 usb_disk[:-1] TypeError，需检查设备名处理 |
+| 336 | TypeError installing syslinux... usb_disk[:-1] | 2018 | 本 fork 已修 | `b9a8648`：gptmbr.bin 随 data_files 合并安装，get_mbr_bin_path() 缺资源返回 False，syslinux_default() 返回 False 不再因 None 抛 TypeError；tests/test_syslinux.py::MissingMbrResourceTests、tests/test_setup_data_files.py。 |
 | 361 | multibootusb hangs forever on installing syslinux | 2018 | 需 Linux 真机或真实 U 盘 | 安装 syslinux 卡死，需真实 U 盘复现 |
 | 370 | Filesystem UUIDs trim zeroes at start | 2018 | 待办可做 | 文件系统 UUID 去前导零处理有误，属代码逻辑可修 |
 | 380 | mbusb@Linux can hang due to sector size mismatch. | 2018 | 需 Linux 真机或真实 U 盘 | Linux 下扇区大小不匹配导致挂起，需真机磁盘验证 |
@@ -268,7 +276,7 @@
 | 473 | Missing data files in packaged 9.2.0 Debian release | 2019 | 本 fork 已缓解 | 9.2.0 deb 缺 data 文件；fork 用 setuptools 包数据 + PyInstaller 内嵌 data/ |
 | 475 | flatpak image for multibootusb | 2019 | 上游特性/超范围 | Flatpak 打包需 Flathub 基础设施 |
 | 486 | Could not find resource 'data/tools/gdisk/gdisk.exe'. | 2019 | 本 fork 已缓解 | 缺 gdisk.exe 资源；fork 打包内嵌 data/，源码安装含包数据 |
-| 490 | Hash-Werte der heruntergeladenen Dateien | 2019 | 本 fork 已缓解 | 发布文件哈希；打包脚本已自动生成 .sha256，随 release 一并发布即可 |
+| 490 | Hash-Werte der heruntergeladenen Dateien | 2019 | 本 fork 已修 | `2a662bc + 回归测试`：同 #471，Release 资产附 .sha256 校验和（v9.3.0/v9.3.1 实测有 .sha256）；tests/test_build_windows.py::ZipChecksumTests。 |
 | 491 | dbus error file not found, failed to connect to socket | 2019 | 本 fork 已缓解 | dbus 连接失败；README 已列出 python3-dbus 等 Linux 系统依赖 |
 | 506 | CRLF makes setup.py not executable on Linux | 2020 | 本 fork 已修 | `bdcd018`：新增 .gitattributes 强制脚本 LF 并归一化 setup.py 等 CRLF；tests/test_docs_hygiene.py。 |
 | 518 | I can't install the .deb | 2020 | 本 fork 已缓解 | 无法安装旧 .deb；README 已改为 pip 源码安装与 PyInstaller 包 |
@@ -300,7 +308,7 @@
 | 476 | Various version of Windows 10 will overwrite each other | 2019 | 本 fork 已缓解 | 35421d0 / 902f746：新增 Windows 根目录冲突检测并在 GUI/CLI/install_distro() 拦截第二次安装，避免覆盖 /bootmgr /boot /sources /EFI；仍不支持多 Windows 共存（与 #415/#261 同属架构限制）。 |
 | 522 | Error when writing Windows iso | 2020 | 需 Linux 真机或真实 U 盘 | 写 Windows ISO 报错，需真机复现 |
 | 532 | multiple window iso dose not work anymore | 2020 | 上游特性/超范围 | 多 Windows ISO 失效，同 #261/#476 架构限制 |
-| 533 | qemu-system-x86_64.exe won't execute missing quotes for test boot ISO | 2020 | 待办可做 | Windows 下 qemu 测试引导缺少引号导致无法执行，可直接修 |
+| 533 | qemu-system-x86_64.exe won't execute missing quotes for test boot ISO | 2020 | 本 fork 已修 | `继承上游 fc56319 + 回归测试`：QEMU 以参数列表传 subprocess.check_output()（无 shell 拼接），含空格路径由 list2cmdline 正确加引号；tests/test_qemu_invocation.py。 |
 
 ### 功能请求/平台扩展（14 条）
 
@@ -311,13 +319,13 @@
 | 181 | Feature Request: AIX 7.x, HP-UX 11i support | 2017 | 上游特性/超范围 | AIX/HP-UX 平台支持严重超范围 |
 | 183 | Version for Mac OS | 2017 | 上游特性/超范围 | macOS 版本属平台移植需求 |
 | 216 | Support for ARM-based devices (Raspberry Pi, Smartphones) | 2017 | 上游特性/超范围 | ARM 设备需完全不同的引导器，超范围 |
-| 354 | feature request: USB disk free space | 2018 | 待办可做 | GUI 显示 U 盘剩余空间，可在现有设备信息上补字段 |
+| 354 | feature request: USB disk free space | 2018 | 本 fork 已修 | `继承上游 7fd063e + 回归测试`：USB 详情页 update_target_info() 显示 Free :: <free> / Total :: <total>（IEC 单位）；tests/test_gui_target_info.py。 |
 | 355 | feature request: automatically select partition | 2018 | 待办可做 | 自动选择目标分区，可提升默认体验 |
 | 356 | feature request: USB disk unmount button | 2018 | 待办可做 | GUI 增加卸载 U 盘按钮 |
 | 357 | feature request: add/remove multiple ISO files at once | 2018 | 待办可做 | 支持一次添加/移除多个 ISO |
 | 433 | Only iso creation | 2018 | 上游特性/超范围 | 仅生成 ISO 的输出模式属新功能 |
-| 470 | Size USB stick eg used/left Mb | 2019 | 待办可做 | 显示 U 盘已用/剩余容量（与 #354 同主题） |
-| 471 | Add checksum | 2019 | 待办可做 | 增加下载/镜像校验和展示 |
+| 470 | Size USB stick eg used/left Mb | 2019 | 本 fork 已修 | 同 #354：`继承上游 7fd063e + 回归测试`，USB 详情页显示 Free/Total 容量；tests/test_gui_target_info.py。 |
+| 471 | Add checksum | 2019 | 本 fork 已修 | `2a662bc + 回归测试`：打包生成 dist/<zip>.sha256 并随 CI/Release 发布（v9.3.0/v9.3.1 资产含 .sha256）；tests/test_build_windows.py::ZipChecksumTests。 |
 | 504 | multidistro to separate partitions | 2020 | 上游特性/超范围 | 多分区分别安装发行版属架构性功能 |
 | 566 | support bin file | 2023 | 上游特性/超范围 | 支持 raw .bin 镜像属新功能 |
 
@@ -344,12 +352,12 @@
 
 ## 后续建议
 
-1. **仍待处理的文档/代码小项**：#533（Windows 下 qemu 测试引导缺引号）、#471（校验和展示/文档）。
-2. **发行版识别迭代候选**：#172/#178/#179/#200/#231/#241/#267/#272/#292/#308/#389/#392/#393/#428/#452/#498/#531/#535/#551 等，可按用户反馈的 ISO 逐个补规则并加单测；#395/#192 的实际报错（7z l exit 2 / 写入失败）尚缺可复现样本，保留待办。
+1. **待办池已修项复核留项**：#502（Ubuntu 14.04 图标缺失，缺环境）、#188（KDE io-slave 报错，缺复现）、#545（Cannot add ISO，正文无日志）、#395（Slackware 14.2，缺可复现样本）、#192（Fedora 26 netinst 写入失败，缺样本）等保留待办；#513（Clonezilla RAM 模式）、#500（Kali 持久化）本地无确定性根因，见台账。
+2. **发行版识别迭代候选**：#172/#178/#179/#200/#231/#267/#272/#292/#308/#389/#392/#393/#428/#452/#498/#531/#535/#551 等，可按用户反馈的 ISO 逐个补规则并加单测；#395/#192 的实际报错（7z l exit 2 / 写入失败）尚缺可复现样本，保留待办。
 3. **需真机/U 盘验证（只登记不执行）**：写盘、syslinux 安装、UEFI/BIOS 引导类共 37 条，需用户提供可擦除 U 盘与测试机后再逐项安排。
 4. **上游特性/超范围**：共 29 条（macOS/ARM/FreeBSD 等平台移植、Snap/Flatpak/PPA 打包、Secure Boot、多 Windows 镜像等），fork 维持 README 中的维护边界，不承诺实现。
 5. **建议的 GitHub 操作（本轮不执行）**：优先给 `本 fork 已修` 的 open issue 回复修复说明并请报告者验证，验证后可关闭；给 `上游特性/超范围` 逐条说明维护边界；给其余条目补主题标签（需用户确认后再在 GitHub 上操作）。
 
 ---
 
-*本文件最初由本地脚本根据 `issues-open.json` 快照生成；2026-12-26 按 fork 提交与维护台账人工核对归位并同步计数，未修改任何 GitHub 上的 issue 状态。*
+*本文件最初由本地脚本根据 `issues-open.json` 快照生成；2026-12-26 按 fork 提交与维护台账两次人工核对归位并同步计数，未修改任何 GitHub 上的 issue 状态。*
