@@ -1,6 +1,6 @@
 # MultiBootUSB 上游未关 issue 分类 triage
 
-> 生成日期：2026-12-24　最近更新：2026-12-26（#389 Puppy 7.5 UEFI grub.cfg 缺 pmedia 条目归入本 fork 已修，新增回归测试，同步计数）　数据源：`mbusb/multibootusb` 全部未关闭 issue（`gh issue list --state open --limit 300`）
+> 生成日期：2026-12-24　最近更新：2026-12-26（#380/#370/#372 归入本 fork 已修、#531 归入已缓解、#449 归入上游特性/超范围，新增回归测试，同步计数）　数据源：`mbusb/multibootusb` 全部未关闭 issue（`gh issue list --state open --limit 300`）
 > 共 **191** 条，原始 JSON 快照保存在仓库外 `D:\Dev\oss-screen\multibootusb-audit\issues-open.json`（不提交进 git）。
 >
 > 仅做本地导出，未在 GitHub 上评论、打标签或关闭任何 issue。表格只含公开的 issue 编号、标题、年份与基于标题/正文摘要的人工判断，不含作者名等个人隐私。
@@ -11,36 +11,36 @@
 
 | 处置建议 | 含义 | 条数 | 占比 |
 |---|---|---:|---:|
-| 本 fork 已修 | 根因已在 fork `maintenance/bootstrap` 分支修复并有提交/测试可查（含继承上游修复），上游 issue 仍未关闭。 | 61 | 31.9% |
-| 本 fork 已缓解 | fork 已通过打包、文档、错误提示、继承上游修复或部分功能更新降低影响，但未完全复现/覆盖原 issue。 | 22 | 11.5% |
-| 待办可做 | 可在本地 Windows 环境下通过代码、测试或文档推进，无需真实 U 盘或 Linux 真机。 | 42 | 22.0% |
-| 需 Linux 真机或真实 U 盘 | 涉及写盘、真实引导、Linux 设备/文件系统行为或硬件兼容，必须在真机/真实 U 盘验证，按约定只记录不执行。 | 37 | 19.4% |
-| 上游特性/超范围 | 属于上游未实现的新功能、平台移植（macOS/ARM 等）、治理/基础设施，或依赖第三方签名/仓库，fork 不做。 | 29 | 15.2% |
+| 本 fork 已修 | 根因已在 fork `maintenance/bootstrap` 分支修复并有提交/测试可查（含继承上游修复），上游 issue 仍未关闭。 | 64 | 33.5% |
+| 本 fork 已缓解 | fork 已通过打包、文档、错误提示、继承上游修复或部分功能更新降低影响，但未完全复现/覆盖原 issue。 | 23 | 12.0% |
+| 待办可做 | 可在本地 Windows 环境下通过代码、测试或文档推进，无需真实 U 盘或 Linux 真机。 | 38 | 19.9% |
+| 需 Linux 真机或真实 U 盘 | 涉及写盘、真实引导、Linux 设备/文件系统行为或硬件兼容，必须在真机/真实 U 盘验证，按约定只记录不执行。 | 36 | 18.8% |
+| 上游特性/超范围 | 属于上游未实现的新功能、平台移植（macOS/ARM 等）、治理/基础设施，或依赖第三方签名/仓库，fork 不做。 | 30 | 15.7% |
 
 ### 主题分类（8 类）
 
 | 分类 | 条数 | 本 fork 已修 | 本 fork 已缓解 | 待办可做 | 需 Linux 真机或真实 U 盘 | 上游特性/超范围 |
 |---|---:|---:|---:|---:|---:|---:|
-| 发行版/ISO 兼容 | 51 | 22 | 1 | 23 | 2 | 3 |
-| 启动/UEFI/GRUB | 27 | 5 | 0 | 4 | 14 | 4 |
+| 发行版/ISO 兼容 | 51 | 22 | 2 | 22 | 2 | 3 |
+| 启动/UEFI/GRUB | 27 | 5 | 0 | 3 | 14 | 5 |
 | 崩溃/报错 | 26 | 15 | 5 | 6 | 0 | 0 |
-| U 盘/设备与磁盘 | 22 | 3 | 0 | 1 | 18 | 0 |
+| U 盘/设备与磁盘 | 22 | 5 | 0 | 0 | 17 | 0 |
 | 安装/依赖/打包 | 16 | 5 | 5 | 1 | 0 | 5 |
-| Windows | 19 | 2 | 4 | 4 | 3 | 6 |
+| Windows | 19 | 3 | 4 | 3 | 3 | 6 |
 | 功能请求/平台扩展 | 14 | 3 | 0 | 3 | 0 | 8 |
 | 网站/文档/治理 | 16 | 6 | 7 | 0 | 0 | 3 |
-| **合计** | **191** | **61** | **22** | **42** | **37** | **29** |
+| **合计** | **191** | **64** | **23** | **38** | **36** | **30** |
 
 ### 快照概况
 
 - 未关 issue 总数：**191**；按创建年份：2017 年 28 条、2018 年 66 条、2019 年 43 条、2020 年 33 条、2021 年 8 条、2022 年 5 条、2023 年 5 条、2024 年 2 条、2025 年 1 条。
 - 带标签的 issue 仅 **3** 条（`enhancement` 1、`help-wanted` 2），其余 **188** 条无标签，上游 issue 管理实际处于停滞状态。
-- 处置分布：`本 fork 已修` 61 条、`本 fork 已缓解` 22 条可直接对应 fork 提交（含继承上游修复）；`待办可做` 42 条是后续识别规则迭代的候选池；`需 Linux 真机或真实 U 盘` 37 条只登记不执行；`上游特性/超范围` 29 条建议保持原状或由维护者统一说明。
+- 处置分布：`本 fork 已修` 64 条、`本 fork 已缓解` 23 条可直接对应 fork 提交（含继承上游修复）；`待办可做` 38 条是后续识别规则迭代的候选池；`需 Linux 真机或真实 U 盘` 36 条只登记不执行；`上游特性/超范围` 30 条建议保持原状或由维护者统一说明。
 
 ## 本 fork 已合并修复对照
 
 以下编号均经 `gh` 核实状态（`gh issue list` / `gh api repos/mbusb/multibootusb/issues/<n>`）：被引用的 #539/#542/#571 实际是 **PR**（`pull_request` 字段存在、状态 open、未合并），因此不在 191 条 open issue 列表内；其余为仍处于 open 的 issue。
-2026-12-26 按 fork 提交与维护台账重新核对：`本 fork 已修` 61 条均可在下表找到提交与回归测试；继承上游修复/部分缓解的条目单列在表末。
+2026-12-26 按 fork 提交与维护台账重新核对：`本 fork 已修` 64 条均可在下表找到提交与回归测试；继承上游修复/部分缓解的条目单列在表末。
 
 | 编号 | 上游类型/状态 | fork 提交 | 对应修复 |
 |---|---|---|---|
@@ -55,6 +55,9 @@
 | #353 | issue（仍 open） | `f026041` | Windows ISO 缺 EFI/Microsoft/Boot/bootmgfw.efi 时从 EFI/BOOT/bootx64.efi 复制（目录大小写不敏感）；tests/test_windows_bootmgfw.py。 |
 | #354 | issue（仍 open） | `继承上游 7fd063e + 回归测试` | USB 详情页 update_target_info() 显示 Free :: <free> / Total :: <total>（bytes2human IEC 单位）；tests/test_gui_target_info.py。 |
 | #368 | issue（仍 open） | `b734d0c` | dd 非零退出/空 stderr 也返回非空错误，imager/GUI 不再误报写盘成功；tests/test_dd_write_failure.py。 |
+| #370 | issue（仍 open） | `继承上游 674a06b（PR #371）+ 回归测试` | Windows 卷 UUID 改为直接读取引导扇区：FAT32 4 字节序列号按 `%02X%02X-%02X%02X` 输出（保留前导零，如 0123-4567），NTFS 8 字节序列号完整输出 16 位十六进制（不截断高 32 位）；tests/test_windows_volume_uuid.py。 |
+| #372 | issue（仍 open） | `继承上游 5b496c3 + 30128a7 + 3753f20 + 回归测试` | Windows 写盘/启动统一走 `\\.\PhysicalDriveN`（physical_disk()、dd_iso_image() 的 openHandle，补齐 Windows.add_dd_args），设备列表同时显示原始物理磁盘并在 dd 期间锁定物理盘，直写 ISO 后仍可从列表选择该磁盘；tests/test_windows_physical_drive.py。 |
+| #380 | issue（仍 open） | `继承上游 77599ff + 回归测试` | Linux.gpt_device() 改为 Popen(stdin=/dev/null)+communicate 调用 parted，不再继承终端 stdin，扇区大小不匹配告警时不会等待用户输入而挂起；tests/test_osdriver_gpt_device.py。 |
 | #375 | issue（仍 open） | `8a3775d` | Parted Magic 菜单的 linux16/initrd16 条目前加 grub_platform == pc 判断，UEFI 不再报缺命令；tests/test_partedmagic_menu.py。 |
 | #389 | issue（仍 open） | `c039cc5` | Puppy 7.5 UEFI grub.cfg 的 "No KMS" 条目（linux /vmlinuz nomodeset）没有 pmedia=，旧逻辑仅整文件替换 pmedia=cd，该条目缺 pmedia/psubdir，initrd 找不到 puppy_*.sfs；rewrite_puppy_cfg() 逐行处理 linux/append 内核行（替换 pmedia=cd*、为无 pmedia 的 GRUB 内核行补齐或插到 rootfstype 前）；tests/test_puppy_cfg.py。 |
 | #396 | issue（仍 open） | `0d895c4` | SystemRescueCD 5.x 条目追加 subdir=/multibootusb/<iso>；tests/test_systemrescuecd_menu.py。 |
@@ -110,11 +113,12 @@
 | #550 | issue（仍 open） | `继承上游 0b71b41 + 2ae9068` | 入口脚本 `is ''` 字面量比较已由上游修正；`usb.py`/`syslinux.py` 的 SyntaxWarning 在 2ae9068 清除（记为已缓解）。 |
 | #260 | issue（仍 open） | `9edfd5e` | XDG_RUNTIME_DIR 缺失时创建私有目录缓解 Qt 告警；root 无 X display 等宿主环境问题未覆盖（记为已缓解）。 |
 | #476 | issue（仍 open） | `35421d0` / `902f746` | Windows 根目录冲突检测拦截第二次安装、防止覆盖；多 Windows 共存仍不支持（记为已缓解）。 |
+| #531 | issue（仍 open） | `继承上游 9d25759 + 6a6d138 + 回归测试` | MX-19.2 ISO 模板 isolinux.cfg 的 `/antiX/vmlinuz` 命中 antix 识别，AntixConfigTweaker 对 antiX/MX>=17 注入 `buuid=`/`bdir=`，version 文件缺失时从 isolinux.cfg 或文件名解析版本号（MX-19.2 已加回归测试）；报告中的 MX-19.2 硬锁死未真机复现，记为已缓解（tests/test_mx_antix.py）。 |
 | PR #571 | PR（仍 open） | `2ae9068` | 上游 `Update mbusb_gui.py`；已本地吸收为 `int(config.persistence_max_size / 1024 / 1024)`。不是 issue，不计入 191 条统计。 |
 | PR #539 | PR（仍 open） | `dec76b6` | Ubuntu live-server GRUB 菜单；已吸收为 `ubuntu.d/live-server-generic.cfg`。不是 issue，不计入 191 条统计。 |
 | PR #542 | PR（仍 open） | `dec76b6` | Finnix GRUB 菜单；已吸收为 `finnix.d/live-generic.cfg`。不是 issue，不计入 191 条统计。 |
 
-已合并修复涉及的主要 fork 提交：`2ae9068`（打包/依赖/入口诊断/PR #571）、`dec76b6`（吸收 PR #539/#542、README 重写）、`3e883c0`（现代 Ubuntu/Debian/Arch 识别与 GRUB 菜单）、`bf5f195`（入口/CLI/识别单测）、`a7c74a9`（#420/#401）、`c4bbbda`（#461）、`9edfd5e`（#510/#260）、`a0ac8f6`（#432）、`d8eba6c`（#517）、`c4e85c2`（#438）、`b8fd6e0`（#113）、`efd5538`（#484）、`9edc073`（#400）、`bdcd018`（#506/#523/#553/#567/#477/#481/#509/#225）、`eaad027`（#467）、`cd8cdd3`（#422）、`6e4e5f2`（#559）、`479c215`（#413）、`b26587b`（#503）、`d57f213`（#423）、`8c895dd`（#474/#435）、`064cac2`（#442）、`b9a8648`（#525/#486）、`0027449`（#448）、`82c8474`（#171）、`f026041`（#353）、`8a3775d`（#375）、`472374e`（#524）、`1fb767f`（#548）、`b734d0c`（#368）、`5efa1bf`（#412）、`c658143`（#421）、`0d895c4`（#396）、`23109b8`（#555）、`27a91bf`（#329）、`0ccb616`（#408）、`35421d0`/`902f746`（#476）、`c039cc5`（#389）。
+已合并修复涉及的主要 fork 提交：`2ae9068`（打包/依赖/入口诊断/PR #571）、`dec76b6`（吸收 PR #539/#542、README 重写）、`3e883c0`（现代 Ubuntu/Debian/Arch 识别与 GRUB 菜单）、`bf5f195`（入口/CLI/识别单测）、`a7c74a9`（#420/#401）、`c4bbbda`（#461）、`9edfd5e`（#510/#260）、`a0ac8f6`（#432）、`d8eba6c`（#517）、`c4e85c2`（#438）、`b8fd6e0`（#113）、`efd5538`（#484）、`9edc073`（#400）、`bdcd018`（#506/#523/#553/#567/#477/#481/#509/#225）、`eaad027`（#467）、`cd8cdd3`（#422）、`6e4e5f2`（#559）、`479c215`（#413）、`b26587b`（#503）、`d57f213`（#423）、`8c895dd`（#474/#435）、`064cac2`（#442）、`b9a8648`（#525/#486）、`0027449`（#448）、`82c8474`（#171）、`f026041`（#353）、`8a3775d`（#375）、`472374e`（#524）、`1fb767f`（#548）、`b734d0c`（#368）、`5efa1bf`（#412）、`c658143`（#421）、`0d895c4`（#396）、`23109b8`（#555）、`27a91bf`（#329）、`0ccb616`（#408）、`35421d0`/`902f746`（#476）、`c039cc5`（#389）、`674a06b`（#370）、`5b496c3`/`30128a7`/`3753f20`（#372）、`77599ff`（#380）。
 
 ## 分类清单
 
@@ -171,7 +175,7 @@
 | 515 | Ubuntu and Kubuntu 20.04 are not supported | 2020 | 本 fork 已修 | `3e883c0`：Ubuntu/Kubuntu 20.04 不识别，与 #478/#511 同源。 |
 | 524 | cannot boot memtest86-iso.iso | 2020 | 本 fork 已修 | `472374e`：识别官方 MemTest86 ISO 并用 UEFI loopback + chainload MEMTEST.IMG/BOOTX64.EFI，BIOS 给提示；tests/test_memtest86.py。 |
 | 527 | Support for 2020 series distros | 2020 | 本 fork 已缓解 | T3 已补 Ubuntu 22.04/24.04、Debian 10–13 live、Arch 菜单与识别，其余 2020+ 发行版待续 |
-| 531 | MXLinux 19 not working with 9.2.0 | 2020 | 待办可做 | MXLinux 19 未被识别或引导 |
+| 531 | MXLinux 19 not working with 9.2.0 | 2020 | 本 fork 已缓解 | `继承上游 9d25759 + 6a6d138 + 回归测试`：MX-19.2 模板 isolinux.cfg 的 `/antiX/vmlinuz` 命中 antix 识别，AntixConfigTweaker 对 antiX/MX>=17 注入 `buuid=`/`bdir=`（version 缺失时从 isolinux.cfg/文件名解析版本）；报告中的 MX-19.2 硬锁死未真机复现，不能确认完全解决；tests/test_mx_antix.py。 |
 | 535 | Current hardware and ~20 LiveCDs - tried out within mbusb, on 10th and 7th gen Intel | 2020 | 待办可做 | 20 个 LiveCD 兼容性记录，可作为回归测试样本 |
 | 551 | exist Persistence between sessions - boot to an iso | 2021 | 待办可做 | 持久化重启后失效，需检查 casper-rw/live-rw 参数 |
 | 559 | Tails does not boot with boot option `union=aufs` | 2022 | 本 fork 已修 | `6e4e5f2`：Tails 64 位菜单删除已废弃 union=aufs 并同步 menus.zip；tests/test_tails_menu.py。 |
@@ -195,7 +199,7 @@
 | 405 | I can boot from my usb！ | 2018 | 需 Linux 真机或真实 U 盘 | Arch Linux 双系统引导求助，信息不足且需真机 |
 | 422 | Can't boot ISO image that contains spaces in their filenames | 2018 | 本 fork 已修 | `cd8cdd3`：GRUB 菜单标题/路径含空格时加单引号并转义单引号，含空格 ISO 正常引导；tests/test_grub_spaces.py。 |
 | 446 | Does not boot | 2019 | 需 Linux 真机或真实 U 盘 | 安装后无法引导，信息不足需真机复现 |
-| 449 | error-messages when shutting down ISO from multiboot-usb-stick | 2019 | 待办可做 | 关闭 ISO 会话时出现报错，需核对卸载与菜单清理 |
+| 449 | error-messages when shutting down ISO from multiboot-usb-stick | 2019 | 上游特性/超范围 | 引导进入的 live 系统自身关机时提示 failed unmounting cdrom.mount/isodevice/rofs（报告者也确认关机成功并询问能否忽略），属 live 系统关机行为，非 multibootusb 代码缺陷 |
 | 450 | Boot from Hard Disk solved | 2019 | 上游特性/超范围 | 已标记 solved（Boot from Hard Disk），无待办代码工作 |
 | 451 | Can't boot GRUB2 from second partiton | 2019 | 需 Linux 真机或真实 U 盘 | 无法从第二分区引导 GRUB2，需真机验证分区方案 |
 | 467 | Error: Invalid File Name, You Need to Load the Kernel First | 2019 | 本 fork 已修 | `eaad027`：loopback.cfg 相对内核/initrd 路径按发行版祖先目录解析，多 initrd 逐个处理；tests/test_grub_kernel_paths.py。 |
@@ -251,8 +255,8 @@
 | 323 | multibootusb deleted 90 GB of my data | 2018 | 需 Linux 真机或真实 U 盘 | 报告删除 90GB 数据，高危写盘缺陷，需真实 U 盘谨慎复现 |
 | 336 | TypeError installing syslinux... usb_disk[:-1] | 2018 | 本 fork 已修 | `b9a8648`：gptmbr.bin 随 data_files 合并安装，get_mbr_bin_path() 缺资源返回 False，syslinux_default() 返回 False 不再因 None 抛 TypeError；tests/test_syslinux.py::MissingMbrResourceTests、tests/test_setup_data_files.py。 |
 | 361 | multibootusb hangs forever on installing syslinux | 2018 | 需 Linux 真机或真实 U 盘 | 安装 syslinux 卡死，需真实 U 盘复现 |
-| 370 | Filesystem UUIDs trim zeroes at start | 2018 | 待办可做 | 文件系统 UUID 去前导零处理有误，属代码逻辑可修 |
-| 380 | mbusb@Linux can hang due to sector size mismatch. | 2018 | 需 Linux 真机或真实 U 盘 | Linux 下扇区大小不匹配导致挂起，需真机磁盘验证 |
+| 370 | Filesystem UUIDs trim zeroes at start | 2018 | 本 fork 已修 | `继承上游 674a06b（PR #371）+ 回归测试`：Windows 卷 UUID 从引导扇区直读，FAT32 输出 `%02X%02X-%02X%02X`（保留前导零，0123-4567），NTFS 8 字节完整输出 16 位十六进制（不截断高 32 位）；tests/test_windows_volume_uuid.py。 |
+| 380 | mbusb@Linux can hang due to sector size mismatch. | 2018 | 本 fork 已修 | `继承上游 77599ff + 回归测试`：Linux.gpt_device() 以 Popen(stdin=/dev/null)+communicate 调 parted，不再继承终端 stdin，扇区大小不匹配告警时不会等待用户输入挂起；tests/test_osdriver_gpt_device.py。 |
 | 387 | Detects partition but does not recognize it/permit install of distro | 2018 | 需 Linux 真机或真实 U 盘 | 识别到分区但不允许安装，需真机核对分区/文件系统 |
 | 391 | gets stuck on installing Syslinux | 2018 | 需 Linux 真机或真实 U 盘 | 卡在安装 syslinux，需真实 U 盘复现 |
 | 398 | no checking after drive enable..... and a few boots later and just .......... | 2018 | 需 Linux 真机或真实 U 盘 | 描述模糊的引导/写盘异常，需真机复现并补日志 |
@@ -296,7 +300,7 @@
 | 235 | Windows PE? | 2017 | 上游特性/超范围 | Windows PE 支持属上游未实现特性 |
 | 261 | installing Multi Windows Ver ISO's | 2018 | 上游特性/超范围 | 多版本 Windows 安装镜像引导目录冲突，属上游架构限制 |
 | 353 | In some MSDN version of Windows ISO , there is no bootmgfw.efi | 2018 | 本 fork 已修 | `f026041`：Windows ISO 缺 EFI/Microsoft/Boot/bootmgfw.efi 时从 EFI/BOOT/bootx64.efi 复制（目录大小写不敏感）；tests/test_windows_bootmgfw.py。 |
-| 372 | \\.\PhysicalDriveX paths are unreliable with directly flashed ISO to USB | 2018 | 待办可做 | \\.\PhysicalDriveX 路径在直写 ISO 后不可靠，需改进设备路径处理 |
+| 372 | \\.\PhysicalDriveX paths are unreliable with directly flashed ISO to USB | 2018 | 本 fork 已修 | `继承上游 5b496c3 + 30128a7 + 3753f20 + 回归测试`：Windows 写盘/启动统一走 `\\.\PhysicalDriveN`（physical_disk/dd_iso_image openHandle 并补齐 add_dd_args），设备列表同时显示原始物理磁盘并在 dd 期间锁定物理盘；tests/test_windows_physical_drive.py。 |
 | 386 | windows10 recovery boot : works on qemu, not on standard bios/UEFI | 2018 | 需 Linux 真机或真实 U 盘 | Win10 恢复模式仅 QEMU 可启，需真机 BIOS/UEFI 验证 |
 | 394 | Create multibootusb windows 10/7 and linux debian | 2018 | 需 Linux 真机或真实 U 盘 | Windows 10/7 与 Debian 混装引导失败，需真机复现 |
 | 411 | EasyRE for Windows 10 | 2018 | 上游特性/超范围 | EasyRE 为第三方专有恢复盘，无标准 ISO 支持 |
@@ -354,11 +358,11 @@
 ## 后续建议
 
 1. **待办池已修项复核留项**：#502（Ubuntu 14.04 图标缺失，缺环境）、#188（KDE io-slave 报错，缺复现）、#545（Cannot add ISO，正文无日志）、#395（Slackware 14.2，缺可复现样本）、#192（Fedora 26 netinst 写入失败，缺样本）等保留待办；#513（Clonezilla RAM 模式）、#500（Kali 持久化）本地无确定性根因，见台账。
-2. **发行版识别迭代候选**：#172/#178/#179/#200/#231/#267/#272/#292/#308/#392/#393/#428/#452/#498/#531/#535/#551 等，可按用户反馈的 ISO 逐个补规则并加单测；#395/#192 的实际报错（7z l exit 2 / 写入失败）尚缺可复现样本，保留待办。
+2. **发行版识别迭代候选**：#172/#178/#179/#200/#231/#267/#272/#292/#308/#392/#393/#428/#452/#498/#535/#551 等，可按用户反馈的 ISO 逐个补规则并加单测；#395/#192 的实际报错（7z l exit 2 / 写入失败）尚缺可复现样本，保留待办。
 3. **需真机/U 盘验证（只登记不执行）**：写盘、syslinux 安装、UEFI/BIOS 引导类共 37 条，需用户提供可擦除 U 盘与测试机后再逐项安排。
 4. **上游特性/超范围**：共 29 条（macOS/ARM/FreeBSD 等平台移植、Snap/Flatpak/PPA 打包、Secure Boot、多 Windows 镜像等），fork 维持 README 中的维护边界，不承诺实现。
 5. **建议的 GitHub 操作（本轮不执行）**：优先给 `本 fork 已修` 的 open issue 回复修复说明并请报告者验证，验证后可关闭；给 `上游特性/超范围` 逐条说明维护边界；给其余条目补主题标签（需用户确认后再在 GitHub 上操作）。
 
 ---
 
-*本文件最初由本地脚本根据 `issues-open.json` 快照生成；2026-12-26 按 fork 提交与维护台账两次人工核对归位并同步计数，未修改任何 GitHub 上的 issue 状态。*
+*本文件最初由本地脚本根据 `issues-open.json` 快照生成；2026-12-26 按 fork 提交与维护台账多次人工核对归位并同步计数，未修改任何 GitHub 上的 issue 状态。*
