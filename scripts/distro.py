@@ -289,8 +289,14 @@ def perform_strict_detections(iso_cfg_ext_dir, iso_file_list):
                                 'menu label Wifislax64 Live')),
         ('salix-live', contains('boot/menus/mainmenu.cfg',
                                 'MENU LABEL SALIX LIVE')),
-        ('grml',       contains('boot/isolinux/vesamenu.cfg',
-                                'menu title  Grml - Live Linux'))
+        # GRML flavours (full, small, forensic) all ship this vesamenu.cfg
+        # with a "menu title  Grml ..." line (the default DISTRI_INFO is
+        # "Grml - Live Linux ..."). Match the "menu title" prefix and the
+        # grml name separately so flavours such as grml64-forensic whose
+        # title differs are still detected here; otherwise the addon
+        # configs fall through to the slitaz rule via ipxe.lkrn (#412).
+        ('grml',       [contains('boot/isolinux/vesamenu.cfg', 'menu title'),
+                        contains('boot/isolinux/vesamenu.cfg', 'grml')])
         ]
     for distro, predicate in test_vector:
         predicates = [predicate] if callable(predicate) else predicate

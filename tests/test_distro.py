@@ -219,6 +219,32 @@ class StrictDetectionTests(unittest.TestCase):
         self.assertEqual(
             distro.perform_strict_detections(self.tmp.name, []), 'grml')
 
+    def test_grml_forensic_vesamenu_is_detected(self):
+        self.write('boot/isolinux/vesamenu.cfg',
+                   b'menu title  Grml Forensic - Live Linux\n')
+        self.assertEqual(
+            distro.perform_strict_detections(self.tmp.name, []), 'grml')
+
+    def test_grml_versioned_title_is_detected(self):
+        self.write('boot/isolinux/vesamenu.cfg',
+                   b'menu title  Grml 2017.09 Forensic - Live Linux\n')
+        self.assertEqual(
+            distro.perform_strict_detections(self.tmp.name, []), 'grml')
+
+    def test_grml_forensic_iso_is_not_detected_as_slitaz(self):
+        self.write('boot/isolinux/vesamenu.cfg',
+                   b'menu title  Grml Forensic - Live Linux\n')
+        self.write('boot/isolinux/addon_25_gxpe.cfg',
+                   b'kernel /boot/addons/ipxe.lkrn\n')
+        with patch('scripts.iso.isolinux_bin_exist', MM(return_value=True)), \
+                patch('scripts._7zip.list_iso', MM(return_value=[
+                    'boot/isolinux/isolinux.bin',
+                    'boot/isolinux/vesamenu.cfg',
+                    'boot/addons/ipxe.lkrn'])):
+            self.assertEqual(
+                distro.distro(self.tmp.name,
+                              'grml64-forensic_2017.09-1.iso'), 'grml')
+
     def test_missing_files_return_none(self):
         self.assertIsNone(
             distro.perform_strict_detections(self.tmp.name, []))
