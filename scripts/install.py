@@ -39,6 +39,45 @@ def _ci_child(parent, name):
     return os.path.join(parent, name)
 
 
+def windows_root_install_files(usb_mount):
+    """Return root-level marker files of an existing Windows installer.
+
+    Windows ISOs are extracted directly to the USB root, so all Windows
+    installs share ``/bootmgr``, ``/boot``, ``/sources`` and ``/EFI``. These
+    markers let callers detect an earlier Windows installation before a
+    second ISO silently overwrites it (#476, #415, #261).
+    """
+    found = []
+    if not usb_mount:
+        return found
+    for name in ('bootmgr', 'bootmgr.efi'):
+        if os.path.isfile(_ci_child(usb_mount, name)):
+            found.append(name)
+    sources = _ci_child(usb_mount, 'sources')
+    if os.path.isfile(_ci_child(sources, 'boot.wim')):
+        found.append('sources/boot.wim')
+    return found
+
+
+def windows_install_conflict(usb_mount):
+    """Return a user-facing conflict message for a second Windows ISO.
+
+    Returns None when the USB root has no Windows installer files and a
+    Windows ISO can be installed safely.
+    """
+    found = windows_root_install_files(usb_mount)
+    if not found:
+        return None
+    return (
+        "This USB disk already contains a Windows installer at its root "
+        "(%s).\n\n"
+        "MultiBootUSB extracts Windows ISOs to the USB root, so installing "
+        "another Windows ISO would overwrite the existing one and both menu "
+        "entries would boot the same version.\n\n"
+        "Uninstall the existing Windows entry first, or use another USB disk."
+        % ', '.join(found))
+
+
 def ensure_windows_bootmgfw(usb_mount):
     """#353: some MSDN Windows ISOs ship no EFI/Microsoft/Boot/bootmgfw.efi.
 
@@ -78,6 +117,13 @@ def install_distro():
     :return:
     """
     usb_mount = config.usb_mount
+    if config.distro == "Windows":
+        # Windows ISOs share root boot files, so a second install would
+        # overwrite the first one (issues #476, #415, #261).
+        win_conflict = windows_install_conflict(usb_mount)
+        if win_conflict:
+            log(win_conflict)
+            raise RuntimeError(win_conflict)
     install_dir = os.path.join(config.usb_mount, "multibootusb",
                                iso_basename(config.image_path))
 

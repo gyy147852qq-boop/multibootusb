@@ -119,6 +119,11 @@ def iso_install(iso_image):
             log('Detected distro type is    :' + _distro)
             log('\nSelected ISO is          :' + quote(iso_name(iso_image)))
             log('Selected target device is  :' + quote(config.usb_disk), '\n')
+            if _distro == 'Windows':
+                win_conflict = windows_install_conflict(config.usb_mount)
+                if win_conflict:
+                    log(win_conflict)
+                    return
             if config.yes is not True:
                 log('Please confirm the option.')
                 log('Y/y/Yes/yes/YES or N/n/No/no/NO')

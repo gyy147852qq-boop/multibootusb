@@ -713,6 +713,13 @@ class AppGui(qemu.Qemu, Imager, QtWidgets.QMainWindow, Ui_MainWindow):
                 ' is already installed.')
             return False
 
+        if config.distro == 'Windows':
+            win_conflict = windows_install_conflict(config.usb_mount)
+            if win_conflict:
+                QtWidgets.QMessageBox.information(
+                    self, 'Windows installer already present', win_conflict)
+                return False
+
         config.persistence = self.ui.slider_persistence.value() \
                      * 1024 * 1024
         log("Persistence chosen is " +
