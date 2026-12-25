@@ -1,6 +1,6 @@
 # MultiBootUSB 上游未关 issue 分类 triage
 
-> 生成日期：2026-12-24　最近更新：2026-12-26（#380/#370/#372 归入本 fork 已修、#531 归入已缓解、#449 归入上游特性/超范围，新增回归测试，同步计数）　数据源：`mbusb/multibootusb` 全部未关闭 issue（`gh issue list --state open --limit 300`）
+> 生成日期：2026-12-24　最近更新：2026-12-26（#380/#370/#372 归入本 fork 已修、#531 归入已缓解、#449 归入上游特性/超范围，新增回归测试；随后 #436 持久化文件创建命令参数列表化，归入本 fork 已修，同步计数）　数据源：`mbusb/multibootusb` 全部未关闭 issue（`gh issue list --state open --limit 300`）
 > 共 **191** 条，原始 JSON 快照保存在仓库外 `D:\Dev\oss-screen\multibootusb-audit\issues-open.json`（不提交进 git）。
 >
 > 仅做本地导出，未在 GitHub 上评论、打标签或关闭任何 issue。表格只含公开的 issue 编号、标题、年份与基于标题/正文摘要的人工判断，不含作者名等个人隐私。
@@ -11,9 +11,9 @@
 
 | 处置建议 | 含义 | 条数 | 占比 |
 |---|---|---:|---:|
-| 本 fork 已修 | 根因已在 fork `maintenance/bootstrap` 分支修复并有提交/测试可查（含继承上游修复），上游 issue 仍未关闭。 | 64 | 33.5% |
+| 本 fork 已修 | 根因已在 fork `maintenance/bootstrap` 分支修复并有提交/测试可查（含继承上游修复），上游 issue 仍未关闭。 | 65 | 34.0% |
 | 本 fork 已缓解 | fork 已通过打包、文档、错误提示、继承上游修复或部分功能更新降低影响，但未完全复现/覆盖原 issue。 | 23 | 12.0% |
-| 待办可做 | 可在本地 Windows 环境下通过代码、测试或文档推进，无需真实 U 盘或 Linux 真机。 | 38 | 19.9% |
+| 待办可做 | 可在本地 Windows 环境下通过代码、测试或文档推进，无需真实 U 盘或 Linux 真机。 | 37 | 19.4% |
 | 需 Linux 真机或真实 U 盘 | 涉及写盘、真实引导、Linux 设备/文件系统行为或硬件兼容，必须在真机/真实 U 盘验证，按约定只记录不执行。 | 36 | 18.8% |
 | 上游特性/超范围 | 属于上游未实现的新功能、平台移植（macOS/ARM 等）、治理/基础设施，或依赖第三方签名/仓库，fork 不做。 | 30 | 15.7% |
 
@@ -21,7 +21,7 @@
 
 | 分类 | 条数 | 本 fork 已修 | 本 fork 已缓解 | 待办可做 | 需 Linux 真机或真实 U 盘 | 上游特性/超范围 |
 |---|---:|---:|---:|---:|---:|---:|
-| 发行版/ISO 兼容 | 51 | 22 | 2 | 22 | 2 | 3 |
+| 发行版/ISO 兼容 | 51 | 23 | 2 | 21 | 2 | 3 |
 | 启动/UEFI/GRUB | 27 | 5 | 0 | 3 | 14 | 5 |
 | 崩溃/报错 | 26 | 15 | 5 | 6 | 0 | 0 |
 | U 盘/设备与磁盘 | 22 | 5 | 0 | 0 | 17 | 0 |
@@ -29,18 +29,18 @@
 | Windows | 19 | 3 | 4 | 3 | 3 | 6 |
 | 功能请求/平台扩展 | 14 | 3 | 0 | 3 | 0 | 8 |
 | 网站/文档/治理 | 16 | 6 | 7 | 0 | 0 | 3 |
-| **合计** | **191** | **64** | **23** | **38** | **36** | **30** |
+| **合计** | **191** | **65** | **23** | **37** | **36** | **30** |
 
 ### 快照概况
 
 - 未关 issue 总数：**191**；按创建年份：2017 年 28 条、2018 年 66 条、2019 年 43 条、2020 年 33 条、2021 年 8 条、2022 年 5 条、2023 年 5 条、2024 年 2 条、2025 年 1 条。
 - 带标签的 issue 仅 **3** 条（`enhancement` 1、`help-wanted` 2），其余 **188** 条无标签，上游 issue 管理实际处于停滞状态。
-- 处置分布：`本 fork 已修` 64 条、`本 fork 已缓解` 23 条可直接对应 fork 提交（含继承上游修复）；`待办可做` 38 条是后续识别规则迭代的候选池；`需 Linux 真机或真实 U 盘` 36 条只登记不执行；`上游特性/超范围` 30 条建议保持原状或由维护者统一说明。
+- 处置分布：`本 fork 已修` 65 条、`本 fork 已缓解` 23 条可直接对应 fork 提交（含继承上游修复）；`待办可做` 37 条是后续识别规则迭代的候选池；`需 Linux 真机或真实 U 盘` 36 条只登记不执行；`上游特性/超范围` 30 条建议保持原状或由维护者统一说明。
 
 ## 本 fork 已合并修复对照
 
 以下编号均经 `gh` 核实状态（`gh issue list` / `gh api repos/mbusb/multibootusb/issues/<n>`）：被引用的 #539/#542/#571 实际是 **PR**（`pull_request` 字段存在、状态 open、未合并），因此不在 191 条 open issue 列表内；其余为仍处于 open 的 issue。
-2026-12-26 按 fork 提交与维护台账重新核对：`本 fork 已修` 64 条均可在下表找到提交与回归测试；继承上游修复/部分缓解的条目单列在表末。
+2026-12-26 按 fork 提交与维护台账重新核对：`本 fork 已修` 65 条均可在下表找到提交与回归测试；继承上游修复/部分缓解的条目单列在表末。
 
 | 编号 | 上游类型/状态 | fork 提交 | 对应修复 |
 |---|---|---|---|
@@ -118,7 +118,7 @@
 | PR #539 | PR（仍 open） | `dec76b6` | Ubuntu live-server GRUB 菜单；已吸收为 `ubuntu.d/live-server-generic.cfg`。不是 issue，不计入 191 条统计。 |
 | PR #542 | PR（仍 open） | `dec76b6` | Finnix GRUB 菜单；已吸收为 `finnix.d/live-generic.cfg`。不是 issue，不计入 191 条统计。 |
 
-已合并修复涉及的主要 fork 提交：`2ae9068`（打包/依赖/入口诊断/PR #571）、`dec76b6`（吸收 PR #539/#542、README 重写）、`3e883c0`（现代 Ubuntu/Debian/Arch 识别与 GRUB 菜单）、`bf5f195`（入口/CLI/识别单测）、`a7c74a9`（#420/#401）、`c4bbbda`（#461）、`9edfd5e`（#510/#260）、`a0ac8f6`（#432）、`d8eba6c`（#517）、`c4e85c2`（#438）、`b8fd6e0`（#113）、`efd5538`（#484）、`9edc073`（#400）、`bdcd018`（#506/#523/#553/#567/#477/#481/#509/#225）、`eaad027`（#467）、`cd8cdd3`（#422）、`6e4e5f2`（#559）、`479c215`（#413）、`b26587b`（#503）、`d57f213`（#423）、`8c895dd`（#474/#435）、`064cac2`（#442）、`b9a8648`（#525/#486）、`0027449`（#448）、`82c8474`（#171）、`f026041`（#353）、`8a3775d`（#375）、`472374e`（#524）、`1fb767f`（#548）、`b734d0c`（#368）、`5efa1bf`（#412）、`c658143`（#421）、`0d895c4`（#396）、`23109b8`（#555）、`27a91bf`（#329）、`0ccb616`（#408）、`35421d0`/`902f746`（#476）、`c039cc5`（#389）、`674a06b`（#370）、`5b496c3`/`30128a7`/`3753f20`（#372）、`77599ff`（#380）。
+已合并修复涉及的主要 fork 提交：`2ae9068`（打包/依赖/入口诊断/PR #571）、`dec76b6`（吸收 PR #539/#542、README 重写）、`3e883c0`（现代 Ubuntu/Debian/Arch 识别与 GRUB 菜单）、`bf5f195`（入口/CLI/识别单测）、`a7c74a9`（#420/#401）、`c4bbbda`（#461）、`9edfd5e`（#510/#260）、`a0ac8f6`（#432）、`d8eba6c`（#517）、`c4e85c2`（#438）、`b8fd6e0`（#113）、`efd5538`（#484）、`9edc073`（#400）、`bdcd018`（#506/#523/#553/#567/#477/#481/#509/#225）、`eaad027`（#467）、`cd8cdd3`（#422）、`6e4e5f2`（#559）、`479c215`（#413）、`b26587b`（#503）、`d57f213`（#423）、`8c895dd`（#474/#435）、`064cac2`（#442）、`b9a8648`（#525/#486）、`0027449`（#448）、`82c8474`（#171）、`f026041`（#353）、`8a3775d`（#375）、`472374e`（#524）、`1fb767f`（#548）、`b734d0c`（#368）、`5efa1bf`（#412）、`c658143`（#421）、`0d895c4`（#396）、`23109b8`（#555）、`27a91bf`（#329）、`0ccb616`（#408）、`35421d0`/`902f746`（#476）、`c039cc5`（#389）、`674a06b`（#370）、`5b496c3`/`30128a7`/`3753f20`（#372）、`77599ff`（#380）、`8536857`（#436）。
 
 ## 分类清单
 
@@ -159,7 +159,7 @@
 | 421 | opensuse leap 15 iso  boot error | 2018 | 本 fork 已修 | `c658143`：识别 openSUSE Leap 15 kiwi-live 为 opensuse-live，按 CDLABEL + rd.live.dir 改写引导参数；tests/test_distro.py、tests/test_update_cfg_file.py。 |
 | 428 | Infinte loop(?) when installing Knoppix V8.2 DVD (English) | 2018 | 待办可做 | Knoppix DVD 安装循环，需检查复制与检测逻辑 |
 | 435 | Ubuntu 18.10 not supported + error | 2018 | 本 fork 已修 | `3e883c0 + 8c895dd`：Ubuntu 18.10 的 casper/vmlinuz 命中 ubuntu 文件清单规则不再落 memdisk_iso；syslinux_distro_dir() 在 syslinux_version 为 None 时返回 False 不再 int(None)；tests/test_distro.py::ModernDistroDetection、tests/test_syslinux_modules.py::test_unknown_version_returns_false_without_replacing。 |
-| 436 | Create of file casper-rw fails | 2019 | 待办可做 | casper-rw 文件创建失败，需检查空间与权限逻辑 |
+| 436 | Create of file casper-rw fails | 2019 | 本 fork 已修 | `8536857`：create_persistence_using_mkfs() 改用参数列表调用 dd/mkfs（不再 shell=True 拼接字符串），修复 U 盘挂载点（如 `/media/<user>/USB 64 G`）、Windows 工具目录（`C:\Program Files (x86)\...`）或卷标含空格时 casper-rw/overlay 创建失败；Windows mke2fs 改为 stdin 喂 `y\n`，非零返回码记录失败日志；tests/test_persistence_mkfs.py。 |
 | 448 | Cannot boot SystemRescueCD 6.0.3 | 2019 | 本 fork 已修 | `0027449`：SystemRescueCD 6.x archiso 菜单分支（sysresccd/boot/x86_64/vmlinuz + img_dev/img_loop/archisobasedir）；tests/test_systemrescuecd_menu.py。 |
 | 452 | Add support for Bodhi Linux 5.x legacy (18.04) | 2019 | 待办可做 | Bodhi Linux 5.x legacy 未收录 |
 | 453 | Add FreeNas to supported ISO's | 2019 | 上游特性/超范围 | FreeNAS 为安装镜像，无 live 引导配置可复用 |
