@@ -97,6 +97,12 @@ def distro(iso_cfg_ext_dir, iso_link, expose_exception=False):
                             not_(file_exists('casper'))]),
         ('solydx',     contains('solydx')),
         ('knoppix',    contains('knoppix')),
+        # openSUSE live images (kiwi-live) also boot with
+        # root=live:CDLABEL=..., but their initrd only understands CDLABEL
+        # (passing live:UUID= makes dracut die with "Don't know how to
+        # handle 'root=live:UUID=...'"), so they must not be handled as
+        # Fedora (issue #421).
+        ('opensuse-live', contains('root=live:CDLABEL=openSUSE')),
         ('centos',     contains('root=live:CDLABEL=CentOS')),
         ('fedora',     contains('root=live:CDLABEL=|root=live:LABEL=')),
         ('fedora',     contains('redcore')),

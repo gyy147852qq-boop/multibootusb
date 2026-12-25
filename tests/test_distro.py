@@ -301,6 +301,35 @@ class CfgScanningTests(unittest.TestCase):
                           ' quiet\n')]),
             'fedora')
 
+    def test_opensuse_live_is_not_detected_as_fedora(self):
+        # #421: openSUSE live images (kiwi-live) also start the kernel with
+        # root=live:CDLABEL=, but their initrd only understands CDLABEL and
+        # dies on the root=live:UUID=... FedoraConfigTweaker would write.
+        text = ('label openSUSE Leap 15.0 KDE Live\n'
+                '    kernel linux\n'
+                '    append initrd=initrd splash=silent quiet'
+                ' root=live:CDLABEL=openSUSE_Leap_15.0_KDE_Live'
+                ' rd.live.image rd.live.overlay.persistent showopts\n')
+        files = ['boot/x86_64/loader/isolinux.bin',
+                 'boot/x86_64/loader/linux',
+                 'boot/x86_64/loader/initrd',
+                 'LiveOS/squashfs.img',
+                 'EFI/BOOT/grub.cfg']
+        self.assertEqual(
+            self.detect([('isolinux.cfg', text)], file_list=files),
+            'opensuse-live')
+
+    def test_opensuse_install_and_fedora_detection_still_work(self):
+        self.assertEqual(
+            self.detect([('grub.cfg',
+                          'menuentry "Installation" --class opensuse {\n')]),
+            'opensuse-install')
+        self.assertEqual(
+            self.detect([('grub.cfg',
+                          'append root=live:CDLABEL=Fedora-WS-Live-41'
+                          ' rd.live.image quiet\n')]),
+            'fedora')
+
     def test_img_extension_is_memdisk_img(self):
         self.assertEqual(self.detect([], iso_link='floppy.img'),
                          'memdisk_img')

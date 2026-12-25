@@ -8,8 +8,9 @@ from unittest.mock import MagicMock, patch
 
 from scripts.update_cfg_file import (
     AntixConfigTweaker, ConfigTweakerParam, DebianConfigTweaker,
-    FedoraConfigTweaker, GentooConfigTweaker, SalixConfigTweaker,
-    UbuntuConfigTweaker, WifislaxConfigTweaker, fix_abspath)
+    FedoraConfigTweaker, GentooConfigTweaker, OpenSuseLiveConfigTweaker,
+    SalixConfigTweaker, UbuntuConfigTweaker, WifislaxConfigTweaker,
+    fix_abspath)
 
 
 ISO_NAME = 'ubuntu-24.04-desktop-amd64.iso'
@@ -79,11 +80,12 @@ class UbuntuConfigTweakerTests(unittest.TestCase):
 
 def make_params(iso_name=ISO_NAME, distro_path=None, persistence_size=0,
                 usb_fs_type='vfat', usb_mount='L:', usb_disk='L:',
-                usb_uuid='1234-ABCD'):
+                usb_uuid='1234-ABCD', usb_label='MULTIBOOT'):
     return ConfigTweakerParam(
         '/isos/' + iso_name,
         distro_path or ('/multibootusb/' + iso_name),
-        persistence_size, usb_uuid, usb_mount, usb_disk, usb_fs_type)
+        persistence_size, usb_uuid, usb_mount, usb_disk, usb_fs_type,
+        usb_label=usb_label)
 
 
 class ConfigTweakerParamTests(unittest.TestCase):
@@ -282,6 +284,99 @@ class FedoraConfigTweakerTests(unittest.TestCase):
         self.assertNotIn('ro', tokens)
         self.assertIn('rw', tokens)
         self.assertIn('rd.live.overlay=UUID=1234-ABCD', tokens)
+
+
+class OpenSuseLiveConfigTweakerTests(unittest.TestCase):
+    """Regression tests for upstream issue #421."""
+
+    OPENSUSE_LIVE_ISO = ('openSUSE-Leap-15.0-KDE-Live-x86_64-'
+                         'Snapshot21.14-Media.iso')
+
+    # Entry shipped in boot/x86_64/loader/isolinux.cfg of that ISO.
+    ISOLINUX_CFG = (
+        'label openSUSE Leap 15.0 KDE Live\n'
+        '    kernel linux\n'
+        '    append initrd=initrd splash=silent quiet'
+        ' root=live:CDLABEL=openSUSE_Leap_15.0_KDE_Live rd.live.image'
+        ' rd.live.overlay.persistent rd.live.overlay.cowfs=ext4'
+        ' showopts\n'
+        'label Boot_from_Hard_Disk\n'
+        '    localboot 0x80\n')
+
+    def tweak(self, content=None, usb_label='MULTIBOOT'):
+        params = make_params(iso_name=self.OPENSUSE_LIVE_ISO,
+                             usb_label=usb_label)
+        return OpenSuseLiveConfigTweaker(
+            'opensuse-live', params).tweak(
+                self.ISOLINUX_CFG if content is None else content)
+
+    def test_kiwi_live_root_points_at_the_usb_label(self):
+        out = self.tweak()
+        tokens = out.split()
+        self.assertIn('root=live:CDLABEL=MULTIBOOT', tokens)
+        self.assertIn('rd.live.dir=/multibootusb/%s/LiveOS'
+                      % self.OPENSUSE_LIVE_ISO, tokens)
+        self.assertIn('rd.live.image', tokens)
+        self.assertFalse(any(t.startswith('root=live:UUID=')
+                             for t in tokens))
+        self.assertNotIn('root=live:CDLABEL=openSUSE_Leap_15.0_KDE_Live',
+                         tokens)
+        self.assertNotIn('rd.live.overlay.persistent', tokens)
+        self.assertIn('    localboot 0x80\n', out)
+
+    def test_missing_or_unusable_usb_label_keeps_iso_root(self):
+        for usb_label in ('', 'No_Label', 'MY USB'):
+            tokens = self.tweak(usb_label=usb_label).split()
+            self.assertIn('root=live:CDLABEL=openSUSE_Leap_15.0_KDE_Live',
+                          tokens)
+            self.assertNotIn('root=live:CDLABEL=MULTIBOOT', tokens)
+            self.assertFalse(any('MY' in t for t in tokens))
+
+
+class OpenSuseLiveCfgPipelineTests(unittest.TestCase):
+    """#421: update_distro_cfg_files rewrites the openSUSE live cfg."""
+
+    OPENSUSE_LIVE_ISO = ('openSUSE-Leap-15.0-KDE-Live-x86_64-'
+                         'Snapshot21.14-Media.iso')
+
+    def test_opensuse_live_cfg_is_tweaked_for_the_usb_label(self):
+        from scripts import config, update_cfg_file
+        iso_base = os.path.splitext(self.OPENSUSE_LIVE_ISO)[0]
+        with tempfile.TemporaryDirectory() as mount:
+            loader_dir = os.path.join(mount, 'multibootusb', iso_base,
+                                      'boot', 'x86_64', 'loader')
+            os.makedirs(loader_dir)
+            cfg_path = os.path.join(loader_dir, 'isolinux.cfg')
+            with open(cfg_path, 'w', encoding='utf-8') as f:
+                f.write(OpenSuseLiveConfigTweakerTests.ISOLINUX_CFG)
+            efi_dir = os.path.join(mount, 'EFI', 'BOOT')
+            os.makedirs(efi_dir)
+            # Recognised by gen.grub_efi_exist() so no EFI binary is copied.
+            with open(os.path.join(efi_dir, 'bootx64.efi'), 'wb') as f:
+                f.write(b'multibootusb\x00')
+            iso_link = os.path.join(mount, self.OPENSUSE_LIVE_ISO)
+            saved = (config.usb_mount, config.image_path)
+            config.usb_mount = mount
+            config.image_path = iso_link
+            try:
+                usb_details = {'uuid': '1234-ABCD', 'label': 'MULTIBOOT',
+                               'mount_point': mount, 'file_system': 'vfat'}
+                with patch.object(update_cfg_file, 'details',
+                                  MagicMock(return_value=usb_details)), \
+                     patch.object(update_cfg_file, 'update_mbusb_cfg_file'), \
+                     patch.object(update_cfg_file.grub,
+                                  'mbusb_update_grub_cfg'):
+                    update_cfg_file.update_distro_cfg_files(
+                        iso_link, 'L:', 'opensuse-live')
+            finally:
+                config.usb_mount, config.image_path = saved
+            with open(cfg_path, encoding='utf-8') as f:
+                tokens = f.read().split()
+            self.assertIn('root=live:CDLABEL=MULTIBOOT', tokens)
+            self.assertIn('rd.live.dir=/multibootusb/%s/LiveOS' % iso_base,
+                          tokens)
+            self.assertFalse(any(t.startswith('root=live:UUID=')
+                                 for t in tokens))
 
 
 class GentooConfigTweakerTests(unittest.TestCase):

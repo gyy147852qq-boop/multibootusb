@@ -178,7 +178,8 @@ def update_distro_cfg_files(iso_link, usb_disk, distro, persistence=0):
 
     tweaker_params = ConfigTweakerParam(
         iso_link, install_dir_for_grub,
-        persistence, usb_uuid, usb_mount, usb_disk, usb_fs_type)
+        persistence, usb_uuid, usb_mount, usb_disk, usb_fs_type,
+        usb_label=usb_label)
     tweaker_class_dict = {
         'ubuntu'         : UbuntuConfigTweaker,
         'debian'         : DebianConfigTweaker,
@@ -187,6 +188,7 @@ def update_distro_cfg_files(iso_link, usb_disk, distro, persistence=0):
         'centos'         : FedoraConfigTweaker,
         'centos-install' : FedoraConfigTweaker,
         'fedora'         : FedoraConfigTweaker,
+        'opensuse-live'  : OpenSuseLiveConfigTweaker,
         'antix'          : AntixConfigTweaker,
         'salix-live'     : SalixConfigTweaker,
         'wifislax'       : WifislaxConfigTweaker,
@@ -657,7 +659,8 @@ def update_grub4dos_iso_menu():
 class ConfigTweakerParam:
     # 'iso_link' is also known as 'image_path'
     def __init__(self, iso_link, distro_path, persistence_size, 
-                 usb_uuid, usb_mount, usb_disk, usb_fs_type):
+                 usb_uuid, usb_mount, usb_disk, usb_fs_type,
+                 usb_label=''):
         self.iso_fname   = os.path.split(iso_link)[1]
         self.distro_name = os.path.splitext(self.iso_fname)[0]
         assert distro_path[0] == '/'
@@ -667,6 +670,7 @@ class ConfigTweakerParam:
         self.usb_mount = usb_mount
         self.usb_disk = usb_disk
         self.usb_fs_type = usb_fs_type
+        self.usb_label = usb_label
 
 
 class ConfigTweaker:
@@ -974,6 +978,45 @@ class FedoraConfigTweaker(PersistenceConfigTweaker):
               add_or_replace_kv('rd.live.overlay=', uuid_spec)],
              contains_token('rd.live.image'))
             ]
+
+class OpenSuseLiveConfigTweaker(NoPersistenceTweaker):
+    """openSUSE live images built with kiwi-live (Leap 15, Tumbleweed, ...).
+
+    The kiwi-live initrd only accepts root=live:CDLABEL=<label> (see its
+    dracut hook 30-parse-kiwi-live.sh); anything else, such as the
+    root=live:UUID=... that FedoraConfigTweaker writes, makes dracut die
+    with "Don't know how to handle 'root=live:UUID=...'" (issue #421).
+    Because the ISO is extracted onto the USB partition, boot the USB
+    partition by its volume label and tell kiwi-live where the extracted
+    LiveOS directory lives through rd.live.dir.
+    """
+
+    def _usb_label(self):
+        label = self.setup_params.usb_label or ''
+        if label == 'No_Label' or any(c.isspace() for c in label):
+            # kiwi-live builds the device path /dev/disk/by-label/<label>
+            # verbatim; an empty label or one with whitespace can not be
+            # used in the kernel command line.
+            return ''
+        return label
+
+    def param_operations(self):
+        ops = []
+        label = self._usb_label()
+        if label:
+            ops.append((replace_kv('root=', 'live:CDLABEL=' + label),
+                        always))
+        else:
+            log('openSUSE live image: the USB partition needs a volume '
+                'label to boot; root= is left untouched.')
+        ops.append((add_or_replace_kv(
+            'rd.live.dir=', self.setup_params.distro_path + '/LiveOS'),
+            always))
+        # Without this kiwi-live may try to repartition the USB disk for
+        # its persistent overlay; a temporary overlay is enough here.
+        ops.append((remove_tokens('rd.live.overlay.persistent'), always))
+        return ops
+
 
 class AntixConfigTweaker(NoPersistenceTweaker):
     def param_operations(self):
