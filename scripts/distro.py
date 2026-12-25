@@ -230,6 +230,11 @@ def detect_iso_from_file_list(iso_file_list):
         (['sources', 'boot.wim'], 'Windows'),
         (['config.isoclient'], 'opensuse'),
         (['dban'], 'slitaz'),
+        # Official PassMark MemTest86 ISO (memtest86-iso.iso / Memtest86-*.iso
+        # since v5) contains only BOOT.CAT and a MEMTEST.IMG disk image
+        # holding the UEFI boot loader, so it needs its own loopback entry
+        # instead of the legacy memtest paths (#524).
+        (['boot.cat', 'memtest.img'], 'memtest86'),
         (['memtest.img'], 'memtest'),
         (['mt86.png', 'isolinux'], 'raw_iso'),
         (['menu.lst'], 'grub4dos'),

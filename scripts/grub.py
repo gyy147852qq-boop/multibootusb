@@ -107,6 +107,10 @@ def mbusb_update_grub_cfg():
         grub_cfg_path = candidates[1].replace('\\', '/')
     elif 0<len(candidates):
         grub_cfg_path = candidates[0].replace('\\', '/')
+    elif config.distro == 'memtest86':
+        # The official MemTest86 ISO ships no boot configuration to convert;
+        # its loopback/chainload GRUB entry is written directly below.
+        grub_cfg_path = None
     else :
         # No suitable grub configuration file is provided by distro.
         # Lets convert syslinux config files to grub2 accepted file format.
@@ -156,6 +160,23 @@ def mbusb_update_grub_cfg():
                 elif config.distro == 'memtest':
                     f.write('     menuentry ' + menu_title +
                             ' {linux16 ' + quote_grub_path('/multibootusb/' + iso_base + '/BISOLINUX/MEMTEST') + '}' + "\n")
+                elif config.distro == 'memtest86':
+                    # Official PassMark MemTest86 ISO: the extracted
+                    # MEMTEST.IMG is a GPT disk image whose FAT32 partition
+                    # holds the UEFI boot loader. Map it with loopback and
+                    # chainload BOOTX64.EFI (the image is UEFI-only).
+                    memtest_img = quote_grub_path(
+                        '/multibootusb/' + iso_base + '/MEMTEST.IMG')
+                    f.write('     menuentry ' + menu_title + ' {\n'
+                            '    search --set -f ' + memtest_img + '\n'
+                            '    if [ "x${grub_platform}" == "xefi" ]; then\n'
+                            '      insmod part_gpt\n'
+                            '      loopback mbu_mt86 ' + memtest_img + '\n'
+                            '      chainloader (mbu_mt86,gpt1)/EFI/BOOT/BOOTX64.EFI\n'
+                            '    else\n'
+                            '      echo "MemTest86 requires UEFI boot"\n'
+                            '    fi\n'
+                            '}\n')
                 elif syslinux_menu is not None:
                     f.write('     menuentry ' + menu_title + ' {syslinux_configfile '
                             + quote_grub_path('/multibootusb/' + iso_base + '/' + syslinux_menu) + '}' + "\n")
