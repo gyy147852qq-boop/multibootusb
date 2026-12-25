@@ -764,7 +764,7 @@ Proceed with installation?'''.lstrip() % \
         config.process_exist = None
 
         msgBox = QtWidgets.QMessageBox()
-        if self.progress_thread_dd.error:
+        if self.progress_thread_dd.error is not None:
             title = "Failed to write the iso image to the USB disk."
             msg = self.progress_thread_dd.error
         else:
@@ -1029,6 +1029,7 @@ class DD_Progress(QtCore.QThread):
         self.error = error
 
     def run(self):
+        self.error = None
         config.imager_percentage =  0
         self.thread.start()
         while self.thread.isRunning():
@@ -1039,6 +1040,10 @@ class DD_Progress(QtCore.QThread):
                 config.imager_status_text = ""
                 self.status.emit("Please wait...")
             time.sleep(0.1)
+
+        if getattr(self.thread, 'error', None) is not None and \
+                self.error is None:
+            self.error = str(self.thread.error)
 
         self.update.emit(100)
         self.update.emit(0)

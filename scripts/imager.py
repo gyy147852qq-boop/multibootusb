@@ -70,7 +70,8 @@ def _dd_iso_image(dd_progress_thread):
             unmounted.append((c, partition_dev))
         error = osdriver.dd_iso_image(
             config.image_path, config.usb_disk, gui_update, status_update)
-        if error:
+        if error is not None:
+            error = error or 'dd failed to write the ISO image.'
             dd_progress_thread.set_error(error)
             log('Error writing iso image...')
             # config.imager_return = False

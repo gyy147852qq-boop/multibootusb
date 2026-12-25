@@ -313,6 +313,18 @@ class Base:
         while dd_process.poll() is None:
             self.dd_iso_image_readoutput(dd_process, gui_update, in_file_size,
                                          output_q)
+        # If dd exited before the loop read stderr (for example a fast
+        # permission error), drain what is left so the real error message is
+        # reported instead of an empty string (#368).
+        remaining = dd_process.stderr.read()
+        if remaining:
+            for raw_line in remaining.splitlines():
+                out_line = raw_line.decode('utf-8', errors='replace').rstrip()
+                if not out_line:
+                    continue
+                if 15 < output_q.qsize():
+                    output_q.get()
+                output_q.put(out_line)
         output_lines = [output_q.get() for i in range(output_q.qsize())]
         for l in output_lines:
             log('dd: ' + l)
@@ -441,7 +453,13 @@ class Linux(Base):
             output_q.put(out_error.rstrip())
 
     def dd_iso_image_interpret_result(self, returncode, output_list):
-        return None if returncode==0 else '\n'.join(output_list)
+        if returncode == 0:
+            return None
+        message = '\n'.join(output_list).strip()
+        if not message:
+            message = ('dd exited with status %d without writing an error '
+                       'message.' % returncode)
+        return message
 
     def physical_disk(self, usb_disk):
         return usb_disk.rstrip('0123456789')
