@@ -361,6 +361,56 @@ def extract_initrd_params_and_fix_kernel(value, isolinux_dir):
     return  initrd_line, ' '.join(others),
 
 
+_ARCH_64_RE = re.compile(r'x86_64|amd64', re.I)
+_ARCH_32_RE = re.compile(r'i[3-6]86', re.I)
+
+
+def _arch_of_text(text):
+    """Return '64', '32' or None for the architecture named in *text*."""
+    text = text or ''
+    is64 = bool(_ARCH_64_RE.search(text))
+    is32 = bool(_ARCH_32_RE.search(text))
+    if is64 and not is32:
+        return '64'
+    if is32 and not is64:
+        return '32'
+    return None
+
+
+def _preferred_arch(image_path):
+    """Architecture to prefer when an ISO ships configs for several."""
+    if _arch_of_text(os.path.basename(image_path or '')) == '32':
+        return '32'
+    return '64'
+
+
+def _arch_rank(text, preferred):
+    """Sort key putting the preferred architecture first.
+
+    Configs for the preferred architecture rank 0, architecture-neutral
+    ones rank 1 and the opposite architecture ranks 2.
+    """
+    arch = _arch_of_text(text)
+    if arch is None:
+        return 1
+    return 0 if arch == preferred else 2
+
+
+def _cfg_path_sort_key(dirpath, name, install_dir, preferred_arch):
+    try:
+        rel_dir = os.path.relpath(dirpath, install_dir)
+    except ValueError:
+        rel_dir = dirpath
+    normalised = os.path.join(rel_dir, name).replace('\\', '/').lower()
+    return (_arch_rank(normalised, preferred_arch), normalised)
+
+
+def _block_arch_rank(block, preferred_arch):
+    kernel_specs = ' '.join(re.findall(
+        r'^\s*(?:kernel|linux)[= ](.*)$', block, re.I | re.MULTILINE))
+    return _arch_rank(kernel_specs or block, preferred_arch)
+
+
 def iso2grub2(install_dir, loopback_cfg_path):
     """
     Function to convert syslinux configuration to grub2 accepted configuration format. Features implemented are similar
@@ -377,9 +427,17 @@ def iso2grub2(install_dir, loopback_cfg_path):
     gen.log('loopback.cfg file is set to ' + loopback_cfg_path)
 
     iso_bin_dir = iso.isolinux_bin_dir(config.image_path)
+    preferred_arch = _preferred_arch(config.image_path)
     seen_menu_entries = []
-    # Loop though the distro installed directory for finding config files
+    # Loop though the distro installed directory for finding config files.
+    # Sort directory and file names so configs for the preferred architecture
+    # (x86_64/amd64 by default) are probed first and the generated menu no
+    # longer depends on the filesystem's os.walk() order.
     for dirpath, dirnames, filenames in os.walk(install_dir):
+        dirnames.sort(key=lambda d: _cfg_path_sort_key(
+            dirpath, d, install_dir, preferred_arch))
+        filenames.sort(key=lambda f: _cfg_path_sort_key(
+            dirpath, f, install_dir, preferred_arch))
         for f in filenames:
             # We will strict to only files ending with '.cfg' extension. This is the file extension isolinux or syslinux
             #  recommends for writing configurations
@@ -410,6 +468,13 @@ def iso2grub2(install_dir, loopback_cfg_path):
 
             if not matching_blocks:
                 continue
+
+            # Prefer blocks for the ISO's architecture, keeping the original
+            # order of equally-ranked blocks (e.g. Manjaro 17 ships i686 and
+            # x86_64 menu entries in the same syslinux tree).
+            matching_blocks = sorted(
+                matching_blocks,
+                key=lambda block: _block_arch_rank(block, preferred_arch))
 
             #if not cfg_file_path.endswith('archiso_pxe64.cfg'):
             #    continue
