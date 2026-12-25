@@ -36,7 +36,8 @@ class MkfsPersistenceCommandTests(unittest.TestCase):
             persistence.create_persistence_using_mkfs(fname, size)
         return calls, log
 
-    def _run_windows(self, usb_mount='E:\\', image_path='E:\\isos\\ubuntu 20.04.iso',
+    def _run_windows(self, usb_mount='E:\\',
+                     image_path='E:/isos/ubuntu 20.04.iso',
                      distro='ubuntu', fname='casper-rw',
                      size=8 * 1024 * 1024, dd_rc=0, mkfs_rc=0):
         calls = []
