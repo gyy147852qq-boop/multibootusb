@@ -1,5 +1,7 @@
 Unreleased
 ----------
+* startup: make host temp directory cleanup resilient to locked or read-only leftovers (#423)
+* tests: cover host temp directory cleanup for read-only, nested and locked entries (#423)
 * distro: match keyword rules against all extracted cfg/txt/lst files before returning, so a generic keyword such as "redhat" in one file no longer shadows a specific rule (e.g. debian boot=live) in another because of the os.walk() file order; fixes Clonezilla and GParted being detected as redhat on Windows (#503)
 * tests: cover cfg keyword detection for both file walk orders and keep the single-file redhat case (#503)
 * setup: install the missing mboot.c32 and plpbt files together with the other data/multibootusb resources (list the whole top-level directory in data_files instead of enumerating single files), so installed packages include the COM32 module ReactOS needs and the Plop boot manager binary instead of failing to boot (#413)

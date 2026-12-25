@@ -9,6 +9,7 @@
 import logging
 import sys
 import os
+import stat
 import platform
 import shutil
 import tempfile
@@ -79,19 +80,65 @@ def iso_cfg_ext_dir():
     return os.path.join(multibootusb_host_dir(), 'iso_cfg_ext_dir')
 
 
+def _retry_after_chmod(func, path, exc):
+    """
+    shutil.rmtree error handler: clear the read-only attribute and retry.
+    Works as both the legacy onerror and the Python 3.12+ onexc callback.
+    """
+    os.chmod(path, stat.S_IWRITE | stat.S_IREAD)
+    func(path)
+
+
+def _rmtree(path):
+    """
+    shutil.rmtree wrapper that retries entries after removing read-only bits.
+    """
+    if sys.version_info >= (3, 12):
+        shutil.rmtree(path, onexc=_retry_after_chmod)
+    else:
+        shutil.rmtree(path, onerror=_retry_after_chmod)
+
+
+def _remove_file(path):
+    """
+    Remove a single file, retrying once after clearing the read-only attribute.
+    """
+    try:
+        os.remove(path)
+    except PermissionError:
+        os.chmod(path, stat.S_IWRITE | stat.S_IREAD)
+        os.remove(path)
+
+
+def _remove_leftover(path):
+    """
+    Best-effort removal of a file, symlink or directory tree. Failures are
+    logged and skipped so leftover files in the temp directory never abort
+    startup. Returns True when the entry was removed.
+    """
+    try:
+        if os.path.isdir(path) and not os.path.islink(path):
+            _rmtree(path)
+        else:
+            _remove_file(path)
+        return True
+    except OSError as e:
+        log("Can't remove %s: %s" % (path, e))
+        log("Can't remove the file. Skipping it.")
+        return False
+
+
 def clean_iso_cfg_ext_dir(iso_cfg_ext_dir):
     """
     Clean old ISO config files extracted by previous use of multibootusb.
+    Entries that can't be removed (read-only or locked) are logged and skipped.
     :param iso_cfg_ext_dir: Path to config extract directory.
     :return:
     """
     if os.path.exists(iso_cfg_ext_dir):
         for f in os.listdir(iso_cfg_ext_dir):
             fullpath = os.path.join(iso_cfg_ext_dir, f)
-            if os.path.isdir(fullpath):
-                shutil.rmtree(fullpath)
-            else:
-                os.remove(fullpath)
+            _remove_leftover(fullpath)
     else:
         log('iso_cfg_ext_dir directory does not exist.')
 
@@ -293,19 +340,7 @@ def prepare_mbusb_host_dir():
         log(os.listdir(os.path.join(home, "iso_cfg_ext_dir")))
         log("iso extract directory is not empty.")
         log("Removing junk files...")
-        for files in os.listdir(os.path.join(home, "iso_cfg_ext_dir")):
-            if os.path.isdir(os.path.join(os.path.join(home, "iso_cfg_ext_dir", files))):
-                log(os.path.join(os.path.join(home, "iso_cfg_ext_dir", files)))
-                os.chmod(os.path.join(os.path.join(home, "iso_cfg_ext_dir", files)), 0o777)
-                shutil.rmtree(os.path.join(os.path.join(home, "iso_cfg_ext_dir", files)))
-            else:
-                try:
-                    log(os.path.join(os.path.join(home, "iso_cfg_ext_dir", files)))
-                    os.chmod(os.path.join(os.path.join(home, "iso_cfg_ext_dir", files)), 0o777)
-                    os.unlink(os.path.join(os.path.join(home, "iso_cfg_ext_dir", files)))
-                    os.remove(os.path.join(os.path.join(home, "iso_cfg_ext_dir", files)))
-                except OSError:
-                    log("Can't remove the file. Skipping it.")
+        clean_iso_cfg_ext_dir(os.path.join(home, "iso_cfg_ext_dir"))
 
 
 def grub_efi_exist(grub_efi_path):
