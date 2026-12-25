@@ -111,6 +111,21 @@ class SystemRescueCDMenuTests(unittest.TestCase):
         self.assertIn('menuentry "Default boot options"', else_branch)
         self.assertIn('submenu "System Tools ->"', else_branch)
 
+    def test_5x_branch_passes_extracted_subdir(self):
+        text = read_menu()
+        _, else_branch = split_version_branches(text)
+        self.assertIn(
+            'regexp --set=sysresccd_subdir "$isopath/(.*)[.]iso$" '
+            '"$iso_path"', text)
+        self.assertIn(
+            'set sysresccd_subdir="/multibootusb/$sysresccd_subdir"', text)
+        options = BOOTOPTIONS_RE.findall(else_branch)
+        isoloop_options = [o for o in options
+                           if 'isoloop=$iso_path' in o.split()]
+        self.assertEqual(len(isoloop_options), 7)
+        for line in isoloop_options:
+            self.assertIn('subdir=$sysresccd_subdir', line.split())
+
     def test_menus_zip_entry_has_6x_branch(self):
         text = read_zip_menu()
         self.assertIn(VERSION_CHECK, text)
