@@ -1,5 +1,7 @@
 Unreleased
 ----------
+* menus: add SystemRescueCD 6.x (archiso layout) GRUB entries to systemrescuecd.d/generic.cfg, selected when the ISO contains sysresccd/boot/x86_64/vmlinuz, booting with img_dev/img_loop/archisobasedir=sysresccd so SystemRescueCD 6.0.x no longer drops to a dracut shell waiting for the SYSRCD603 label; the original 5.x isolinux entries are kept for 5.x ISOs (#448, #474)
+* tests: cover the SystemRescueCD 6.x and 5.x menu branches and the matching menus.zip entry (#448)
 * packaging: list mbr.bin, gptmbr.bin and multibootusb.png in a single data_files entry for /usr/share/multibootusb/data/tools (and dd.exe/diskio.dll for data/tools/dd) so deb packages do not lose the MBR binaries when repeated destinations are collapsed into one files list (#525, #336)
 * syslinux: do not look up the unused data/tools/mbr.bin and data/tools/gdisk/gdisk.exe resources at import time, so installed packages no longer log "Could not find resource 'data/tools/gdisk/gdisk.exe'" on every start and on `multibootusb --help` (#486, #525)
 * syslinux: return False from get_mbr_bin_path() when mbr.bin/gptmbr.bin is missing and abort syslinux_default() with a clear status message instead of crashing with `TypeError: can only concatenate str (not "NoneType") to str` (#525)
