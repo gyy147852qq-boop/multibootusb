@@ -1,5 +1,7 @@
 Unreleased
 ----------
+* menus: keep the BIOS-only linux16/initrd16 entries in the Parted Magic GRUB menu (Plop Boot Manager, plus the Extras HDT, Memtest86+, Super Grub Disk, Super Grub2 Disk and MHDD entries) behind a grub_platform == pc check, so UEFI GRUB no longer fails with "can't find command 'linux16'/'initrd16'" while the linux/initrd entries (Default, Live, Alternate, Failsafe, Clonezilla, Nwipe, Chntpw) stay available on both platforms (#375)
+* tests: cover the Parted Magic GRUB menu (linux16/initrd16 inside the pc branch, BIOS and universal entries kept, menus.zip entry in sync) (#375)
 * usb: unmount partitions mounted automatically by multibootusb (recorded in config.remounted_partitions) when the GUI closes, the CLI finishes and on interpreter exit via atexit/finally, so Linux no longer leaves them mounted under root after quitting; unmount failures are logged and do not block exit, and partitions the user mounted are untouched (#171)
 * tests: cover unmounting remounted partitions on exit (success, per-partition failure, empty list, Windows skip, repeated calls), the GUI closeEvent branches, CLI command cleanup and the entry script exit hooks (#171)
 * install: after extracting a Windows ISO, create EFI/Microsoft/Boot/bootmgfw.efi by copying EFI/BOOT/bootx64.efi when the ISO does not ship bootmgfw.efi (some MSDN Windows builds), so UEFI firmware and the win.cfg GRUB menu can chainload Windows instead of failing with a missing file (#353); paths are matched case-insensitively and a missing source is only logged
