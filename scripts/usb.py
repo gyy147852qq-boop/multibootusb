@@ -39,6 +39,22 @@ class PartitionNotMounted(Exception):
         super(PartitionNotMounted, self).__init__(self.message)
 
 
+class PartitionNotFormatted(PartitionNotMounted):
+    """Target partition has no usable filesystem (issue #442).
+
+    Subclasses PartitionNotMounted so every caller that already aborts
+    with a logged message for an unusable target (GUI, CLI, syslinux,
+    installer, uninstaller) also reports this case instead of crashing.
+    """
+
+    def __init__(self, partition):
+        self.partition = partition
+        self.message = ('No usable filesystem found on {}. Format the '
+                        'partition (for example as FAT32) before using '
+                        'MultiBootUSB.'.format(partition))
+        Exception.__init__(self, self.message)
+
+
 def is_block(usb_disk):
     """
     Function to detect if the USB is block device
@@ -263,8 +279,15 @@ def details_udev(usb_disk_part):
         uuid = device.get('ID_FS_UUID') or ""
         file_system = device.get('ID_FS_TYPE') or ""
         label = device.get('ID_FS_LABEL') or ""
+        if not file_system:
+            # Unformatted partitions expose no Filesystem interface in
+            # udisks2 and can not be mounted (issue #442).
+            raise PartitionNotFormatted(usb_disk_part)
         remounted = []
-        mount_point = UDISKS.mount(usb_disk_part, remounted) or ""
+        try:
+            mount_point = UDISKS.mount(usb_disk_part, remounted) or ""
+        except udisks.NoFileSystem:
+            raise PartitionNotFormatted(usb_disk_part)
         if remounted and remounted[0]:
             config.add_remounted(usb_disk_part)
         mount_point = mount_point.replace('\\x20', ' ')
@@ -321,7 +344,14 @@ def details_udisks2(usb_disk_part):
     if device[-1].isdigit() is True:
         uuid = bd.Get('org.freedesktop.UDisks2.Block', 'IdUUID', dbus_interface='org.freedesktop.DBus.Properties')
         file_system = bd.Get('org.freedesktop.UDisks2.Block', 'IdType', dbus_interface='org.freedesktop.DBus.Properties')
-        mount_point = bd.Get('org.freedesktop.UDisks2.Filesystem', 'MountPoints', dbus_interface='org.freedesktop.DBus.Properties')
+        if not str(file_system):
+            raise PartitionNotFormatted(usb_disk_part)
+        try:
+            mount_point = bd.Get('org.freedesktop.UDisks2.Filesystem', 'MountPoints', dbus_interface='org.freedesktop.DBus.Properties')
+        except Exception as e:
+            if udisks.is_missing_filesystem_error(e):
+                raise PartitionNotFormatted(usb_disk_part)
+            raise
         devtype = 'partition'
     else:
         devtype = 'disk'
@@ -333,6 +363,8 @@ def details_udisks2(usb_disk_part):
         try:
             mount_point = UDISKS.mount(usb_disk_part)
             config.add_remounted(usb_disk_part)
+        except udisks.NoFileSystem:
+            raise PartitionNotFormatted(usb_disk_part)
         except:
             mount_point = "No_Mount"
     try:

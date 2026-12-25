@@ -39,6 +39,31 @@ class NoUDisks1(Exception):
     pass
 
 
+class NoFileSystem(Exception):
+    """The block device has no mountable filesystem on it.
+
+    Typically an unformatted or freshly wiped partition: udisks2 does not
+    expose the org.freedesktop.UDisks2.Filesystem interface for such an
+    object, so Mount() would fail with a raw dbus error (issue #442).
+    """
+
+    def __init__(self, device_node_path):
+        self.device_node_path = device_node_path
+        super(NoFileSystem, self).__init__(
+            'No filesystem found on {}'.format(device_node_path))
+
+
+def is_missing_filesystem_error(exc):
+    """Return True when *exc* is a dbus error caused by a block device
+    object that has no org.freedesktop.UDisks2.Filesystem interface."""
+    name = getattr(exc, '_dbus_error_name', None) or ''
+    if name not in ('org.freedesktop.DBus.Error.UnknownMethod',
+                    'org.freedesktop.DBus.Error.InvalidArgs',
+                    'org.freedesktop.DBus.Error.UnknownObject'):
+        return False
+    return 'UDisks2.Filesystem' in str(exc)
+
+
 class UDisks(object):
 
     def __init__(self):
@@ -136,18 +161,41 @@ class UDisks2(object):
 
         raise ValueError('%r not known to UDisks2'%device_node_path)
 
+    def has_filesystem(self, device):
+        """Return True if udisks2 reports a filesystem on *device*.
+
+        Objects without one (IdUsage empty, e.g. an unformatted partition)
+        do not implement the Filesystem interface and can not be mounted.
+        """
+        try:
+            usage = device.Get(self.BLOCK, 'IdUsage',
+                dbus_interface='org.freedesktop.DBus.Properties')
+        except Exception:
+            # Be conservative when the property can not be read; the
+            # Mount() call below is still guarded against a missing
+            # interface.
+            return True
+        return str(usage) == 'filesystem'
+
     def mount(self, device_node_path, remounted=None):
         mp = node_mountpoint(str(device_node_path))
         if mp:
             return mp
         d = self.device(device_node_path)
+        if not self.has_filesystem(d):
+            raise NoFileSystem(device_node_path)
         mount_options = ['rw', 'noexec', 'nosuid', 'nodev']
-        mp = str(d.Mount(
-            {
-                'auth.no_user_interaction':True,
-                'options':','.join(mount_options)
-                },
-                dbus_interface=self.FILESYSTEM))
+        try:
+            mp = str(d.Mount(
+                {
+                    'auth.no_user_interaction':True,
+                    'options':','.join(mount_options)
+                    },
+                    dbus_interface=self.FILESYSTEM))
+        except Exception as e:
+            if is_missing_filesystem_error(e):
+                raise NoFileSystem(device_node_path)
+            raise
         if remounted is not None:
             remounted.append(True)
         return mp

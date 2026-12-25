@@ -1,5 +1,7 @@
 Unreleased
 ----------
+* usb/udisks: handle partitions without a filesystem instead of crashing with a raw dbus error (#442): when udisks2 exposes no `org.freedesktop.UDisks2.Filesystem` interface (unformatted or freshly wiped partition, IdUsage empty / IdType empty) the udev and udisks2 backends now raise `PartitionNotFormatted`/`NoFileSystem`, so the GUI shows "No usable filesystem found on /dev/... Format the partition (for example as FAT32) before using MultiBootUSB." and the CLI logs it and exits with code 1
+* tests: cover udisks2 mounting without a Filesystem interface, translation of the related dbus errors, and PartitionNotFormatted propagation to the CLI (#442)
 * syslinux: sync the distro's .c32 modules with the bundled version after installing the boot sector, so ldlinux.c32, libcom32.c32 and vesamenu.c32 come from the same syslinux release and Debian 10 live / SystemRescueCD 6 boot instead of failing with "Undef symbol FAILED: init_fpu" (#474)
 * tests: cover syncing bundled .c32 modules on successful syslinux install, keeping modules untouched on failure and handling an unknown isolinux version (#474)
 * startup: make host temp directory cleanup resilient to locked or read-only leftovers (#423)
