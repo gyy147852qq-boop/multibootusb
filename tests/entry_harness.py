@@ -100,6 +100,8 @@ def run_case(entry, version, args, admin_flag, forced_platform):
 
     usb = make('usb')
     usb.unmount = record('usb.unmount')
+    usb.unmount_remounted_partitions = record('usb.unmount_remounted_partitions')
+    usb.register_exit_cleanup = record('usb.register_exit_cleanup')
 
     debug = make('debug')
     debug.colors = types.SimpleNamespace(

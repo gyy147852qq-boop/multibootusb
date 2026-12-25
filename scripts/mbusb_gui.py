@@ -888,6 +888,7 @@ Proceed with installation?'''.lstrip() % \
         :return:
         """
         if config.process_exist == None:
+            usb.unmount_remounted_partitions()
             event.accept()
         else:
             reply = QtWidgets.QMessageBox.question(self, 'Exit MultiBootUSB...',
@@ -897,6 +898,7 @@ Proceed with installation?'''.lstrip() % \
                                                    QtWidgets.QMessageBox.No)
             if reply == QtWidgets.QMessageBox.Yes:
                 log("Closing multibootusb...")
+                usb.unmount_remounted_partitions()
                 event.accept()
                 sys.exit(0)
             else:
@@ -1076,6 +1078,7 @@ def show_admin_info():
 
 
 def main_gui():
+    usb.register_exit_cleanup()
     app = QtWidgets.QApplication(sys.argv)
     #    ui_about = Ui_About()
     #    ui = Ui_MainWindow()

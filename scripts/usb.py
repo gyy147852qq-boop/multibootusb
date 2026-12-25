@@ -6,6 +6,7 @@
 # Licence:  This file is a part of multibootusb package. You can redistribute it or modify
 # under the terms of GNU General Public License, v.2 or above
 
+import atexit
 import collections
 import ctypes
 import os
@@ -428,6 +429,45 @@ def gpt_device(dev_name):
 
 def unmount(usb_disk):
     UDISKS.unmount(usb_disk)
+
+
+def unmount_remounted_partitions():
+    """Unmount partitions that MultiBootUSB mounted by itself (#171).
+
+    Partitions recorded by config.add_remounted() were mounted by the
+    udisks backend while reading device details and stay mounted after
+    the application exits unless they are unmounted here. Partitions the
+    user mounted beforehand are never recorded and are left alone.
+    Failures are logged without stopping the remaining partitions and
+    the list is cleared first so repeated calls (GUI closeEvent, atexit
+    and the entry script) do not unmount a partition twice.
+    """
+    partitions = list(config.remounted_partitions)
+    del config.remounted_partitions[:]
+    if not partitions:
+        return
+    if platform.system() != 'Linux':
+        gen.log("Skipping unmount of %d partition(s) on %s" %
+                (len(partitions), platform.system()))
+        return
+    for partition in partitions:
+        try:
+            gen.log("Unmounting %s" % partition)
+            unmount(partition)
+            gen.log("Unmounted %s" % partition)
+        except Exception as e:
+            gen.log("Failed to unmount %s: %s" % (partition, e), error=True)
+
+
+_exit_cleanup_registered = False
+
+
+def register_exit_cleanup():
+    """Run unmount_remounted_partitions() when the interpreter exits."""
+    global _exit_cleanup_registered
+    if not _exit_cleanup_registered:
+        atexit.register(unmount_remounted_partitions)
+        _exit_cleanup_registered = True
 
 
 class RemountError(Exception):

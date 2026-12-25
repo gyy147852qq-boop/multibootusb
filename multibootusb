@@ -231,10 +231,9 @@ def main():
 
 if __name__ == '__main__':
     osdriver.initialize()
+    from scripts import usb
+    usb.register_exit_cleanup()
     try:
         main()
     finally:
-        from scripts import usb
-        for p in config.remounted_partitions:
-            log('Unmouting %s at exit' % p)
-            usb.unmount(p)
+        usb.unmount_remounted_partitions()

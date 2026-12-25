@@ -6,6 +6,7 @@
 # Licence:  This file is a part of multibootusb package. You can redistribute it or modify
 # under the terms of GNU General Public License, v.2 or above
 
+import functools
 import os
 import ctypes
 import platform
@@ -18,6 +19,21 @@ from .syslinux import *
 from .install import *
 from . import imager
 from . import syslinux
+
+# Make sure automatically mounted partitions are unmounted on any exit,
+# including exceptions and Ctrl+C (#171).
+usb.register_exit_cleanup()
+
+
+def _cleanup_on_exit(func):
+    """Unmount automatically mounted partitions when a CLI command exits."""
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        try:
+            return func(*args, **kwargs)
+        finally:
+            usb.unmount_remounted_partitions()
+    return wrapper
 
 
 def read_input_uninstall():
@@ -46,6 +62,7 @@ def check_admin():
 
     return False
 
+@_cleanup_on_exit
 def cli_install_distro():
     log('Starting multibootusb from Command line...')
     if usb.is_block(config.usb_disk) is False:
@@ -129,6 +146,7 @@ def iso_install(iso_image):
                 'Please report an issue at '
                 'https://github.com/mbusb/multibootusb/issues\n')
 
+@_cleanup_on_exit
 def cli_uninstall_distro():
     distro_list = install_distro_list()
     if distro_list is not None:
@@ -144,6 +162,7 @@ def cli_uninstall_distro():
         log('No distro installed on ' + config.usb_disk)
 
 
+@_cleanup_on_exit
 def cli_dd():
     """
     Function to write ISO image directly to USB disk using dd
@@ -178,6 +197,7 @@ def cli_dd():
             sys.exit(2)
 
 
+@_cleanup_on_exit
 def cli_install_syslinux():
     """
     Install syslinux on a target USB disk. It will be installed on 'multibootusb' directory

@@ -247,6 +247,15 @@ class EntryOptionParsingTests(unittest.TestCase):
         self.assertNotIn('admin.runAsAdmin', report['calls'])
         self.assertIn('cli_install_distro', report['calls'])
 
+    def test_exit_cleanup_hook_runs_for_cli_and_gui(self):
+        for args in (('-c', '-i', 'a.iso', '-t', 'G:'),
+                     ('-i', 'a.iso', '-t', 'G:')):
+            report = self.report(*args)
+            self.assertEqual(report['exit'], 0)
+            self.assertIn('usb.register_exit_cleanup', report['calls'])
+            self.assertIn('usb.unmount_remounted_partitions',
+                          report['calls'])
+
 
 if __name__ == '__main__':
     unittest.main()
