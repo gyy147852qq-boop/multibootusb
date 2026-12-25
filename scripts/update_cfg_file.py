@@ -23,6 +23,11 @@ from .param_rewrite import add_tokens, remove_tokens, replace_token, \
     always, contains_token, contains_all_tokens, contains_any_token, \
     contains_key, contains_all_keys, contains_any_key, starter_is_either, _not
 
+# GRUB variable references in a path argument, e.g. $2, $prefix, ${kver},
+# $@. They must survive rewriting because the value is only known at boot.
+_GRUB_VARIABLE_RE = re.compile(
+    r'\$(?:\{[A-Za-z_][A-Za-z0-9_]*\}|[A-Za-z_][A-Za-z0-9_]*|[0-9]+|[@*#?])')
+
 
 def dont_require_tweaking(fname, content, match_start, match_end):
     # Avoid fixing a path on a comment line
@@ -73,12 +78,33 @@ def fix_abspath_r(pattern, string, install_dir, iso_name, kept_paths,
                 + fix_abspath_r(pattern, string[end:], install_dir, iso_name,
                                 kept_paths, quote_paths)
 
+    # A GRUB variable inside a path (Artix's /boot/vmlinuz-$2 and similar)
+    # cannot be checked for existence literally. Rewrite it when its static
+    # directory prefix is present in the extracted ISO so the kernel/initrd
+    # path resolves under /multibootusb/<iso>/ instead of the USB root.
+    variable_match = (_GRUB_VARIABLE_RE.search(specified_path)
+                      if quote_paths else None)
+    specified_path_exists = os.path.exists(
+        os.path.join(install_dir, specified_path))
+    if variable_match is not None:
+        static_dir = os.path.dirname(specified_path[:variable_match.start()])
+        if static_dir and os.path.isdir(
+                os.path.join(install_dir, static_dir)):
+            selected_path, fixed = specified_path, False
+        elif (os.path.isdir(os.path.join(install_dir, 'boot', static_dir))
+              if static_dir else
+              os.path.isdir(os.path.join(install_dir, 'boot'))):
+            selected_path, fixed = ('boot/' + specified_path,
+                                    "Prepended '/boot/' to %s" %
+                                    specified_path)
+        else:
+            if specified_path not in kept_paths:
+                kept_paths.append(specified_path)
+            selected_path, fixed = specified_path, False
     # See if a path that has 'boot/' prepended is a better choice.
     # E.g. Debian debian-live-9.4.0-amd64-cinnamon has a loopback.cfg
     # which contains "source /grub/grub.cfg".
-    specified_path_exists = os.path.exists(
-        os.path.join(install_dir, specified_path))
-    if specified_path_exists:
+    elif specified_path_exists:
         # Confidently accept what is specified.
         selected_path, fixed = specified_path, False
     elif os.path.exists(os.path.join(install_dir, 'boot', specified_path)):
@@ -107,7 +133,11 @@ def fix_abspath_r(pattern, string, install_dir, iso_name, kept_paths,
     rewritten_path = '/multibootusb/' + iso_name + '/' \
                      + selected_path.replace('\\', '/')
     if quote_paths:
-        rewritten_path = grub.quote_grub_path(rewritten_path)
+        if _GRUB_VARIABLE_RE.search(selected_path):
+            rewritten_path = grub.quote_grub_expandable_path(
+                rewritten_path)
+        else:
+            rewritten_path = grub.quote_grub_path(rewritten_path)
     out = string[:start] + prologue + rewritten_path
     return [(out, fixed)] \
         + fix_abspath_r(pattern, string[end:], install_dir, iso_name,
@@ -135,8 +165,11 @@ def fix_abspath(string, install_dir, iso_name, config_fname):
     if len(tweaked_chunks) == 0:
         if quote_paths:
             def _quoted_path(m):
-                return m.group(1) + grub.quote_grub_path(
-                    '/multibootusb/' + iso_name + '/' + m.group(2))
+                full_path = '/multibootusb/' + iso_name + '/' + m.group(2)
+                if _GRUB_VARIABLE_RE.search(m.group(2)):
+                    return m.group(1) + grub.quote_grub_expandable_path(
+                        full_path)
+                return m.group(1) + grub.quote_grub_path(full_path)
             return path_expression.sub(_quoted_path, string)
         # Fallback to the legacy implementation so that
         # this tweak brings as little breakage as possible.

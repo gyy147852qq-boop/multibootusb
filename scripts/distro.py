@@ -88,7 +88,7 @@ def distro(iso_cfg_ext_dir, iso_link, expose_exception=False):
         # mounting fat filesystem hard coded in to initrd.
         # Can be modified only under linux.
         ('mageialive', contains('mgalive')),
-        ('arch',       contains('archisolabel|misolabel|parabolaisolabel|archisosearchuuid')),
+        ('arch',       contains('archisolabel|misolabel|parabolaisolabel|archisosearchuuid|label=ARTIX_|themes/artix/')),
         ('chakra',     contains('chakraisolabel')),
         ('kaos',       contains('kdeosisolabel')),
         ('debian',     [contains('boot=live'), isolinux_bin_exists(True)]),

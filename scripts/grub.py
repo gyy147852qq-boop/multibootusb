@@ -50,6 +50,29 @@ def quote_grub_paths(paths):
     return ' '.join(quote_grub_path(p) for p in paths)
 
 
+# Safe unquoted characters for a GRUB path that contains variable references
+# such as $2 or ${kver}. ``$``/``{``/``}`` must stay expandable, so single
+# quotes (which disable expansion in GRUB) cannot be used there.
+_GRUB_SAFE_EXPANDABLE_ARG_RE = re.compile(r'^[A-Za-z0-9_@%+=:,./~${}-]+$')
+
+
+def quote_grub_expandable_path(path):
+    """Quote a GRUB path without disabling shell-style variable expansion.
+
+    Paths containing GRUB variables (for example Artix's
+    ``linux /boot/vmlinuz-$2``) must not be wrapped in single quotes, since
+    GRUB treats single-quoted text literally. Use the bare path when it is
+    inert, otherwise wrap it in double quotes so variables still expand.
+    """
+    if path is None:
+        return ''
+    path = str(path).replace('\\', '/')
+    if path == '' or _GRUB_SAFE_EXPANDABLE_ARG_RE.match(path):
+        return path
+    escaped = path.replace('"', '\\"')
+    return '"' + escaped + '"'
+
+
 def mbusb_update_grub_cfg():
     """
     Function to update grub.cfg file to support UEFI/EFI systems
