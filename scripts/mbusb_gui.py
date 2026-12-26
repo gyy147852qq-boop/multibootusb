@@ -62,6 +62,7 @@ class AppGui(qemu.Qemu, Imager, QtWidgets.QMainWindow, Ui_MainWindow):
         #  Main Tab
         self.ui.checkbox_all_drives.clicked.connect(self.onAllDrivesClicked)
         self.ui.button_detect_drives.clicked.connect(self.onRefreshClick)
+        self.ui.button_unmount_disk.clicked.connect(self.onUnmountClick)
         self.ui.action_Quit.triggered.connect(self.on_close_Click)
         self.ui.action_About.triggered.connect(self.onAboutClick)
         self.ui.button_browse_image.clicked.connect(self.browse_iso)
@@ -222,6 +223,45 @@ class AppGui(qemu.Qemu, Imager, QtWidgets.QMainWindow, Ui_MainWindow):
             if all(not device.startswith(d) for d in protected_drives):
                 self.ui.combo_drives.addItem(str(device))
         self.ui.combo_drives.setCurrentIndex(0)
+
+    def onUnmountClick(self):
+        """
+        Unmount the selected USB partition and power off the USB device (#356).
+        :return:
+        """
+        if not config.usb_disk or not isinstance(config.usb_details, dict) \
+                or not config.usb_details:
+            QtWidgets.QMessageBox.information(
+                self, "No Device...", "No USB device selected.")
+            return
+        if config.process_exist is not None:
+            QtWidgets.QMessageBox.information(
+                self, "Process running...",
+                "A process is still running.\n\nWait for it to finish "
+                "before unmounting the USB disk.")
+            return
+        desc = osdriver.usb_disk_desc(config.usb_disk)
+        reply = QtWidgets.QMessageBox.question(
+            self, "Unmount USB disk",
+            "Unmount %s and power off the device?" % desc,
+            QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No,
+            QtWidgets.QMessageBox.No)
+        if reply != QtWidgets.QMessageBox.Yes:
+            return
+        if not usb.unmount_and_eject(config.usb_disk):
+            QtWidgets.QMessageBox.warning(
+                self, "Unmount failed",
+                "Could not unmount %s.\n\nClose any program that is using "
+                "files on the disk and try again; see the log for details."
+                % desc)
+            return
+        log("Unmounted USB disk: " + desc)
+        QtWidgets.QMessageBox.information(
+            self, "USB disk unmounted",
+            "%s has been unmounted and can be removed safely." % desc)
+        # Drop the selection instead of rescanning: probing the partition
+        # again would mount it a second time.
+        self.ui.combo_drives.setCurrentIndex(-1)
 
     def update_list_box(self, usb_disk):
         """

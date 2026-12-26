@@ -22,9 +22,12 @@ if platform.system()=='Linux':
 from . import config
 from . import gen
 from . import osdriver
+# Imported on every platform (the module itself only imports dbus lazily)
+# so tests and callers can rely on it being present; only the udisks
+# backend instance UDISKS below is Linux specific.
+from . import udisks
 
 if platform.system() == 'Linux':
-    from . import udisks
     UDISKS = udisks.get_udisks(ver=None)
 
 if platform.system() == 'Windows':
@@ -429,6 +432,73 @@ def gpt_device(dev_name):
 
 def unmount(usb_disk):
     UDISKS.unmount(usb_disk)
+
+
+def unmount_and_eject(usb_disk):
+    """Unmount *usb_disk* and power off the USB device (#356).
+
+    Linux unmounts the partition through udisks and then asks the drive to
+    eject (power off); powering off is best effort because not every USB
+    enclosure supports it.  Windows invokes the shell "Eject" verb of the
+    removable volume.  Failures are logged and reported as False instead
+    of being raised so the GUI can show a message.
+    """
+    if not usb_disk:
+        return False
+    system = platform.system()
+    if system == 'Linux':
+        try:
+            if udisks.node_mountpoint(usb_disk):
+                UDISKS.unmount(usb_disk)
+        except Exception as e:
+            gen.log("Failed to unmount %s: %s" % (usb_disk, e), error=True)
+            return False
+        # The partition is unmounted now, so the exit cleanup (#171) must
+        # not try to unmount it a second time.
+        if usb_disk in config.remounted_partitions:
+            config.remounted_partitions.remove(usb_disk)
+        gen.log("Unmounted %s" % usb_disk)
+        try:
+            UDISKS.eject(usb_disk)
+        except Exception as e:
+            gen.log("Could not power off %s after unmounting: %s"
+                    % (usb_disk, e))
+        return True
+    if system == 'Windows':
+        try:
+            win32_eject_volume(usb_disk)
+        except Exception as e:
+            gen.log("Failed to eject %s: %s" % (usb_disk, e), error=True)
+            return False
+        gen.log("Ejected %s" % usb_disk)
+        return True
+    gen.log("Unmounting %s is not supported on %s" % (usb_disk, system),
+            error=True)
+    return False
+
+
+def win32_eject_volume(volume):
+    """Ask the Windows shell to eject a removable volume such as ``G:``."""
+    import win32com.client
+    shell = win32com.client.Dispatch('Shell.Application')
+    drives = shell.Namespace(17)  # ssfDRIVES: drives under "This PC"
+    if drives is None:
+        raise EnvironmentError('Windows shell drives namespace unavailable')
+    wanted = str(volume).strip().upper().rstrip('\\')
+    for item in drives.Items():
+        if str(item.Path).upper().rstrip('\\') != wanted:
+            continue
+        # The verb is localised ("Eject", "弹出(&J)", ...), so look it up
+        # from the item instead of relying on the English verb name.
+        for verb in item.Verbs():
+            name = str(verb.Name)
+            if 'eject' in name.lower() or '\u5f39\u51fa' in name:
+                verb.DoIt()
+                return
+        item.InvokeVerb('Eject')
+        return
+    raise EnvironmentError('volume %s not found in the Windows shell'
+                           % volume)
 
 
 def unmount_remounted_partitions():
