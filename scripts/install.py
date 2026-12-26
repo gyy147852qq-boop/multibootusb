@@ -129,9 +129,15 @@ def install_distro():
 
     if not os.path.exists(os.path.join(usb_mount, "multibootusb")):
         log("Copying multibootusb directory to " + usb_mount)
-        shutil.copytree(
-            resource_path(os.path.join("data", "tools", "multibootusb")),
-            os.path.join(config.usb_mount, "multibootusb"))
+        mbusb_src = resource_path(os.path.join("data", "multibootusb"))
+        if not mbusb_src or not os.path.isdir(mbusb_src):
+            message = ("MultiBootUSB payload directory 'data/multibootusb' could "
+                       "not be found. Reinstall MultiBootUSB or run it from its "
+                       "source or bundle directory.")
+            log(message)
+            raise RuntimeError(message)
+        shutil.copytree(mbusb_src,
+                        os.path.join(config.usb_mount, "multibootusb"))
 
     if not os.path.exists(install_dir):
         _iso_file_list = iso.iso_file_list(config.image_path)
