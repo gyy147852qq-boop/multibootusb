@@ -1,6 +1,6 @@
 # MultiBootUSB 上游未关 issue 分类 triage
 
-> 生成日期：2026-12-24　最近更新：2026-12-26（#380/#370/#372 归入本 fork 已修、#531 归入已缓解、#449 归入上游特性/超范围，新增回归测试；随后 #436 持久化文件创建命令参数列表化，归入本 fork 已修，同步计数；随后 #498/#248/#455 待办池已修项复核归入本 fork 已修并补 #498 主题回调回归测试，同步计数；随后 7z 读取 ISO 失败诊断（`list_iso()` 不再丢弃 stderr，失败时输出可操作提示并新增 tests/test_7zip_errors.py），#392/#469/#308/#395 归入本 fork 已缓解，同步计数；随后 #502/#545 核实为 MultiSystem 项目误投归入上游特性/超范围、#513 归入需 Linux 真机或真实 U 盘、#551 补 README 持久化 FAQ 后归入本 fork 已缓解，同步计数）　数据源：`mbusb/multibootusb` 全部未关闭 issue（`gh issue list --state open --limit 300`）
+> 生成日期：2026-12-24　最近更新：2026-12-26（#380/#370/#372 归入本 fork 已修、#531 归入已缓解、#449 归入上游特性/超范围，新增回归测试；随后 #436 持久化文件创建命令参数列表化，归入本 fork 已修，同步计数；随后 #498/#248/#455 待办池已修项复核归入本 fork 已修并补 #498 主题回调回归测试，同步计数；随后 7z 读取 ISO 失败诊断（`list_iso()` 不再丢弃 stderr，失败时输出可操作提示并新增 tests/test_7zip_errors.py），#392/#469/#308/#395 归入本 fork 已缓解，同步计数；随后 #502/#545 核实为 MultiSystem 项目误投归入上游特性/超范围、#513 归入需 Linux 真机或真实 U 盘、#551 补 README 持久化 FAQ 后归入本 fork 已缓解，同步计数；随后 #188 KDE io-slave 报错（sudo 下 XDG_RUNTIME_DIR 仍指桌面用户的 /run/user/1000）在 ensure_xdg_runtime_dir() 改用私有目录后归入本 fork 已缓解，同步计数）　数据源：`mbusb/multibootusb` 全部未关闭 issue（`gh issue list --state open --limit 300`）
 > 共 **191** 条，原始 JSON 快照保存在仓库外 `D:\Dev\oss-screen\multibootusb-audit\issues-open.json`（不提交进 git）。
 >
 > 仅做本地导出，未在 GitHub 上评论、打标签或关闭任何 issue。表格只含公开的 issue 编号、标题、年份与基于标题/正文摘要的人工判断，不含作者名等个人隐私。
@@ -12,8 +12,8 @@
 | 处置建议 | 含义 | 条数 | 占比 |
 |---|---|---:|---:|
 | 本 fork 已修 | 根因已在 fork `maintenance/bootstrap` 分支修复并有提交/测试可查（含继承上游修复），上游 issue 仍未关闭。 | 68 | 35.6% |
-| 本 fork 已缓解 | fork 已通过打包、文档、错误提示、继承上游修复或部分功能更新降低影响，但未完全复现/覆盖原 issue。 | 28 | 14.7% |
-| 待办可做 | 可在本地 Windows 环境下通过代码、测试或文档推进，无需真实 U 盘或 Linux 真机。 | 26 | 13.6% |
+| 本 fork 已缓解 | fork 已通过打包、文档、错误提示、继承上游修复或部分功能更新降低影响，但未完全复现/覆盖原 issue。 | 29 | 15.2% |
+| 待办可做 | 可在本地 Windows 环境下通过代码、测试或文档推进，无需真实 U 盘或 Linux 真机。 | 25 | 13.1% |
 | 需 Linux 真机或真实 U 盘 | 涉及写盘、真实引导、Linux 设备/文件系统行为或硬件兼容，必须在真机/真实 U 盘验证，按约定只记录不执行。 | 37 | 19.4% |
 | 上游特性/超范围 | 属于上游未实现的新功能、平台移植（macOS/ARM 等）、治理/基础设施，或依赖第三方签名/仓库，fork 不做。 | 32 | 16.8% |
 
@@ -23,19 +23,19 @@
 |---|---:|---:|---:|---:|---:|---:|
 | 发行版/ISO 兼容 | 51 | 24 | 6 | 15 | 3 | 3 |
 | 启动/UEFI/GRUB | 27 | 6 | 0 | 2 | 14 | 5 |
-| 崩溃/报错 | 26 | 16 | 5 | 3 | 0 | 2 |
+| 崩溃/报错 | 26 | 16 | 6 | 2 | 0 | 2 |
 | U 盘/设备与磁盘 | 22 | 5 | 0 | 0 | 17 | 0 |
 | 安装/依赖/打包 | 16 | 5 | 5 | 1 | 0 | 5 |
 | Windows | 19 | 3 | 5 | 2 | 3 | 6 |
 | 功能请求/平台扩展 | 14 | 3 | 0 | 3 | 0 | 8 |
 | 网站/文档/治理 | 16 | 6 | 7 | 0 | 0 | 3 |
-| **合计** | **191** | **68** | **28** | **26** | **37** | **32** |
+| **合计** | **191** | **68** | **29** | **25** | **37** | **32** |
 
 ### 快照概况
 
 - 未关 issue 总数：**191**；按创建年份：2017 年 28 条、2018 年 66 条、2019 年 43 条、2020 年 33 条、2021 年 8 条、2022 年 5 条、2023 年 5 条、2024 年 2 条、2025 年 1 条。
 - 带标签的 issue 仅 **3** 条（`enhancement` 1、`help-wanted` 2），其余 **188** 条无标签，上游 issue 管理实际处于停滞状态。
-- 处置分布：`本 fork 已修` 68 条、`本 fork 已缓解` 28 条可直接对应 fork 提交（含继承上游修复、错误提示缓解与 README 文档说明）；`待办可做` 26 条是后续识别规则迭代的候选池；`需 Linux 真机或真实 U 盘` 37 条只登记不执行；`上游特性/超范围` 32 条建议保持原状或由维护者统一说明。
+- 处置分布：`本 fork 已修` 68 条、`本 fork 已缓解` 29 条可直接对应 fork 提交（含继承上游修复、错误提示缓解与 README 文档说明）；`待办可做` 25 条是后续识别规则迭代的候选池；`需 Linux 真机或真实 U 盘` 37 条只登记不执行；`上游特性/超范围` 32 条建议保持原状或由维护者统一说明。
 
 ## 本 fork 已合并修复对照
 
@@ -122,11 +122,12 @@
 | #469 | issue（仍 open） | `4874d63` | Windows 10 安装报 exit status 2：同 #392，`list_iso()` 捕获 7z stderr 并给出可操作诊断，记为已缓解（tests/test_7zip_errors.py）。 |
 | #308 | issue（仍 open） | `4874d63` | Wifislax 安装报 7z exit status 2：同 #392，`list_iso()` 捕获 7z stderr 并给出可操作诊断，记为已缓解（tests/test_7zip_errors.py）。 |
 | #395 | issue（仍 open） | `4874d63` | Slackware 14.2 安装报 7z exit status 2：同 #392，`list_iso()` 捕获 7z stderr 并给出可操作诊断，记为已缓解（tests/test_7zip_errors.py）。 |
+| #188 | issue（仍 open） | `6768dda` | KDE 报 `Unable to create io-slave. Cannot talk to klauncher: Not connected to D-Bus server`（sudo 下 /run/user/1000 属桌面用户）：`ensure_xdg_runtime_dir()` 新增 `_xdg_runtime_dir_usable()`，已有 XDG_RUNTIME_DIR 非目录/属其他用户/不可写时改用私有 `runtime-<uid>` 目录；KDE 桌面需真机复验（记为已缓解，tests/test_xdg_runtime_dir.py）。 |
 | PR #571 | PR（仍 open） | `2ae9068` | 上游 `Update mbusb_gui.py`；已本地吸收为 `int(config.persistence_max_size / 1024 / 1024)`。不是 issue，不计入 191 条统计。 |
 | PR #539 | PR（仍 open） | `dec76b6` | Ubuntu live-server GRUB 菜单；已吸收为 `ubuntu.d/live-server-generic.cfg`。不是 issue，不计入 191 条统计。 |
 | PR #542 | PR（仍 open） | `dec76b6` | Finnix GRUB 菜单；已吸收为 `finnix.d/live-generic.cfg`。不是 issue，不计入 191 条统计。 |
 
-已合并修复涉及的主要 fork 提交：`2ae9068`（打包/依赖/入口诊断/PR #571）、`dec76b6`（吸收 PR #539/#542、README 重写）、`3e883c0`（现代 Ubuntu/Debian/Arch 识别与 GRUB 菜单）、`bf5f195`（入口/CLI/识别单测）、`a7c74a9`（#420/#401）、`c4bbbda`（#461）、`9edfd5e`（#510/#260）、`a0ac8f6`（#432）、`d8eba6c`（#517）、`c4e85c2`（#438）、`b8fd6e0`（#113）、`efd5538`（#484）、`9edc073`（#400）、`bdcd018`（#506/#523/#553/#567/#477/#481/#509/#225）、`eaad027`（#467）、`cd8cdd3`（#422）、`6e4e5f2`（#559）、`479c215`（#413）、`b26587b`（#503）、`d57f213`（#423）、`8c895dd`（#474/#435）、`064cac2`（#442）、`b9a8648`（#525/#486）、`0027449`（#448）、`82c8474`（#171）、`f026041`（#353）、`8a3775d`（#375）、`472374e`（#524）、`1fb767f`（#548）、`b734d0c`（#368）、`5efa1bf`（#412）、`c658143`（#421）、`0d895c4`（#396）、`23109b8`（#555）、`27a91bf`（#329）、`0ccb616`（#408）、`35421d0`/`902f746`（#476）、`c039cc5`（#389）、`674a06b`（#370）、`5b496c3`/`30128a7`/`3753f20`（#372）、`77599ff`（#380）、`8536857`（#436）、`4874d63`（#392/#469/#308/#395 已缓解）；继承上游 `170b8dc`（#248）、`2660396`/`7e6aa85`（#498）。
+已合并修复涉及的主要 fork 提交：`2ae9068`（打包/依赖/入口诊断/PR #571）、`dec76b6`（吸收 PR #539/#542、README 重写）、`3e883c0`（现代 Ubuntu/Debian/Arch 识别与 GRUB 菜单）、`bf5f195`（入口/CLI/识别单测）、`a7c74a9`（#420/#401）、`c4bbbda`（#461）、`9edfd5e`（#510/#260）、`a0ac8f6`（#432）、`d8eba6c`（#517）、`c4e85c2`（#438）、`b8fd6e0`（#113）、`efd5538`（#484）、`9edc073`（#400）、`bdcd018`（#506/#523/#553/#567/#477/#481/#509/#225）、`eaad027`（#467）、`cd8cdd3`（#422）、`6e4e5f2`（#559）、`479c215`（#413）、`b26587b`（#503）、`d57f213`（#423）、`8c895dd`（#474/#435）、`064cac2`（#442）、`b9a8648`（#525/#486）、`0027449`（#448）、`82c8474`（#171）、`f026041`（#353）、`8a3775d`（#375）、`472374e`（#524）、`1fb767f`（#548）、`b734d0c`（#368）、`5efa1bf`（#412）、`c658143`（#421）、`0d895c4`（#396）、`23109b8`（#555）、`27a91bf`（#329）、`0ccb616`（#408）、`35421d0`/`902f746`（#476）、`c039cc5`（#389）、`674a06b`（#370）、`5b496c3`/`30128a7`/`3753f20`（#372）、`77599ff`（#380）、`8536857`（#436）、`4874d63`（#392/#469/#308/#395 已缓解）、`6768dda`（#188 已缓解）；继承上游 `170b8dc`（#248）、`2660396`/`7e6aa85`（#498）。
 
 ## 分类清单
 
@@ -224,7 +225,7 @@
 
 | # | 标题 | 年份 | 建议 | 理由 |
 |---:|---|---:|---|---|
-| 188 | Error: Unable to create io-slave | 2017 | 待办可做 | KDE io-slave 报错，需补充环境细节复现 |
+| 188 | Error: Unable to create io-slave | 2017 | 本 fork 已缓解 | `9edfd5e` 处理未设 XDG_RUNTIME_DIR；`6768dda` 起 XDG_RUNTIME_DIR 已存在但属其他用户（sudo 下遗留的 /run/user/1000，Qt 报 QStandardPaths: wrong ownership on runtime directory）或不可写时改用每 uid 私有目录；KDE klauncher/D-Bus 文件对话框需 Linux KDE 桌面复验；tests/test_xdg_runtime_dir.py。 |
 | 253 | Unable to start: Config is not defined | 2018 | 本 fork 已修 | `2ae9068`：入口脚本吞掉 ImportError 导致 Config/admin 未定义；现改为打印缺失依赖并退出，setup.py 声明 PyQt5/wmi/pywin32 依赖。 |
 | 260 | Trouble with startup (on Wayland) | 2018 | 本 fork 已缓解 | 9edfd5e 仅在 Linux 未设 XDG_RUNTIME_DIR 时创建私有目录、消除 Qt 告警；root 无 X display / .Xauthority 与 /tmp 日志权限属宿主环境，未完全覆盖。 |
 | 368 | Error writing to disk - not displayed | 2018 | 本 fork 已修 | `b734d0c`：dd 非零退出/空 stderr 也返回非空错误，imager/GUI 不再误报写盘成功；tests/test_dd_write_failure.py。 |
@@ -365,7 +366,7 @@
 
 ## 后续建议
 
-1. **待办池复核留项**：#188（KDE io-slave 报错，缺复现）、#192（Fedora 26 netinst 写入失败，缺样本）保留待办；#502/#545 已核实为 MultiSystem 项目误投，归入 `上游特性/超范围`；#513（Clonezilla RAM 模式内核 panic）、#500（Kali 持久化）本地无确定性根因，归入 `需 Linux 真机或真实 U 盘`；#551 补 README 持久化 FAQ 后归入 `本 fork 已缓解`，详见台账。
+1. **待办池复核留项**：#192（Fedora 26 netinst 写入失败，缺样本）保留待办；#188（KDE io-slave 报错）已由 `6768dda` 在 XDG_RUNTIME_DIR 属其他用户或不可写时改用私有目录，归入 `本 fork 已缓解`（需 Linux KDE 桌面复验）；#502/#545 已核实为 MultiSystem 项目误投，归入 `上游特性/超范围`；#513（Clonezilla RAM 模式内核 panic）、#500（Kali 持久化）本地无确定性根因，归入 `需 Linux 真机或真实 U 盘`；#551 补 README 持久化 FAQ 后归入 `本 fork 已缓解`，详见台账。
 2. **发行版识别迭代候选**：#172/#178/#179/#200/#231/#267/#272/#292/#393/#428/#452/#535 等，可按用户反馈的 ISO 逐个补规则并加单测；#192 的实际报错（写入失败）尚缺可复现样本，保留待办；#308/#392/#395/#469 的 `7z l` exit status 2 已由失败诊断提示缓解（捕获 stderr，提示校验 ISO/升级 p7zip，tests/test_7zip_errors.py），镜像本身损坏/不完整或 p7zip 过旧需报告者自行校验。
 3. **需真机/U 盘验证（只登记不执行）**：写盘、syslinux 安装、UEFI/BIOS 引导类共 37 条（含 #513 Clonezilla RAM 模式内核 panic），需用户提供可擦除 U 盘与测试机后再逐项安排。
 4. **上游特性/超范围**：共 32 条（macOS/ARM/FreeBSD 等平台移植、Snap/Flatpak/PPA 打包、Secure Boot、多 Windows 镜像等，以及误投到本仓库的 MultiSystem 项目 issue #502/#545），fork 维持 README 中的维护边界，不承诺实现。
