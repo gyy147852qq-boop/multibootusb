@@ -447,20 +447,47 @@ class MemoryCheck():
 
     
 
+def _xdg_runtime_dir_usable(path):
+    """Return False when *path* exists but this user cannot use it as XDG_RUNTIME_DIR.
+
+    A path that does not exist yet is left alone (Qt prints its own warning
+    and falls back). An existing path is rejected when it is not a directory,
+    is owned by another user or is not writable: under ``sudo`` the desktop
+    session's ``/run/user/1000`` often stays exported while the process runs
+    as root, so Qt warns "QStandardPaths: wrong ownership on runtime
+    directory" and KDE helpers (klauncher) can no longer reach the D-Bus
+    session when the file dialog opens (upstream issue #188).
+    """
+    try:
+        st = os.stat(path)
+    except OSError:
+        return True
+    if not stat.S_ISDIR(st.st_mode):
+        return False
+    getuid = getattr(os, 'getuid', None)
+    if getuid is not None and getattr(st, 'st_uid', getuid()) != getuid():
+        return False
+    return os.access(path, os.W_OK | os.X_OK)
+
+
 def ensure_xdg_runtime_dir():
-    """Give Qt a private runtime directory when the session did not set one.
+    """Give Qt a private runtime directory when the session did not set a usable one.
 
     Under sudo / pkexec or sessions without logind, ``XDG_RUNTIME_DIR`` is not
     set; Qt then warns "QStandardPaths: XDG_RUNTIME_DIR not set" and falls
     back to a shared /tmp path. Create a per-uid 0700 directory on Linux and
-    export it (upstream issues #510, #260).
+    export it (upstream issues #510, #260). An existing value that belongs to
+    another user or is not writable (``/run/user/1000`` kept in the
+    environment when starting ``sudo multibootusb`` as root) is replaced by
+    the same private directory (upstream issue #188).
     """
     if platform.system() != 'Linux':
         return
-    if os.environ.get('XDG_RUNTIME_DIR'):
-        return
     getuid = getattr(os, 'getuid', None)
     if getuid is None:
+        return
+    if os.environ.get('XDG_RUNTIME_DIR') and \
+            _xdg_runtime_dir_usable(os.environ['XDG_RUNTIME_DIR']):
         return
     runtime_dir = os.path.join(tempfile.gettempdir(), 'runtime-%d' % getuid())
     try:
