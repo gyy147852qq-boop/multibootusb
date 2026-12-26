@@ -173,14 +173,14 @@ def copy_mbusb_dir_usb(usb_disk):
         log('multibootusb directory already exists. Not copying.')
 
     if not os.path.exists(os.path.join(usb_mount_path, 'EFI', 'BOOT', 'multibootusb_grub2.txt')):
-        if not os.path.exists(os.path.join(usb_mount_path, 'EFI', 'BOOT')):
-            log('EFI/BOOT directory does not exist. Creating new.')
-            os.makedirs(os.path.join(usb_mount_path, 'EFI', 'BOOT'), exist_ok=True)
-        if os.path.exists(os.path.join(usb_mount_path, 'EFI')):
-            shutil.rmtree(os.path.join(usb_mount_path, 'EFI'))
+        # Merge into an existing EFI tree instead of deleting it first: the
+        # USB may already hold another distro's boot files such as
+        # EFI/Microsoft/Boot/bootmgfw.efi from a Windows installation.
         try:
             log('Copying EFI directory to ' + usb_mount_path)
-            shutil.copytree(resource_path(os.path.join("data", "EFI")), os.path.join(usb_mount_path, "EFI"))
+            shutil.copytree(resource_path(os.path.join("data", "EFI")),
+                            os.path.join(usb_mount_path, "EFI"),
+                            dirs_exist_ok=True)
             result = True
         except Exception as e:
             log(e)
