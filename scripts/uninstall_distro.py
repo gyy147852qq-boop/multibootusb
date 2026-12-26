@@ -71,6 +71,19 @@ def distro_extracts_to_usb_root(target_distro):
     return str(target_distro or '').strip().lower() in _ROOT_INSTALL_DISTROS
 
 
+def _find_root_entry(usb_mount, name):
+    """Return the path of a USB-root entry matching *name* case-insensitively."""
+    try:
+        entries = os.listdir(usb_mount)
+    except OSError:
+        return None
+    wanted = name.lower()
+    for entry in entries:
+        if entry.lower() == wanted:
+            return os.path.join(usb_mount, entry)
+    return None
+
+
 def delete_frm_file_list(iso_file_list, uninstall_distro_dir_name):
     """
     Generic way to remove files from USB disk.
@@ -289,11 +302,14 @@ def uninstall_progress():
         else:
             folder_size_to_remove = 0
         folder_size_to_remove += disk_usage(str(usb_mount) + "/multibootusb/" + uninstall_distro_dir_name).used
-    elif target_distro == "windows" or target_distro == "Windows":
-        if os.path.exists(os.path.join(usb_mount, "SOURCES")):
-            folder_size_to_remove = disk_usage(str(usb_mount) + "/SOURCES").used
+    elif target_distro.lower() == "windows":
+        sources_dir = _find_root_entry(usb_mount, "sources")
+        if sources_dir:
+            folder_size_to_remove = disk_usage(sources_dir).used
         else:
-            folder_size_to_remove = disk_usage(str(usb_mount) + "/SSTR").used
+            # Some trimmed ISOs/extractions have no sources folder; fall back
+            # to the whole USB usage instead of a non-existent path.
+            folder_size_to_remove = disk_usage(usb_mount).used
     elif target_distro == "ipfire":
         folder_size_to_remove = disk_usage(str(usb_mount) + "/multibootusb/" + uninstall_distro_dir_name).used
         files = os.listdir(os.path.join(str(usb_mount)))
