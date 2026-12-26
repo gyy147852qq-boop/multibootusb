@@ -178,14 +178,20 @@ def extract_cfg_file(iso_link):
     _pattern = ['.cfg', '.txt', 'isolinux.bin', '.lst']
     # file_list = iso_file_list(iso_link)
     for ext in _pattern:
-        _7zip.extract_iso(iso_link, _iso_cfg_ext_dir, pattern='*' + ext)
+        try:
+            _7zip.extract_iso(iso_link, _iso_cfg_ext_dir, pattern='*' + ext)
+        except RuntimeError:
+            # extract_iso() already logged why 7z failed; stop probing this ISO
+            # instead of failing distro detection with a traceback.
+            break
 
 
 def iso_extract_full(iso_link, dest_dir):
     """
     Extract an ISO to destination directory
     :param dest_dir: Destination path as string.
-    :return: False if it fails or extract ISO files to destination directory.
+    :return: Extract ISO files to destination directory.
+    :raises RuntimeError: if 7z exits with a non-zero status.
     """
     _7zip.extract_iso(iso_link, dest_dir)
 

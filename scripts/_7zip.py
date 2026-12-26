@@ -23,20 +23,18 @@ def extract_iso(src, dst, pattern=None, suppress_out=True):
     Simple wrapper function to extract ISO file to destination
     :param src: Path to ISO file
     :param dst: Path to directory where the files are to be extracted
-    :param patter: The pattern to match the files to be extracted
-    :return:
+    :param pattern: The pattern to match the files to be extracted
+    :param suppress_out: Kept for backwards compatibility; 7z output is captured.
+    :return: True when 7z extracted the files, False if the ISO file was not found
+    :raises RuntimeError: if 7z exits with a non-zero status
     """
     # 7z x -y -oC:\path_to_directory X:\path_to_iso_file.iso
     # 7z e archive.zip -oC:\path_to_directory *.cfg *.bin -r
+    iso_path = src
     if platform.system() == 'Windows':
         cli_option = ' -ssc- -bb1'  # Linux does not accept this option (may be due to version diff).
-        if suppress_out != '':
-            # suppress_out = ' 2> nul'
-            suppress_out = ''
     else:
         cli_option = ' -ssc- '
-        if suppress_out != '':
-            suppress_out = ' 2> /dev/null'
 
     if not os.path.exists(src):
         gen.log('ISO file could not be found on the location specified.')
@@ -47,18 +45,27 @@ def extract_iso(src, dst, pattern=None, suppress_out=True):
     src = gen.quote(src)
     dst = gen.quote(dst)
     if pattern is None:
-        _cmd = _7zip + cli_option + ' x -y -o' + dst + ' ' + src + suppress_out
+        _cmd = _7zip + cli_option + ' x -y -o' + dst + ' ' + src
     else:
         if type(pattern) is str:
             pattern = [pattern]
         pattern_str = ' '.join(gen.quote(s) for s in pattern)
         _cmd = _7zip + cli_option + ' x -y ' + src + \
-               ' -o' + dst + ' ' + pattern_str + ' -r' + suppress_out
+               ' -o' + dst + ' ' + pattern_str + ' -r'
     gen.log('Executing ==> ' + _cmd)
 
     config.status_text = 'Status: Extracting ' + os.path.basename(src).strip()
-    with open(os.devnull, 'w') as devnull:
-        subprocess.call(_cmd, stdin=devnull, stdout=devnull, stderr=devnull, shell=True)
+    try:
+        subprocess.check_output(_cmd, stderr=subprocess.PIPE,
+                                stdin=subprocess.DEVNULL, shell=True)
+    except subprocess.CalledProcessError as exc:
+        message = describe_extract_failure(
+            iso_path, exc.returncode,
+            _decode_output(getattr(exc, 'stderr', b'')),
+            _decode_output(getattr(exc, 'output', b'')))
+        gen.log(message)
+        raise RuntimeError(message) from exc
+    return True
 
 
 def _decode_output(data):
@@ -68,6 +75,45 @@ def _decode_output(data):
     if isinstance(data, bytes):
         return data.decode('utf-8', 'ignore')
     return str(data)
+
+
+def describe_extract_failure(iso_link, returncode, stderr_text='', stdout_text=''):
+    """
+    Build an actionable error message for a failed `7z x` run.
+
+    :param iso_link: Path to the ISO file that was passed to 7z
+    :param returncode: Exit status reported for the 7z command
+    :param stderr_text: Captured stderr output (may be empty)
+    :param stdout_text: Captured stdout output (may be empty)
+    :return: Human readable message naming the ISO file, the exit status and
+             the most relevant 7z diagnostic line
+    """
+    iso_name = os.path.basename(str(iso_link).replace('\\', '/')) or str(iso_link)
+    if returncode == 127:
+        return ("The 7-Zip (7z) command was not found while extracting the ISO '%s' "
+                "(exit status 127). Install p7zip-full (Linux) or p7zip so that "
+                "the 7z command is available, then try again." % iso_name)
+
+    detail = ''
+    for line in reversed((stderr_text or '').splitlines()):
+        if line.strip():
+            detail = line.strip()
+            break
+    if not detail:
+        for line in (stdout_text or '').splitlines():
+            low = line.lower()
+            if 'error' in low or 'can not' in low or 'cannot' in low:
+                detail = line.strip()
+                break
+
+    message = ("7-Zip could not extract the ISO '%s' (7z exit status %s). "
+               "The ISO may be corrupt or incomplete, or the USB disk may be "
+               "full or read-only. Verify the ISO checksum or download it again, "
+               "free space on the USB disk, and upgrade p7zip (p7zip-full)."
+               % (iso_name, returncode))
+    if detail:
+        message += ' 7-Zip said: %s' % detail
+    return message
 
 
 def describe_list_failure(iso_link, returncode, stderr_text='', stdout_text=''):
