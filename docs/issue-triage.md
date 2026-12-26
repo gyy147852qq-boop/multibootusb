@@ -1,6 +1,6 @@
 # MultiBootUSB 上游未关 issue 分类 triage
 
-> 生成日期：2026-12-24　最近更新：2026-12-26（#380/#370/#372 归入本 fork 已修、#531 归入已缓解、#449 归入上游特性/超范围，新增回归测试；随后 #436 持久化文件创建命令参数列表化，归入本 fork 已修，同步计数；随后 #498/#248/#455 待办池已修项复核归入本 fork 已修并补 #498 主题回调回归测试，同步计数；随后 7z 读取 ISO 失败诊断（`list_iso()` 不再丢弃 stderr，失败时输出可操作提示并新增 tests/test_7zip_errors.py），#392/#469/#308/#395 归入本 fork 已缓解，同步计数；随后 #502/#545 核实为 MultiSystem 项目误投归入上游特性/超范围、#513 归入需 Linux 真机或真实 U 盘、#551 补 README 持久化 FAQ 后归入本 fork 已缓解，同步计数；随后 #188 KDE io-slave 报错（sudo 下 XDG_RUNTIME_DIR 仍指桌面用户的 /run/user/1000）在 ensure_xdg_runtime_dir() 改用私有目录后归入本 fork 已缓解，同步计数）　数据源：`mbusb/multibootusb` 全部未关闭 issue（`gh issue list --state open --limit 300`）
+> 生成日期：2026-12-24　最近更新：2026-12-26（#380/#370/#372 归入本 fork 已修、#531 归入已缓解、#449 归入上游特性/超范围，新增回归测试；随后 #436 持久化文件创建命令参数列表化，归入本 fork 已修，同步计数；随后 #498/#248/#455 待办池已修项复核归入本 fork 已修并补 #498 主题回调回归测试，同步计数；随后 7z 读取 ISO 失败诊断（`list_iso()` 不再丢弃 stderr，失败时输出可操作提示并新增 tests/test_7zip_errors.py），#392/#469/#308/#395 归入本 fork 已缓解，同步计数；随后 #502/#545 核实为 MultiSystem 项目误投归入上游特性/超范围、#513 归入需 Linux 真机或真实 U 盘、#551 补 README 持久化 FAQ 后归入本 fork 已缓解，同步计数；随后 #188 KDE io-slave 报错（sudo 下 XDG_RUNTIME_DIR 仍指桌面用户的 /run/user/1000）在 ensure_xdg_runtime_dir() 改用私有目录后归入本 fork 已缓解，同步计数；随后 #356 GUI 新增 Unmount USB 按钮（`usb.unmount_and_eject()`，Linux udisks 卸载+断电 / Windows Shell 弹出）归入本 fork 已缓解，同步计数）　数据源：`mbusb/multibootusb` 全部未关闭 issue（`gh issue list --state open --limit 300`）
 > 共 **191** 条，原始 JSON 快照保存在仓库外 `D:\Dev\oss-screen\multibootusb-audit\issues-open.json`（不提交进 git）。
 >
 > 仅做本地导出，未在 GitHub 上评论、打标签或关闭任何 issue。表格只含公开的 issue 编号、标题、年份与基于标题/正文摘要的人工判断，不含作者名等个人隐私。
@@ -12,8 +12,8 @@
 | 处置建议 | 含义 | 条数 | 占比 |
 |---|---|---:|---:|
 | 本 fork 已修 | 根因已在 fork `maintenance/bootstrap` 分支修复并有提交/测试可查（含继承上游修复），上游 issue 仍未关闭。 | 68 | 35.6% |
-| 本 fork 已缓解 | fork 已通过打包、文档、错误提示、继承上游修复或部分功能更新降低影响，但未完全复现/覆盖原 issue。 | 29 | 15.2% |
-| 待办可做 | 可在本地 Windows 环境下通过代码、测试或文档推进，无需真实 U 盘或 Linux 真机。 | 25 | 13.1% |
+| 本 fork 已缓解 | fork 已通过打包、文档、错误提示、继承上游修复或部分功能更新降低影响，但未完全复现/覆盖原 issue。 | 30 | 15.7% |
+| 待办可做 | 可在本地 Windows 环境下通过代码、测试或文档推进，无需真实 U 盘或 Linux 真机。 | 24 | 12.6% |
 | 需 Linux 真机或真实 U 盘 | 涉及写盘、真实引导、Linux 设备/文件系统行为或硬件兼容，必须在真机/真实 U 盘验证，按约定只记录不执行。 | 37 | 19.4% |
 | 上游特性/超范围 | 属于上游未实现的新功能、平台移植（macOS/ARM 等）、治理/基础设施，或依赖第三方签名/仓库，fork 不做。 | 32 | 16.8% |
 
@@ -27,20 +27,20 @@
 | U 盘/设备与磁盘 | 22 | 5 | 0 | 0 | 17 | 0 |
 | 安装/依赖/打包 | 16 | 5 | 5 | 1 | 0 | 5 |
 | Windows | 19 | 3 | 5 | 2 | 3 | 6 |
-| 功能请求/平台扩展 | 14 | 3 | 0 | 3 | 0 | 8 |
+| 功能请求/平台扩展 | 14 | 3 | 1 | 2 | 0 | 8 |
 | 网站/文档/治理 | 16 | 6 | 7 | 0 | 0 | 3 |
-| **合计** | **191** | **68** | **29** | **25** | **37** | **32** |
+| **合计** | **191** | **68** | **30** | **24** | **37** | **32** |
 
 ### 快照概况
 
 - 未关 issue 总数：**191**；按创建年份：2017 年 28 条、2018 年 66 条、2019 年 43 条、2020 年 33 条、2021 年 8 条、2022 年 5 条、2023 年 5 条、2024 年 2 条、2025 年 1 条。
 - 带标签的 issue 仅 **3** 条（`enhancement` 1、`help-wanted` 2），其余 **188** 条无标签，上游 issue 管理实际处于停滞状态。
-- 处置分布：`本 fork 已修` 68 条、`本 fork 已缓解` 29 条可直接对应 fork 提交（含继承上游修复、错误提示缓解与 README 文档说明）；`待办可做` 25 条是后续识别规则迭代的候选池；`需 Linux 真机或真实 U 盘` 37 条只登记不执行；`上游特性/超范围` 32 条建议保持原状或由维护者统一说明。
+- 处置分布：`本 fork 已修` 68 条、`本 fork 已缓解` 30 条可直接对应 fork 提交（含继承上游修复、错误提示缓解与 README 文档说明）；`待办可做` 24 条是后续识别规则迭代的候选池；`需 Linux 真机或真实 U 盘` 37 条只登记不执行；`上游特性/超范围` 32 条建议保持原状或由维护者统一说明。
 
 ## 本 fork 已合并修复对照
 
 以下编号均经 `gh` 核实状态（`gh issue list` / `gh api repos/mbusb/multibootusb/issues/<n>`）：被引用的 #539/#542/#571 实际是 **PR**（`pull_request` 字段存在、状态 open、未合并），因此不在 191 条 open issue 列表内；其余为仍处于 open 的 issue。
-2026-12-26 按 fork 提交与维护台账重新核对：`本 fork 已修` 68 条均可在下表找到提交与回归测试，`本 fork 已缓解` 27 条（含继承上游修复、打包/文档缓解与 7z 读取失败诊断提示）单列在表末。
+2026-12-26 按 fork 提交与维护台账重新核对：`本 fork 已修` 68 条均可在下表找到提交与回归测试，`本 fork 已缓解` 30 条（含继承上游修复、打包/文档缓解、7z 读取失败诊断提示与 GUI Unmount USB 按钮等新功能）单列在表末。
 
 | 编号 | 上游类型/状态 | fork 提交 | 对应修复 |
 |---|---|---|---|
@@ -123,6 +123,7 @@
 | #308 | issue（仍 open） | `4874d63` | Wifislax 安装报 7z exit status 2：同 #392，`list_iso()` 捕获 7z stderr 并给出可操作诊断，记为已缓解（tests/test_7zip_errors.py）。 |
 | #395 | issue（仍 open） | `4874d63` | Slackware 14.2 安装报 7z exit status 2：同 #392，`list_iso()` 捕获 7z stderr 并给出可操作诊断，记为已缓解（tests/test_7zip_errors.py）。 |
 | #188 | issue（仍 open） | `6768dda` | KDE 报 `Unable to create io-slave. Cannot talk to klauncher: Not connected to D-Bus server`（sudo 下 /run/user/1000 属桌面用户）：`ensure_xdg_runtime_dir()` 新增 `_xdg_runtime_dir_usable()`，已有 XDG_RUNTIME_DIR 非目录/属其他用户/不可写时改用私有 `runtime-<uid>` 目录；KDE 桌面需真机复验（记为已缓解，tests/test_xdg_runtime_dir.py）。 |
+| #356 | issue（仍 open） | `a316bb3` | 图形界面新增 Unmount USB 按钮：`usb.unmount_and_eject()` 在 Linux 先经 udisks 卸载已挂载分区再请求 Drive.Eject 断电（断电为尽力而为），Windows 调 Shell 的“弹出/Eject”动词（`win32_eject_volume()`，按本地化动词名匹配）；成功后清空设备选择而不重扫（避免把分区再次挂载），运行中任务会阻止卸载；真实 U 盘弹出需实机复验（记为已缓解，tests/test_gui_unmount.py）。 |
 | PR #571 | PR（仍 open） | `2ae9068` | 上游 `Update mbusb_gui.py`；已本地吸收为 `int(config.persistence_max_size / 1024 / 1024)`。不是 issue，不计入 191 条统计。 |
 | PR #539 | PR（仍 open） | `dec76b6` | Ubuntu live-server GRUB 菜单；已吸收为 `ubuntu.d/live-server-generic.cfg`。不是 issue，不计入 191 条统计。 |
 | PR #542 | PR（仍 open） | `dec76b6` | Finnix GRUB 菜单；已吸收为 `finnix.d/live-generic.cfg`。不是 issue，不计入 191 条统计。 |
@@ -335,7 +336,7 @@
 | 216 | Support for ARM-based devices (Raspberry Pi, Smartphones) | 2017 | 上游特性/超范围 | ARM 设备需完全不同的引导器，超范围 |
 | 354 | feature request: USB disk free space | 2018 | 本 fork 已修 | `继承上游 7fd063e + 回归测试`：USB 详情页 update_target_info() 显示 Free :: <free> / Total :: <total>（IEC 单位）；tests/test_gui_target_info.py。 |
 | 355 | feature request: automatically select partition | 2018 | 待办可做 | 自动选择目标分区，可提升默认体验 |
-| 356 | feature request: USB disk unmount button | 2018 | 待办可做 | GUI 增加卸载 U 盘按钮 |
+| 356 | feature request: USB disk unmount button | 2018 | 本 fork 已缓解 | GUI 新增 Unmount USB 按钮（`usb.unmount_and_eject()`，Linux udisks 卸载+断电 / Windows Shell 弹出，`a316bb3`；真实 U 盘弹出需实机复验） |
 | 357 | feature request: add/remove multiple ISO files at once | 2018 | 待办可做 | 支持一次添加/移除多个 ISO |
 | 433 | Only iso creation | 2018 | 上游特性/超范围 | 仅生成 ISO 的输出模式属新功能 |
 | 470 | Size USB stick eg used/left Mb | 2019 | 本 fork 已修 | 同 #354：`继承上游 7fd063e + 回归测试`，USB 详情页显示 Free/Total 容量；tests/test_gui_target_info.py。 |
@@ -366,7 +367,7 @@
 
 ## 后续建议
 
-1. **待办池复核留项**：#192（Fedora 26 netinst 写入失败，缺样本）保留待办；#188（KDE io-slave 报错）已由 `6768dda` 在 XDG_RUNTIME_DIR 属其他用户或不可写时改用私有目录，归入 `本 fork 已缓解`（需 Linux KDE 桌面复验）；#502/#545 已核实为 MultiSystem 项目误投，归入 `上游特性/超范围`；#513（Clonezilla RAM 模式内核 panic）、#500（Kali 持久化）本地无确定性根因，归入 `需 Linux 真机或真实 U 盘`；#551 补 README 持久化 FAQ 后归入 `本 fork 已缓解`，详见台账。
+1. **待办池复核留项**：#192（Fedora 26 netinst 写入失败，缺样本）保留待办；#188（KDE io-slave 报错）已由 `6768dda` 在 XDG_RUNTIME_DIR 属其他用户或不可写时改用私有目录，归入 `本 fork 已缓解`（需 Linux KDE 桌面复验）；#502/#545 已核实为 MultiSystem 项目误投，归入 `上游特性/超范围`；#513（Clonezilla RAM 模式内核 panic）、#500（Kali 持久化）本地无确定性根因，归入 `需 Linux 真机或真实 U 盘`；#551 补 README 持久化 FAQ 后归入 `本 fork 已缓解`；#356 的 GUI Unmount USB 按钮已由 `a316bb3` 实现（`usb.unmount_and_eject()`，Linux udisks 卸载+断电 / Windows Shell 弹出），归入 `本 fork 已缓解`（真实 U 盘弹出需实机复验），详见台账。
 2. **发行版识别迭代候选**：#172/#178/#179/#200/#231/#267/#272/#292/#393/#428/#452/#535 等，可按用户反馈的 ISO 逐个补规则并加单测；#192 的实际报错（写入失败）尚缺可复现样本，保留待办；#308/#392/#395/#469 的 `7z l` exit status 2 已由失败诊断提示缓解（捕获 stderr，提示校验 ISO/升级 p7zip，tests/test_7zip_errors.py），镜像本身损坏/不完整或 p7zip 过旧需报告者自行校验。
 3. **需真机/U 盘验证（只登记不执行）**：写盘、syslinux 安装、UEFI/BIOS 引导类共 37 条（含 #513 Clonezilla RAM 模式内核 panic），需用户提供可擦除 U 盘与测试机后再逐项安排。
 4. **上游特性/超范围**：共 32 条（macOS/ARM/FreeBSD 等平台移植、Snap/Flatpak/PPA 打包、Secure Boot、多 Windows 镜像等，以及误投到本仓库的 MultiSystem 项目 issue #502/#545），fork 维持 README 中的维护边界，不承诺实现。

@@ -135,6 +135,9 @@ class TriageDocConsistencyTests(unittest.TestCase):
             self.assertEqual(status[issue], '上游特性/超范围', issue)
         self.assertEqual(status['513'], '需 Linux 真机或真实 U 盘')
         self.assertEqual(status['551'], '本 fork 已缓解')
+        # #356: the GUI now ships an Unmount USB button (mitigated until the
+        # eject is verified on real hardware).
+        self.assertEqual(status['356'], '本 fork 已缓解')
 
 
 if __name__ == '__main__':
