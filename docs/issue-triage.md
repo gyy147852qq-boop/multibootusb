@@ -1,6 +1,6 @@
 # MultiBootUSB 上游未关 issue 分类 triage
 
-> 生成日期：2026-12-24　最近更新：2026-12-26（#380/#370/#372 归入本 fork 已修、#531 归入已缓解、#449 归入上游特性/超范围，新增回归测试；随后 #436 持久化文件创建命令参数列表化，归入本 fork 已修，同步计数）　数据源：`mbusb/multibootusb` 全部未关闭 issue（`gh issue list --state open --limit 300`）
+> 生成日期：2026-12-24　最近更新：2026-12-26（#380/#370/#372 归入本 fork 已修、#531 归入已缓解、#449 归入上游特性/超范围，新增回归测试；随后 #436 持久化文件创建命令参数列表化，归入本 fork 已修，同步计数；随后 #498/#248/#455 待办池已修项复核归入本 fork 已修并补 #498 主题回调回归测试，同步计数）　数据源：`mbusb/multibootusb` 全部未关闭 issue（`gh issue list --state open --limit 300`）
 > 共 **191** 条，原始 JSON 快照保存在仓库外 `D:\Dev\oss-screen\multibootusb-audit\issues-open.json`（不提交进 git）。
 >
 > 仅做本地导出，未在 GitHub 上评论、打标签或关闭任何 issue。表格只含公开的 issue 编号、标题、年份与基于标题/正文摘要的人工判断，不含作者名等个人隐私。
@@ -11,9 +11,9 @@
 
 | 处置建议 | 含义 | 条数 | 占比 |
 |---|---|---:|---:|
-| 本 fork 已修 | 根因已在 fork `maintenance/bootstrap` 分支修复并有提交/测试可查（含继承上游修复），上游 issue 仍未关闭。 | 65 | 34.0% |
+| 本 fork 已修 | 根因已在 fork `maintenance/bootstrap` 分支修复并有提交/测试可查（含继承上游修复），上游 issue 仍未关闭。 | 68 | 35.6% |
 | 本 fork 已缓解 | fork 已通过打包、文档、错误提示、继承上游修复或部分功能更新降低影响，但未完全复现/覆盖原 issue。 | 23 | 12.0% |
-| 待办可做 | 可在本地 Windows 环境下通过代码、测试或文档推进，无需真实 U 盘或 Linux 真机。 | 37 | 19.4% |
+| 待办可做 | 可在本地 Windows 环境下通过代码、测试或文档推进，无需真实 U 盘或 Linux 真机。 | 34 | 17.8% |
 | 需 Linux 真机或真实 U 盘 | 涉及写盘、真实引导、Linux 设备/文件系统行为或硬件兼容，必须在真机/真实 U 盘验证，按约定只记录不执行。 | 36 | 18.8% |
 | 上游特性/超范围 | 属于上游未实现的新功能、平台移植（macOS/ARM 等）、治理/基础设施，或依赖第三方签名/仓库，fork 不做。 | 30 | 15.7% |
 
@@ -21,26 +21,26 @@
 
 | 分类 | 条数 | 本 fork 已修 | 本 fork 已缓解 | 待办可做 | 需 Linux 真机或真实 U 盘 | 上游特性/超范围 |
 |---|---:|---:|---:|---:|---:|---:|
-| 发行版/ISO 兼容 | 51 | 23 | 2 | 21 | 2 | 3 |
-| 启动/UEFI/GRUB | 27 | 5 | 0 | 3 | 14 | 5 |
-| 崩溃/报错 | 26 | 15 | 5 | 6 | 0 | 0 |
+| 发行版/ISO 兼容 | 51 | 24 | 2 | 20 | 2 | 3 |
+| 启动/UEFI/GRUB | 27 | 6 | 0 | 2 | 14 | 5 |
+| 崩溃/报错 | 26 | 16 | 5 | 5 | 0 | 0 |
 | U 盘/设备与磁盘 | 22 | 5 | 0 | 0 | 17 | 0 |
 | 安装/依赖/打包 | 16 | 5 | 5 | 1 | 0 | 5 |
 | Windows | 19 | 3 | 4 | 3 | 3 | 6 |
 | 功能请求/平台扩展 | 14 | 3 | 0 | 3 | 0 | 8 |
 | 网站/文档/治理 | 16 | 6 | 7 | 0 | 0 | 3 |
-| **合计** | **191** | **65** | **23** | **37** | **36** | **30** |
+| **合计** | **191** | **68** | **23** | **34** | **36** | **30** |
 
 ### 快照概况
 
 - 未关 issue 总数：**191**；按创建年份：2017 年 28 条、2018 年 66 条、2019 年 43 条、2020 年 33 条、2021 年 8 条、2022 年 5 条、2023 年 5 条、2024 年 2 条、2025 年 1 条。
 - 带标签的 issue 仅 **3** 条（`enhancement` 1、`help-wanted` 2），其余 **188** 条无标签，上游 issue 管理实际处于停滞状态。
-- 处置分布：`本 fork 已修` 65 条、`本 fork 已缓解` 23 条可直接对应 fork 提交（含继承上游修复）；`待办可做` 37 条是后续识别规则迭代的候选池；`需 Linux 真机或真实 U 盘` 36 条只登记不执行；`上游特性/超范围` 30 条建议保持原状或由维护者统一说明。
+- 处置分布：`本 fork 已修` 68 条、`本 fork 已缓解` 23 条可直接对应 fork 提交（含继承上游修复）；`待办可做` 34 条是后续识别规则迭代的候选池；`需 Linux 真机或真实 U 盘` 36 条只登记不执行；`上游特性/超范围` 30 条建议保持原状或由维护者统一说明。
 
 ## 本 fork 已合并修复对照
 
 以下编号均经 `gh` 核实状态（`gh issue list` / `gh api repos/mbusb/multibootusb/issues/<n>`）：被引用的 #539/#542/#571 实际是 **PR**（`pull_request` 字段存在、状态 open、未合并），因此不在 191 条 open issue 列表内；其余为仍处于 open 的 issue。
-2026-12-26 按 fork 提交与维护台账重新核对：`本 fork 已修` 65 条均可在下表找到提交与回归测试；继承上游修复/部分缓解的条目单列在表末。
+2026-12-26 按 fork 提交与维护台账重新核对：`本 fork 已修` 68 条均可在下表找到提交与回归测试；继承上游修复/部分缓解的条目单列在表末。
 
 | 编号 | 上游类型/状态 | fork 提交 | 对应修复 |
 |---|---|---|---|
@@ -48,6 +48,7 @@
 | #171 | issue（仍 open） | `82c8474` | 退出时统一卸载 config.remounted_partitions（GUI closeEvent、CLI finally、atexit），单个失败不阻断；tests/test_unmount_on_exit.py。 |
 | #225 | issue（仍 open） | `bdcd018` | 新增 docs/translations.md 说明翻译贡献流程；tests/test_docs_hygiene.py。 |
 | #241 | issue（仍 open） | `继承上游 67b3f6f + 回归测试` | Mageia live（mgalive）识别为 mageialive，GRUB 候选取第二项，引导参数改写为 UUID + mgalive.basedir=/multibootusb/<iso>（上游注明 Mageia 6.1 可走 GRUB2 文本菜单，syslinux 引导仍坏）；tests/test_mageia.py。 |
+| #248 | issue（仍 open） | `继承上游 170b8dc + 回归测试` | Debian live 9.3 EFI 引导：loopback.cfg 的 `source /grub/grub.cfg` 被补上 `/boot/` 前缀改写为 `/multibootusb/<iso>/boot/grub/grub.cfg`；tests/test_update_cfg_file.py::FixAbspathEdgeCaseTests。 |
 | #253 | issue（仍 open） | `2ae9068` | 入口脚本吞掉 ImportError 导致 Config/admin 未定义；现改为打印缺失依赖并退出，setup.py 声明 PyQt5/wmi/pywin32 依赖。 |
 | #329 | issue（仍 open） | `27a91bf` | iso2grub2() 按 ISO 架构排序 syslinux 配置/菜单块，优先 x86_64，避免 Manjaro 17 选中缺失的 i686 内核；tests/test_grub_arch_selection.py。 |
 | #336 | issue（仍 open） | `b9a8648` | 安装 syslinux 报 usb_disk[:-1] TypeError：gptmbr.bin 随 data_files 合并安装，get_mbr_bin_path() 缺资源返回 False，syslinux_default() 记错误并返回 False 不再拼接 None；tests/test_syslinux.py::MissingMbrResourceTests、tests/test_setup_data_files.py。 |
@@ -72,10 +73,12 @@
 | #422 | issue（仍 open） | `cd8cdd3` | GRUB 菜单标题/路径含空格时加单引号并转义单引号，含空格 ISO 正常引导；tests/test_grub_spaces.py。 |
 | #423 | issue（仍 open） | `d57f213` | 启动清理临时目录对只读/占用条目容错（3.12 onexc / 旧版 onerror），不再 fatal error；tests/test_host_dir_cleanup.py。 |
 | #432 | issue（仍 open） | `a0ac8f6` | ISO 复制校验返回码与文件大小，失败向上传播，不再提示成功；tests/test_install.py。 |
+| #436 | issue（仍 open） | `8536857` | `create_persistence_using_mkfs()` 改用参数列表调用 dd/mkfs（不再 shell=True 拼接字符串），修复挂载点/工具路径/卷标含空格时 casper-rw/overlay 创建失败；Windows mke2fs 改为 stdin 喂 `y\n`；tests/test_persistence_mkfs.py。 |
 | #435 | issue（仍 open） | `3e883c0 + 8c895dd` | Ubuntu 18.10 的 casper/vmlinuz 命中 ubuntu 文件清单规则不再落 memdisk_iso；syslinux_distro_dir() 在 syslinux_version 为 None 时返回 False 不再 int(None)；tests/test_distro.py::ModernDistroDetection、tests/test_syslinux_modules.py::test_unknown_version_returns_false_without_replacing。 |
 | #438 | issue（仍 open） | `c4e85c2` | 大小显示改用 IEC 二进制前缀 KiB/MiB/GiB；tests/test_units.py。 |
 | #442 | issue（仍 open） | `064cac2` | 无文件系统分区抛 PartitionNotFormatted（提示先格式化 FAT32），GUI/CLI 走既有错误提示；tests/test_udisks_filesystem.py。 |
 | #448 | issue（仍 open） | `0027449` | SystemRescueCD 6.x archiso 菜单分支（sysresccd/boot/x86_64/vmlinuz + img_dev/img_loop/archisobasedir）；tests/test_systemrescuecd_menu.py。 |
+| #455 | issue（仍 open） | `2ae9068 + 入口脚本` | 命令行模式 `NameError: name 'config' is not defined`：入口脚本在 `scripts.*` 导入失败时打印缺失依赖并以退出码 1 结束（不再吞掉 ImportError 使 config 未定义），config 导入位于选项解析之前；tests/test_entry.py。 |
 | #461 | issue（仍 open） | `c4bbbda` | 非 UTF-8 设备字符串与配置文件读写使用 errors=replace/encoding，不再 UnicodeDecodeError；tests/test_encoding.py。 |
 | #467 | issue（仍 open） | `eaad027` | loopback.cfg 相对内核/initrd 路径按发行版祖先目录解析，多 initrd 逐个处理；tests/test_grub_kernel_paths.py。 |
 | #468 | issue（仍 open） | `2ae9068` | 与 #253 同源：`'config' is not defined`；同一提交修复。 |
@@ -87,6 +90,7 @@
 | #481 | issue（仍 open） | `bdcd018` | 新增 docs/binary-assets.md 说明二进制资源生成方式；tests/test_docs_hygiene.py。 |
 | #484 | issue（仍 open） | `efd5538` | 新增 scripts/editor.py（MULTIBOOTUSB_EDITOR/VISUAL/EDITOR 覆盖，root 下改用终端编辑器，Popen 参数列表）；tests/test_editor.py。 |
 | #485 | issue（仍 open） | `3e883c0` | Arch 引导找不到文件：新增 arch/boot/x86_64/vmlinuz-linux 与 archisosearchuuid 识别，菜单兼容新文件名。 |
+| #498 | issue（仍 open） | `继承上游 2660396 + 7e6aa85 + 回归测试` | Knoppix 8.6.1 安装中的 thema 回调 `fix_desktop_image_in_thema_callback()` 读取非 UTF-8 `.txt`（如 LICENSE.txt）时捕获 UnicodeDecodeError 并记录 "Unexpected encoding in ..." 后跳过，非 UTF-8 文件不改写；合法 UTF-8 的 theme `desktop-image` 仍改写为 `/multibootusb/<iso>/...`；tests/test_thema_callback_encoding.py。 |
 | #490 | issue（仍 open） | `2a662bc + 回归测试` | 同 #471：发布资产附 .sha256 校验和；tests/test_build_windows.py::ZipChecksumTests。 |
 | #503 | issue（仍 open） | `b26587b` | 关键字检测改为规则优先跨文件匹配，Clonezilla/GParted 不再被 redhat 误判（正文所述 U 盘识别问题未处理）；tests/test_distro.py::KeywordScanOrderTests。 |
 | #506 | issue（仍 open） | `bdcd018` | 新增 .gitattributes 强制脚本 LF 并归一化 setup.py 等 CRLF；tests/test_docs_hygiene.py。 |
@@ -118,7 +122,7 @@
 | PR #539 | PR（仍 open） | `dec76b6` | Ubuntu live-server GRUB 菜单；已吸收为 `ubuntu.d/live-server-generic.cfg`。不是 issue，不计入 191 条统计。 |
 | PR #542 | PR（仍 open） | `dec76b6` | Finnix GRUB 菜单；已吸收为 `finnix.d/live-generic.cfg`。不是 issue，不计入 191 条统计。 |
 
-已合并修复涉及的主要 fork 提交：`2ae9068`（打包/依赖/入口诊断/PR #571）、`dec76b6`（吸收 PR #539/#542、README 重写）、`3e883c0`（现代 Ubuntu/Debian/Arch 识别与 GRUB 菜单）、`bf5f195`（入口/CLI/识别单测）、`a7c74a9`（#420/#401）、`c4bbbda`（#461）、`9edfd5e`（#510/#260）、`a0ac8f6`（#432）、`d8eba6c`（#517）、`c4e85c2`（#438）、`b8fd6e0`（#113）、`efd5538`（#484）、`9edc073`（#400）、`bdcd018`（#506/#523/#553/#567/#477/#481/#509/#225）、`eaad027`（#467）、`cd8cdd3`（#422）、`6e4e5f2`（#559）、`479c215`（#413）、`b26587b`（#503）、`d57f213`（#423）、`8c895dd`（#474/#435）、`064cac2`（#442）、`b9a8648`（#525/#486）、`0027449`（#448）、`82c8474`（#171）、`f026041`（#353）、`8a3775d`（#375）、`472374e`（#524）、`1fb767f`（#548）、`b734d0c`（#368）、`5efa1bf`（#412）、`c658143`（#421）、`0d895c4`（#396）、`23109b8`（#555）、`27a91bf`（#329）、`0ccb616`（#408）、`35421d0`/`902f746`（#476）、`c039cc5`（#389）、`674a06b`（#370）、`5b496c3`/`30128a7`/`3753f20`（#372）、`77599ff`（#380）、`8536857`（#436）。
+已合并修复涉及的主要 fork 提交：`2ae9068`（打包/依赖/入口诊断/PR #571）、`dec76b6`（吸收 PR #539/#542、README 重写）、`3e883c0`（现代 Ubuntu/Debian/Arch 识别与 GRUB 菜单）、`bf5f195`（入口/CLI/识别单测）、`a7c74a9`（#420/#401）、`c4bbbda`（#461）、`9edfd5e`（#510/#260）、`a0ac8f6`（#432）、`d8eba6c`（#517）、`c4e85c2`（#438）、`b8fd6e0`（#113）、`efd5538`（#484）、`9edc073`（#400）、`bdcd018`（#506/#523/#553/#567/#477/#481/#509/#225）、`eaad027`（#467）、`cd8cdd3`（#422）、`6e4e5f2`（#559）、`479c215`（#413）、`b26587b`（#503）、`d57f213`（#423）、`8c895dd`（#474/#435）、`064cac2`（#442）、`b9a8648`（#525/#486）、`0027449`（#448）、`82c8474`（#171）、`f026041`（#353）、`8a3775d`（#375）、`472374e`（#524）、`1fb767f`（#548）、`b734d0c`（#368）、`5efa1bf`（#412）、`c658143`（#421）、`0d895c4`（#396）、`23109b8`（#555）、`27a91bf`（#329）、`0ccb616`（#408）、`35421d0`/`902f746`（#476）、`c039cc5`（#389）、`674a06b`（#370）、`5b496c3`/`30128a7`/`3753f20`（#372）、`77599ff`（#380）、`8536857`（#436）；继承上游 `170b8dc`（#248）、`2660396`/`7e6aa85`（#498）。
 
 ## 分类清单
 
@@ -166,7 +170,7 @@
 | 474 | Debian 10.1 and SystemRescue6.0.3 don't boot | 2019 | 本 fork 已修 | `8c895dd`：安装引导扇区后同步 bundled 同版本 .c32 模块，并保护 syslinux_version is None；tests/test_syslinux_modules.py。 |
 | 478 | multibootusb broken for Ubuntu 19.10 | 2019 | 本 fork 已修 | `3e883c0`：Ubuntu 19.10+ 不再写 boot=casper；distro.py 按 casper/vmlinuz 识别，update_cfg_file 兼容 /casper/ 路径。 |
 | 485 | Multibootusb can't find files when booting arch linux | 2019 | 本 fork 已修 | `3e883c0`：Arch 引导找不到文件：新增 arch/boot/x86_64/vmlinuz-linux 与 archisosearchuuid 识别，菜单兼容新文件名。 |
-| 498 | hang on knoppix_V8.6.1-2019-10-14-EN.iso install | 2020 | 待办可做 | Knoppix 8.6.1 安装卡死，需复现 |
+| 498 | hang on knoppix_V8.6.1-2019-10-14-EN.iso install | 2020 | 本 fork 已修 | `继承上游 2660396 + 7e6aa85 + 回归测试`：thema 回调读非 UTF-8 `.txt` 捕获 UnicodeDecodeError 并记 "Unexpected encoding in ..." 跳过，不再中断 Knoppix 安装；tests/test_thema_callback_encoding.py。 |
 | 500 | persistence issues w/ Kali Linux | 2020 | 需 Linux 真机或真实 U 盘 | 已核对 Kali 2019.4：识别为 debian，持久化文件为 /multibootusb/<iso>/persistence（非 casper-rw，ext3 含 persistence.conf），tweak 后 persistence-path 与 live-boot 期望路径一致，本地无确定性缺陷，需真机复验 |
 | 503 | Wrong distro detection | 2020 | 本 fork 已修 | `b26587b`：关键字检测改为规则优先跨文件匹配，Clonezilla/GParted 不再被 redhat 误判（正文所述 U 盘识别问题未处理）；tests/test_distro.py::KeywordScanOrderTests。 |
 | 508 | Kubuntu 20.04 will not install | 2020 | 本 fork 已修 | `3e883c0`：Kubuntu 20.04 不识别，与 #478/#511 同源（casper 识别）。 |
@@ -185,7 +189,7 @@
 | # | 标题 | 年份 | 建议 | 理由 |
 |---:|---|---:|---|---|
 | 187 | Secure boot violation, invalid signature detected | 2017 | 上游特性/超范围 | Secure Boot 需微软签名的 shim/GRUB，上游无签名链 |
-| 248 | EFI boot using grub does not work for debian-live-9.3.0-cinnamon | 2017 | 待办可做 | Debian live 9.3 EFI 下 GRUB 引导配置需修正 |
+| 248 | EFI boot using grub does not work for debian-live-9.3.0-cinnamon | 2017 | 本 fork 已修 | `继承上游 170b8dc + 回归测试`：`source /grub/grub.cfg` 补 `/boot/` 前缀改写为 `/multibootusb/<iso>/boot/grub/grub.cfg`；tests/test_update_cfg_file.py。 |
 | 257 | Booting to Kali Linux fails right at end | 2018 | 待办可做 | Kali 引导末尾失败，需核对菜单/内核路径 |
 | 266 | Issues installing grub in debian 8.1 installer | 2018 | 待办可做 | Debian 8.1 安装器 GRUB 引导配置问题 |
 | 324 | Drive will not boot | 2018 | 需 Linux 真机或真实 U 盘 | U 盘写完后无法引导，需真机按 BIOS/UEFI 复现 |
@@ -225,7 +229,7 @@
 | 423 | fatal error version 9.2.0 on different windows versions | 2018 | 本 fork 已修 | `d57f213`：启动清理临时目录对只读/占用条目容错（3.12 onexc / 旧版 onerror），不再 fatal error；tests/test_host_dir_cleanup.py。 |
 | 432 | Centos 7 1810 - ISO not copied fully - mutibootusb says "Installed Successfully" | 2018 | 本 fork 已修 | `a0ac8f6`：ISO 复制校验返回码与文件大小，失败向上传播，不再提示成功；tests/test_install.py。 |
 | 438 | Nonstandard use of size units (G as 1024 prefix) | 2019 | 本 fork 已修 | `c4e85c2`：大小显示改用 IEC 二进制前缀 KiB/MiB/GiB；tests/test_units.py。 |
-| 455 | multiboot does not work at commandline | 2019 | 待办可做 | 命令行模式不可用，需逐项复现 CLI 路径 |
+| 455 | multiboot does not work at commandline | 2019 | 本 fork 已修 | `2ae9068 + 入口脚本`：命令行模式在 `scripts.*` 导入失败时打印缺失依赖并退出（不再吞 ImportError 致 `NameError: name 'config' is not defined`）；tests/test_entry.py。 |
 | 461 | can't open my usb stick after UnicodeDecodeError | 2019 | 本 fork 已修 | `c4bbbda`：非 UTF-8 设备字符串与配置文件读写使用 errors=replace/encoding，不再 UnicodeDecodeError；tests/test_encoding.py。 |
 | 462 | Multiboot usb closes after the installation of iso to usb | 2019 | 待办可做 | 安装 ISO 后程序退出，需复现崩溃栈 |
 | 468 | Cannot launch. ('config' is not defined) | 2019 | 本 fork 已修 | `2ae9068`：与 #253 同源：`'config' is not defined`；同一提交修复。 |
@@ -358,9 +362,9 @@
 ## 后续建议
 
 1. **待办池已修项复核留项**：#502（Ubuntu 14.04 图标缺失，缺环境）、#188（KDE io-slave 报错，缺复现）、#545（Cannot add ISO，正文无日志）、#395（Slackware 14.2，缺可复现样本）、#192（Fedora 26 netinst 写入失败，缺样本）等保留待办；#513（Clonezilla RAM 模式）、#500（Kali 持久化）本地无确定性根因，见台账。
-2. **发行版识别迭代候选**：#172/#178/#179/#200/#231/#267/#272/#292/#308/#392/#393/#428/#452/#498/#535/#551 等，可按用户反馈的 ISO 逐个补规则并加单测；#395/#192 的实际报错（7z l exit 2 / 写入失败）尚缺可复现样本，保留待办。
-3. **需真机/U 盘验证（只登记不执行）**：写盘、syslinux 安装、UEFI/BIOS 引导类共 37 条，需用户提供可擦除 U 盘与测试机后再逐项安排。
-4. **上游特性/超范围**：共 29 条（macOS/ARM/FreeBSD 等平台移植、Snap/Flatpak/PPA 打包、Secure Boot、多 Windows 镜像等），fork 维持 README 中的维护边界，不承诺实现。
+2. **发行版识别迭代候选**：#172/#178/#179/#200/#231/#267/#272/#292/#308/#392/#393/#428/#452/#535/#551 等，可按用户反馈的 ISO 逐个补规则并加单测；#395/#192 的实际报错（7z l exit 2 / 写入失败）尚缺可复现样本，保留待办。
+3. **需真机/U 盘验证（只登记不执行）**：写盘、syslinux 安装、UEFI/BIOS 引导类共 36 条，需用户提供可擦除 U 盘与测试机后再逐项安排。
+4. **上游特性/超范围**：共 30 条（macOS/ARM/FreeBSD 等平台移植、Snap/Flatpak/PPA 打包、Secure Boot、多 Windows 镜像等），fork 维持 README 中的维护边界，不承诺实现。
 5. **建议的 GitHub 操作（本轮不执行）**：优先给 `本 fork 已修` 的 open issue 回复修复说明并请报告者验证，验证后可关闭；给 `上游特性/超范围` 逐条说明维护边界；给其余条目补主题标签（需用户确认后再在 GitHub 上操作）。
 
 ---
