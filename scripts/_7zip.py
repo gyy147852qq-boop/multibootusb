@@ -61,28 +61,78 @@ def extract_iso(src, dst, pattern=None, suppress_out=True):
         subprocess.call(_cmd, stdin=devnull, stdout=devnull, stderr=devnull, shell=True)
 
 
+def _decode_output(data):
+    """Decode captured subprocess output (bytes or str) without raising."""
+    if data is None:
+        return ''
+    if isinstance(data, bytes):
+        return data.decode('utf-8', 'ignore')
+    return str(data)
+
+
+def describe_list_failure(iso_link, returncode, stderr_text='', stdout_text=''):
+    """
+    Build an actionable error message for a failed `7z l` run.
+
+    :param iso_link: Path to the ISO file that was passed to 7z
+    :param returncode: Exit status reported for the 7z command
+    :param stderr_text: Captured stderr output (may be empty)
+    :param stdout_text: Captured stdout output (may be empty)
+    :return: Human readable message naming the ISO file, the exit status and
+             the most relevant 7z diagnostic line
+    """
+    iso_name = os.path.basename(str(iso_link).replace('\\', '/')) or str(iso_link)
+    if returncode == 127:
+        return ("The 7-Zip (7z) command was not found while reading the ISO '%s' "
+                "(exit status 127). Install p7zip-full (Linux) or p7zip so that "
+                "the 7z command is available, then try again." % iso_name)
+
+    detail = ''
+    for line in reversed((stderr_text or '').splitlines()):
+        if line.strip():
+            detail = line.strip()
+            break
+    if not detail:
+        for line in (stdout_text or '').splitlines():
+            low = line.lower()
+            if 'error' in low or 'can not' in low or 'cannot' in low:
+                detail = line.strip()
+                break
+
+    message = ("7-Zip could not list the ISO '%s' (7z exit status %s). "
+               "The ISO download may be corrupt or incomplete, or the installed "
+               "7-Zip/p7zip may be too old to open this image. Verify the ISO "
+               "checksum or download it again, and upgrade p7zip (p7zip-full)."
+               % (iso_name, returncode))
+    if detail:
+        message += ' 7-Zip said: %s' % detail
+    return message
+
+
 def list_iso(iso_link, suppress_out=True, expose_exception=False):
     """
     List the content of ISO files. It does'nt work with non 'utf' characters (simply ignores them).
     :param iso_link:Path to ISO link
-    :param suppress_out: Option to suppress output to stdout. Default True.
+    :param suppress_out: Kept for backwards compatibility; stderr is always captured.
     :return: Path to files and directories as a list
     """
-    if platform.system() == 'Windows':
-        if suppress_out is True:
-            suppress_out = ' 2> nul'
-    else:
-        if suppress_out is True:
-            suppress_out = ' 2> /dev/null'
     if not os.path.exists(iso_link):
         gen.log('Path to ISO link does not exist.')
         return False
     else:
         file_list = []
-        _cmd = _7zip + ' l ' + gen.quote(iso_link) + suppress_out
+        _cmd = _7zip + ' l ' + gen.quote(iso_link)
         try:
             _cmd_out = subprocess.check_output(_cmd, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL,
                                                shell=True).decode('utf-8', 'ignore').splitlines()
+        except subprocess.CalledProcessError as exc:
+            message = describe_list_failure(iso_link, exc.returncode,
+                                            _decode_output(getattr(exc, 'stderr', b'')),
+                                            _decode_output(getattr(exc, 'output', b'')))
+            gen.log(message)
+            if expose_exception:
+                raise RuntimeError(message) from exc
+            _cmd_out = ''
         except Exception as e:
             gen.log(e)
             if expose_exception:
