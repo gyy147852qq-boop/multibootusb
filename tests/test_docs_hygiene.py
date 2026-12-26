@@ -61,6 +61,11 @@ class DocumentationTests(unittest.TestCase):
                      'docs/binary-assets.md'):
             self.assertIn(name, readme)
 
+    def test_readme_documents_persistence_between_sessions(self):
+        readme = read_text('README.md')
+        for needle in ('casper-rw', 'LiveOS/overlay', 'survive reboots'):
+            self.assertIn(needle, readme)
+
 
 class TriageDocConsistencyTests(unittest.TestCase):
     """docs/issue-triage.md summary tables must match the listed rows."""
@@ -123,6 +128,13 @@ class TriageDocConsistencyTests(unittest.TestCase):
             len(self.rows),
             ' | '.join('**%d**' % counts[s] for s in self.STATUSES))
         self.assertIn(expected, self.text)
+
+    def test_misfiled_and_question_issues_are_classified(self):
+        status = {num: s for num, s, _reason, _section in self.rows}
+        for issue in ('502', '545'):
+            self.assertEqual(status[issue], '上游特性/超范围', issue)
+        self.assertEqual(status['513'], '需 Linux 真机或真实 U 盘')
+        self.assertEqual(status['551'], '本 fork 已缓解')
 
 
 if __name__ == '__main__':
