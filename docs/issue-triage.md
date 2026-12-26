@@ -1,6 +1,6 @@
 # MultiBootUSB 上游未关 issue 分类 triage
 
-> 生成日期：2026-12-24　最近更新：2026-12-26（#380/#370/#372 归入本 fork 已修、#531 归入已缓解、#449 归入上游特性/超范围，新增回归测试；随后 #436 持久化文件创建命令参数列表化，归入本 fork 已修，同步计数；随后 #498/#248/#455 待办池已修项复核归入本 fork 已修并补 #498 主题回调回归测试，同步计数；随后 7z 读取 ISO 失败诊断（`list_iso()` 不再丢弃 stderr，失败时输出可操作提示并新增 tests/test_7zip_errors.py），#392/#469/#308/#395 归入本 fork 已缓解，同步计数）　数据源：`mbusb/multibootusb` 全部未关闭 issue（`gh issue list --state open --limit 300`）
+> 生成日期：2026-12-24　最近更新：2026-12-26（#380/#370/#372 归入本 fork 已修、#531 归入已缓解、#449 归入上游特性/超范围，新增回归测试；随后 #436 持久化文件创建命令参数列表化，归入本 fork 已修，同步计数；随后 #498/#248/#455 待办池已修项复核归入本 fork 已修并补 #498 主题回调回归测试，同步计数；随后 7z 读取 ISO 失败诊断（`list_iso()` 不再丢弃 stderr，失败时输出可操作提示并新增 tests/test_7zip_errors.py），#392/#469/#308/#395 归入本 fork 已缓解，同步计数；随后 #502/#545 核实为 MultiSystem 项目误投归入上游特性/超范围、#513 归入需 Linux 真机或真实 U 盘、#551 补 README 持久化 FAQ 后归入本 fork 已缓解，同步计数）　数据源：`mbusb/multibootusb` 全部未关闭 issue（`gh issue list --state open --limit 300`）
 > 共 **191** 条，原始 JSON 快照保存在仓库外 `D:\Dev\oss-screen\multibootusb-audit\issues-open.json`（不提交进 git）。
 >
 > 仅做本地导出，未在 GitHub 上评论、打标签或关闭任何 issue。表格只含公开的 issue 编号、标题、年份与基于标题/正文摘要的人工判断，不含作者名等个人隐私。
@@ -12,30 +12,30 @@
 | 处置建议 | 含义 | 条数 | 占比 |
 |---|---|---:|---:|
 | 本 fork 已修 | 根因已在 fork `maintenance/bootstrap` 分支修复并有提交/测试可查（含继承上游修复），上游 issue 仍未关闭。 | 68 | 35.6% |
-| 本 fork 已缓解 | fork 已通过打包、文档、错误提示、继承上游修复或部分功能更新降低影响，但未完全复现/覆盖原 issue。 | 27 | 14.1% |
-| 待办可做 | 可在本地 Windows 环境下通过代码、测试或文档推进，无需真实 U 盘或 Linux 真机。 | 30 | 15.7% |
-| 需 Linux 真机或真实 U 盘 | 涉及写盘、真实引导、Linux 设备/文件系统行为或硬件兼容，必须在真机/真实 U 盘验证，按约定只记录不执行。 | 36 | 18.8% |
-| 上游特性/超范围 | 属于上游未实现的新功能、平台移植（macOS/ARM 等）、治理/基础设施，或依赖第三方签名/仓库，fork 不做。 | 30 | 15.7% |
+| 本 fork 已缓解 | fork 已通过打包、文档、错误提示、继承上游修复或部分功能更新降低影响，但未完全复现/覆盖原 issue。 | 28 | 14.7% |
+| 待办可做 | 可在本地 Windows 环境下通过代码、测试或文档推进，无需真实 U 盘或 Linux 真机。 | 26 | 13.6% |
+| 需 Linux 真机或真实 U 盘 | 涉及写盘、真实引导、Linux 设备/文件系统行为或硬件兼容，必须在真机/真实 U 盘验证，按约定只记录不执行。 | 37 | 19.4% |
+| 上游特性/超范围 | 属于上游未实现的新功能、平台移植（macOS/ARM 等）、治理/基础设施，或依赖第三方签名/仓库，fork 不做。 | 32 | 16.8% |
 
 ### 主题分类（8 类）
 
 | 分类 | 条数 | 本 fork 已修 | 本 fork 已缓解 | 待办可做 | 需 Linux 真机或真实 U 盘 | 上游特性/超范围 |
 |---|---:|---:|---:|---:|---:|---:|
-| 发行版/ISO 兼容 | 51 | 24 | 5 | 17 | 2 | 3 |
+| 发行版/ISO 兼容 | 51 | 24 | 6 | 15 | 3 | 3 |
 | 启动/UEFI/GRUB | 27 | 6 | 0 | 2 | 14 | 5 |
-| 崩溃/报错 | 26 | 16 | 5 | 5 | 0 | 0 |
+| 崩溃/报错 | 26 | 16 | 5 | 3 | 0 | 2 |
 | U 盘/设备与磁盘 | 22 | 5 | 0 | 0 | 17 | 0 |
 | 安装/依赖/打包 | 16 | 5 | 5 | 1 | 0 | 5 |
 | Windows | 19 | 3 | 5 | 2 | 3 | 6 |
 | 功能请求/平台扩展 | 14 | 3 | 0 | 3 | 0 | 8 |
 | 网站/文档/治理 | 16 | 6 | 7 | 0 | 0 | 3 |
-| **合计** | **191** | **68** | **27** | **30** | **36** | **30** |
+| **合计** | **191** | **68** | **28** | **26** | **37** | **32** |
 
 ### 快照概况
 
 - 未关 issue 总数：**191**；按创建年份：2017 年 28 条、2018 年 66 条、2019 年 43 条、2020 年 33 条、2021 年 8 条、2022 年 5 条、2023 年 5 条、2024 年 2 条、2025 年 1 条。
 - 带标签的 issue 仅 **3** 条（`enhancement` 1、`help-wanted` 2），其余 **188** 条无标签，上游 issue 管理实际处于停滞状态。
-- 处置分布：`本 fork 已修` 68 条、`本 fork 已缓解` 27 条可直接对应 fork 提交（含继承上游修复与错误提示缓解）；`待办可做` 30 条是后续识别规则迭代的候选池；`需 Linux 真机或真实 U 盘` 36 条只登记不执行；`上游特性/超范围` 30 条建议保持原状或由维护者统一说明。
+- 处置分布：`本 fork 已修` 68 条、`本 fork 已缓解` 28 条可直接对应 fork 提交（含继承上游修复、错误提示缓解与 README 文档说明）；`待办可做` 26 条是后续识别规则迭代的候选池；`需 Linux 真机或真实 U 盘` 37 条只登记不执行；`上游特性/超范围` 32 条建议保持原状或由维护者统一说明。
 
 ## 本 fork 已合并修复对照
 
@@ -179,13 +179,13 @@
 | 503 | Wrong distro detection | 2020 | 本 fork 已修 | `b26587b`：关键字检测改为规则优先跨文件匹配，Clonezilla/GParted 不再被 redhat 误判（正文所述 U 盘识别问题未处理）；tests/test_distro.py::KeywordScanOrderTests。 |
 | 508 | Kubuntu 20.04 will not install | 2020 | 本 fork 已修 | `3e883c0`：Kubuntu 20.04 不识别，与 #478/#511 同源（casper 识别）。 |
 | 511 | doesn't recognise focal fossa 20 iso | 2020 | 本 fork 已修 | `3e883c0`：Ubuntu 20.04 focal 不识别，根因同 #478，同一提交修复。 |
-| 513 | Clonezilla crashes when booting in RAM mode | 2020 | 待办可做 | Clonezilla RAM 模式引导崩溃，需核对内核参数 |
+| 513 | Clonezilla crashes when booting in RAM mode | 2020 | 需 Linux 真机或真实 U 盘 | Clonezilla 2.6.5-21 RAM 模式启动内核 panic（`run-init: /sbin/init: no such file or directory`），本地无该镜像与真机可复现，引导目录/内核参数需真机确认 |
 | 515 | Ubuntu and Kubuntu 20.04 are not supported | 2020 | 本 fork 已修 | `3e883c0`：Ubuntu/Kubuntu 20.04 不识别，与 #478/#511 同源。 |
 | 524 | cannot boot memtest86-iso.iso | 2020 | 本 fork 已修 | `472374e`：识别官方 MemTest86 ISO 并用 UEFI loopback + chainload MEMTEST.IMG/BOOTX64.EFI，BIOS 给提示；tests/test_memtest86.py。 |
 | 527 | Support for 2020 series distros | 2020 | 本 fork 已缓解 | T3 已补 Ubuntu 22.04/24.04、Debian 10–13 live、Arch 菜单与识别，其余 2020+ 发行版待续 |
 | 531 | MXLinux 19 not working with 9.2.0 | 2020 | 本 fork 已缓解 | `继承上游 9d25759 + 6a6d138 + 回归测试`：MX-19.2 模板 isolinux.cfg 的 `/antiX/vmlinuz` 命中 antix 识别，AntixConfigTweaker 对 antiX/MX>=17 注入 `buuid=`/`bdir=`（version 缺失时从 isolinux.cfg/文件名解析版本）；报告中的 MX-19.2 硬锁死未真机复现，不能确认完全解决；tests/test_mx_antix.py。 |
 | 535 | Current hardware and ~20 LiveCDs - tried out within mbusb, on 10th and 7th gen Intel | 2020 | 待办可做 | 20 个 LiveCD 兼容性记录，可作为回归测试样本 |
-| 551 | exist Persistence between sessions - boot to an iso | 2021 | 待办可做 | 持久化重启后失效，需检查 casper-rw/live-rw 参数 |
+| 551 | exist Persistence between sessions - boot to an iso | 2021 | 本 fork 已缓解 | 正文为使用咨询（重启后数据是否保留）；README 故障排查表新增持久化条目：安装时选持久化会生成 casper-rw（Ubuntu）/ persistence（Debian）/ LiveOS/overlay-<label>-<uuid>（Fedora/CentOS）并写入对应引导参数，文件存于 U 盘，重启后保留；评论中 Hiren's BootCD 导致全部 ISO 无法引导未复现 |
 | 559 | Tails does not boot with boot option `union=aufs` | 2022 | 本 fork 已修 | `6e4e5f2`：Tails 64 位菜单删除已废弃 union=aufs 并同步 menus.zip；tests/test_tails_menu.py。 |
 
 ### 启动/UEFI/GRUB（27 条）
@@ -241,10 +241,10 @@
 | 480 | the master seems have problem cannot find menus.zip | 2019 | 本 fork 已缓解 | 仓库已含重建后的完整 menus.zip（135 个 cfg），打包内嵌 data/；原缺文件问题已缓解 |
 | 484 | Can't edit syslinux.cfg: editor can not be called | 2019 | 本 fork 已修 | `efd5538`：新增 scripts/editor.py（MULTIBOOTUSB_EDITOR/VISUAL/EDITOR 覆盖，root 下改用终端编辑器，Popen 参数列表）；tests/test_editor.py。 |
 | 494 | Cannot run application due to undefined name. | 2019 | 本 fork 已缓解 | 9.2.0 旧 .deb 的 undefined name；fork 不再依赖旧 deb，改为源码安装与 PyInstaller 打包 |
-| 502 | interface buttons have no icon in Ubuntu-gnome 14.04.5 | 2020 | 待办可做 | Ubuntu 14.04 图标缺失，属 GUI 资源路径问题（环境较旧） |
+| 502 | interface buttons have no icon in Ubuntu-gnome 14.04.5 | 2020 | 上游特性/超范围 | 误投：正文为 MultiSystem（multisystem-vte）按钮缺图标，以及 `python3-multibootusb 9.2.0-1` 与旧 `multibootusb 7.5.0-1` 的 dpkg 文件覆盖冲突，非本程序代码路径 |
 | 510 | XDG_RUNTIME_DIR not set in the environment | 2020 | 本 fork 已修 | `9edfd5e`：Linux 未设 XDG_RUNTIME_DIR 时创建每 uid 私有 0700 目录并导出；tests/test_xdg_runtime_dir.py。 |
 | 517 | TypeError: 'NoneType' object is not subscriptable while installing | 2020 | 本 fork 已修 | `d8eba6c`：设备详情读不到时回退 udisks2，syslinux/GUI/CLI 空值防护并中止安装；tests/test_syslinux.py。 |
-| 545 | Cannot add ISO | 2021 | 待办可做 | 无法添加 ISO，信息不足需复现 |
+| 545 | Cannot add ISO | 2021 | 上游特性/超范围 | 误投：正文为 MultiSystem 的 `/tmp/multisystem/multisystem-vte` 报 `eval_gettext: command not found` 与 `58G: value too great for base`，非本程序代码路径 |
 | 548 | git version crashes on selecting an iso file, 9.2.0-5 never launches GUI | 2021 | 本 fork 已修 | `1fb767f`：GUI 选择 USB 失败后选 ISO 崩溃：max_disk_persistence 对空/不完整 usb_details 返回 0，GUI 清空脏设备信息。 |
 | 550 | on Fedora.... | 2021 | 本 fork 已缓解 | 入口脚本 is 字面量比较已由上游 0b71b41 修正（fork 继承），其余 SyntaxWarning 在 2ae9068 清除 |
 | 554 | In some cases it gives a float | 2021 | 本 fork 已修 | `2ae9068`：持久化滑块 setMaximum() 传入浮点数；吸收 PR #571 后强制 int()。 |
@@ -365,10 +365,10 @@
 
 ## 后续建议
 
-1. **待办池已修项复核留项**：#502（Ubuntu 14.04 图标缺失，缺环境）、#188（KDE io-slave 报错，缺复现）、#545（Cannot add ISO，正文无日志）、#192（Fedora 26 netinst 写入失败，缺样本）等保留待办；#513（Clonezilla RAM 模式）、#500（Kali 持久化）本地无确定性根因，见台账。
-2. **发行版识别迭代候选**：#172/#178/#179/#200/#231/#267/#272/#292/#393/#428/#452/#535/#551 等，可按用户反馈的 ISO 逐个补规则并加单测；#192 的实际报错（写入失败）尚缺可复现样本，保留待办；#308/#392/#395/#469 的 `7z l` exit status 2 已由失败诊断提示缓解（捕获 stderr，提示校验 ISO/升级 p7zip，tests/test_7zip_errors.py），镜像本身损坏/不完整或 p7zip 过旧需报告者自行校验。
-3. **需真机/U 盘验证（只登记不执行）**：写盘、syslinux 安装、UEFI/BIOS 引导类共 36 条，需用户提供可擦除 U 盘与测试机后再逐项安排。
-4. **上游特性/超范围**：共 30 条（macOS/ARM/FreeBSD 等平台移植、Snap/Flatpak/PPA 打包、Secure Boot、多 Windows 镜像等），fork 维持 README 中的维护边界，不承诺实现。
+1. **待办池复核留项**：#188（KDE io-slave 报错，缺复现）、#192（Fedora 26 netinst 写入失败，缺样本）保留待办；#502/#545 已核实为 MultiSystem 项目误投，归入 `上游特性/超范围`；#513（Clonezilla RAM 模式内核 panic）、#500（Kali 持久化）本地无确定性根因，归入 `需 Linux 真机或真实 U 盘`；#551 补 README 持久化 FAQ 后归入 `本 fork 已缓解`，详见台账。
+2. **发行版识别迭代候选**：#172/#178/#179/#200/#231/#267/#272/#292/#393/#428/#452/#535 等，可按用户反馈的 ISO 逐个补规则并加单测；#192 的实际报错（写入失败）尚缺可复现样本，保留待办；#308/#392/#395/#469 的 `7z l` exit status 2 已由失败诊断提示缓解（捕获 stderr，提示校验 ISO/升级 p7zip，tests/test_7zip_errors.py），镜像本身损坏/不完整或 p7zip 过旧需报告者自行校验。
+3. **需真机/U 盘验证（只登记不执行）**：写盘、syslinux 安装、UEFI/BIOS 引导类共 37 条（含 #513 Clonezilla RAM 模式内核 panic），需用户提供可擦除 U 盘与测试机后再逐项安排。
+4. **上游特性/超范围**：共 32 条（macOS/ARM/FreeBSD 等平台移植、Snap/Flatpak/PPA 打包、Secure Boot、多 Windows 镜像等，以及误投到本仓库的 MultiSystem 项目 issue #502/#545），fork 维持 README 中的维护边界，不承诺实现。
 5. **建议的 GitHub 操作（本轮不执行）**：优先给 `本 fork 已修` 的 open issue 回复修复说明并请报告者验证，验证后可关闭；给 `上游特性/超范围` 逐条说明维护边界；给其余条目补主题标签（需用户确认后再在 GitHub 上操作）。
 
 ---
