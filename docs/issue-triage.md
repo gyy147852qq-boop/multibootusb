@@ -1,6 +1,6 @@
 # MultiBootUSB 上游未关 issue 分类 triage
 
-> 生成日期：2026-12-24　最近更新：2026-12-26（#380/#370/#372 归入本 fork 已修、#531 归入已缓解、#449 归入上游特性/超范围，新增回归测试；随后 #436 持久化文件创建命令参数列表化，归入本 fork 已修，同步计数；随后 #498/#248/#455 待办池已修项复核归入本 fork 已修并补 #498 主题回调回归测试，同步计数）　数据源：`mbusb/multibootusb` 全部未关闭 issue（`gh issue list --state open --limit 300`）
+> 生成日期：2026-12-24　最近更新：2026-12-26（#380/#370/#372 归入本 fork 已修、#531 归入已缓解、#449 归入上游特性/超范围，新增回归测试；随后 #436 持久化文件创建命令参数列表化，归入本 fork 已修，同步计数；随后 #498/#248/#455 待办池已修项复核归入本 fork 已修并补 #498 主题回调回归测试，同步计数；随后 7z 读取 ISO 失败诊断（`list_iso()` 不再丢弃 stderr，失败时输出可操作提示并新增 tests/test_7zip_errors.py），#392/#469/#308/#395 归入本 fork 已缓解，同步计数）　数据源：`mbusb/multibootusb` 全部未关闭 issue（`gh issue list --state open --limit 300`）
 > 共 **191** 条，原始 JSON 快照保存在仓库外 `D:\Dev\oss-screen\multibootusb-audit\issues-open.json`（不提交进 git）。
 >
 > 仅做本地导出，未在 GitHub 上评论、打标签或关闭任何 issue。表格只含公开的 issue 编号、标题、年份与基于标题/正文摘要的人工判断，不含作者名等个人隐私。
@@ -12,8 +12,8 @@
 | 处置建议 | 含义 | 条数 | 占比 |
 |---|---|---:|---:|
 | 本 fork 已修 | 根因已在 fork `maintenance/bootstrap` 分支修复并有提交/测试可查（含继承上游修复），上游 issue 仍未关闭。 | 68 | 35.6% |
-| 本 fork 已缓解 | fork 已通过打包、文档、错误提示、继承上游修复或部分功能更新降低影响，但未完全复现/覆盖原 issue。 | 23 | 12.0% |
-| 待办可做 | 可在本地 Windows 环境下通过代码、测试或文档推进，无需真实 U 盘或 Linux 真机。 | 34 | 17.8% |
+| 本 fork 已缓解 | fork 已通过打包、文档、错误提示、继承上游修复或部分功能更新降低影响，但未完全复现/覆盖原 issue。 | 27 | 14.1% |
+| 待办可做 | 可在本地 Windows 环境下通过代码、测试或文档推进，无需真实 U 盘或 Linux 真机。 | 30 | 15.7% |
 | 需 Linux 真机或真实 U 盘 | 涉及写盘、真实引导、Linux 设备/文件系统行为或硬件兼容，必须在真机/真实 U 盘验证，按约定只记录不执行。 | 36 | 18.8% |
 | 上游特性/超范围 | 属于上游未实现的新功能、平台移植（macOS/ARM 等）、治理/基础设施，或依赖第三方签名/仓库，fork 不做。 | 30 | 15.7% |
 
@@ -21,26 +21,26 @@
 
 | 分类 | 条数 | 本 fork 已修 | 本 fork 已缓解 | 待办可做 | 需 Linux 真机或真实 U 盘 | 上游特性/超范围 |
 |---|---:|---:|---:|---:|---:|---:|
-| 发行版/ISO 兼容 | 51 | 24 | 2 | 20 | 2 | 3 |
+| 发行版/ISO 兼容 | 51 | 24 | 5 | 17 | 2 | 3 |
 | 启动/UEFI/GRUB | 27 | 6 | 0 | 2 | 14 | 5 |
 | 崩溃/报错 | 26 | 16 | 5 | 5 | 0 | 0 |
 | U 盘/设备与磁盘 | 22 | 5 | 0 | 0 | 17 | 0 |
 | 安装/依赖/打包 | 16 | 5 | 5 | 1 | 0 | 5 |
-| Windows | 19 | 3 | 4 | 3 | 3 | 6 |
+| Windows | 19 | 3 | 5 | 2 | 3 | 6 |
 | 功能请求/平台扩展 | 14 | 3 | 0 | 3 | 0 | 8 |
 | 网站/文档/治理 | 16 | 6 | 7 | 0 | 0 | 3 |
-| **合计** | **191** | **68** | **23** | **34** | **36** | **30** |
+| **合计** | **191** | **68** | **27** | **30** | **36** | **30** |
 
 ### 快照概况
 
 - 未关 issue 总数：**191**；按创建年份：2017 年 28 条、2018 年 66 条、2019 年 43 条、2020 年 33 条、2021 年 8 条、2022 年 5 条、2023 年 5 条、2024 年 2 条、2025 年 1 条。
 - 带标签的 issue 仅 **3** 条（`enhancement` 1、`help-wanted` 2），其余 **188** 条无标签，上游 issue 管理实际处于停滞状态。
-- 处置分布：`本 fork 已修` 68 条、`本 fork 已缓解` 23 条可直接对应 fork 提交（含继承上游修复）；`待办可做` 34 条是后续识别规则迭代的候选池；`需 Linux 真机或真实 U 盘` 36 条只登记不执行；`上游特性/超范围` 30 条建议保持原状或由维护者统一说明。
+- 处置分布：`本 fork 已修` 68 条、`本 fork 已缓解` 27 条可直接对应 fork 提交（含继承上游修复与错误提示缓解）；`待办可做` 30 条是后续识别规则迭代的候选池；`需 Linux 真机或真实 U 盘` 36 条只登记不执行；`上游特性/超范围` 30 条建议保持原状或由维护者统一说明。
 
 ## 本 fork 已合并修复对照
 
 以下编号均经 `gh` 核实状态（`gh issue list` / `gh api repos/mbusb/multibootusb/issues/<n>`）：被引用的 #539/#542/#571 实际是 **PR**（`pull_request` 字段存在、状态 open、未合并），因此不在 191 条 open issue 列表内；其余为仍处于 open 的 issue。
-2026-12-26 按 fork 提交与维护台账重新核对：`本 fork 已修` 68 条均可在下表找到提交与回归测试；继承上游修复/部分缓解的条目单列在表末。
+2026-12-26 按 fork 提交与维护台账重新核对：`本 fork 已修` 68 条均可在下表找到提交与回归测试，`本 fork 已缓解` 27 条（含继承上游修复、打包/文档缓解与 7z 读取失败诊断提示）单列在表末。
 
 | 编号 | 上游类型/状态 | fork 提交 | 对应修复 |
 |---|---|---|---|
@@ -118,11 +118,15 @@
 | #260 | issue（仍 open） | `9edfd5e` | XDG_RUNTIME_DIR 缺失时创建私有目录缓解 Qt 告警；root 无 X display 等宿主环境问题未覆盖（记为已缓解）。 |
 | #476 | issue（仍 open） | `35421d0` / `902f746` | Windows 根目录冲突检测拦截第二次安装、防止覆盖；多 Windows 共存仍不支持（记为已缓解）。 |
 | #531 | issue（仍 open） | `继承上游 9d25759 + 6a6d138 + 回归测试` | MX-19.2 ISO 模板 isolinux.cfg 的 `/antiX/vmlinuz` 命中 antix 识别，AntixConfigTweaker 对 antiX/MX>=17 注入 `buuid=`/`bdir=`，version 文件缺失时从 isolinux.cfg 或文件名解析版本号（MX-19.2 已加回归测试）；报告中的 MX-19.2 硬锁死未真机复现，记为已缓解（tests/test_mx_antix.py）。 |
+| #392 | issue（仍 open） | `4874d63` | Ubuntu 18.04 安装报 `Command '7z l "..." 2> /dev/null' returned non-zero exit status 2`：7z 读不了 ISO 多为镜像损坏/不完整或 p7zip 过旧；`list_iso()` 不再丢弃 stderr，失败时给出含 ISO 名、退出码、7z 诊断行及校验 checksum/升级 p7zip 提示的可操作消息，记为已缓解（tests/test_7zip_errors.py）。 |
+| #469 | issue（仍 open） | `4874d63` | Windows 10 安装报 exit status 2：同 #392，`list_iso()` 捕获 7z stderr 并给出可操作诊断，记为已缓解（tests/test_7zip_errors.py）。 |
+| #308 | issue（仍 open） | `4874d63` | Wifislax 安装报 7z exit status 2：同 #392，`list_iso()` 捕获 7z stderr 并给出可操作诊断，记为已缓解（tests/test_7zip_errors.py）。 |
+| #395 | issue（仍 open） | `4874d63` | Slackware 14.2 安装报 7z exit status 2：同 #392，`list_iso()` 捕获 7z stderr 并给出可操作诊断，记为已缓解（tests/test_7zip_errors.py）。 |
 | PR #571 | PR（仍 open） | `2ae9068` | 上游 `Update mbusb_gui.py`；已本地吸收为 `int(config.persistence_max_size / 1024 / 1024)`。不是 issue，不计入 191 条统计。 |
 | PR #539 | PR（仍 open） | `dec76b6` | Ubuntu live-server GRUB 菜单；已吸收为 `ubuntu.d/live-server-generic.cfg`。不是 issue，不计入 191 条统计。 |
 | PR #542 | PR（仍 open） | `dec76b6` | Finnix GRUB 菜单；已吸收为 `finnix.d/live-generic.cfg`。不是 issue，不计入 191 条统计。 |
 
-已合并修复涉及的主要 fork 提交：`2ae9068`（打包/依赖/入口诊断/PR #571）、`dec76b6`（吸收 PR #539/#542、README 重写）、`3e883c0`（现代 Ubuntu/Debian/Arch 识别与 GRUB 菜单）、`bf5f195`（入口/CLI/识别单测）、`a7c74a9`（#420/#401）、`c4bbbda`（#461）、`9edfd5e`（#510/#260）、`a0ac8f6`（#432）、`d8eba6c`（#517）、`c4e85c2`（#438）、`b8fd6e0`（#113）、`efd5538`（#484）、`9edc073`（#400）、`bdcd018`（#506/#523/#553/#567/#477/#481/#509/#225）、`eaad027`（#467）、`cd8cdd3`（#422）、`6e4e5f2`（#559）、`479c215`（#413）、`b26587b`（#503）、`d57f213`（#423）、`8c895dd`（#474/#435）、`064cac2`（#442）、`b9a8648`（#525/#486）、`0027449`（#448）、`82c8474`（#171）、`f026041`（#353）、`8a3775d`（#375）、`472374e`（#524）、`1fb767f`（#548）、`b734d0c`（#368）、`5efa1bf`（#412）、`c658143`（#421）、`0d895c4`（#396）、`23109b8`（#555）、`27a91bf`（#329）、`0ccb616`（#408）、`35421d0`/`902f746`（#476）、`c039cc5`（#389）、`674a06b`（#370）、`5b496c3`/`30128a7`/`3753f20`（#372）、`77599ff`（#380）、`8536857`（#436）；继承上游 `170b8dc`（#248）、`2660396`/`7e6aa85`（#498）。
+已合并修复涉及的主要 fork 提交：`2ae9068`（打包/依赖/入口诊断/PR #571）、`dec76b6`（吸收 PR #539/#542、README 重写）、`3e883c0`（现代 Ubuntu/Debian/Arch 识别与 GRUB 菜单）、`bf5f195`（入口/CLI/识别单测）、`a7c74a9`（#420/#401）、`c4bbbda`（#461）、`9edfd5e`（#510/#260）、`a0ac8f6`（#432）、`d8eba6c`（#517）、`c4e85c2`（#438）、`b8fd6e0`（#113）、`efd5538`（#484）、`9edc073`（#400）、`bdcd018`（#506/#523/#553/#567/#477/#481/#509/#225）、`eaad027`（#467）、`cd8cdd3`（#422）、`6e4e5f2`（#559）、`479c215`（#413）、`b26587b`（#503）、`d57f213`（#423）、`8c895dd`（#474/#435）、`064cac2`（#442）、`b9a8648`（#525/#486）、`0027449`（#448）、`82c8474`（#171）、`f026041`（#353）、`8a3775d`（#375）、`472374e`（#524）、`1fb767f`（#548）、`b734d0c`（#368）、`5efa1bf`（#412）、`c658143`（#421）、`0d895c4`（#396）、`23109b8`（#555）、`27a91bf`（#329）、`0ccb616`（#408）、`35421d0`/`902f746`（#476）、`c039cc5`（#389）、`674a06b`（#370）、`5b496c3`/`30128a7`/`3753f20`（#372）、`77599ff`（#380）、`8536857`（#436）、`4874d63`（#392/#469/#308/#395 已缓解）；继承上游 `170b8dc`（#248）、`2660396`/`7e6aa85`（#498）。
 
 ## 分类清单
 
@@ -148,12 +152,12 @@
 | 267 | lmde - "Linux Mint Debian Edition" doesnt work | 2018 | 待办可做 | LMDE 未被正确识别或引导 |
 | 272 | Can't boot ezgolinux | 2018 | 待办可做 | Ezgolinux 引导配置缺失 |
 | 292 | MorpheusArch Linux is not supported at the moment | 2018 | 待办可做 | MorpheusArch 未收录识别规则 |
-| 308 | WIFISLAX support | 2018 | 待办可做 | Wifislax 已有改写基础，需补全识别规则并验证 |
+| 308 | WIFISLAX support | 2018 | 本 fork 已缓解 | 7z 读不了 ISO 多为镜像损坏/不完整或 p7zip 过旧；本 fork 在 7z 退出码非零时不再抛原始 `returned non-zero exit status 2`，改为捕获 stderr 并提示校验 ISO/升级 p7zip，新增 tests/test_7zip_errors.py |
 | 375 | Parted magic boot errors | 2018 | 本 fork 已修 | `8a3775d`：Parted Magic 菜单的 linux16/initrd16 条目前加 grub_platform == pc 判断，UEFI 不再报缺命令；tests/test_partedmagic_menu.py。 |
 | 389 | Puppy Linux not supported | 2018 | 本 fork 已修 | `c039cc5`：Puppy 7.5 UEFI grub.cfg 的 "No KMS" 条目无 pmedia=，旧逻辑仅整文件替换 pmedia=cd 致该条目缺 pmedia/psubdir、找不到 puppy_*.sfs；rewrite_puppy_cfg() 逐行改写 linux/append 内核行补 pmedia=usbflash psubok=TRUE psubdir=/multibootusb/<iso>/；tests/test_puppy_cfg.py。 |
-| 392 | Can't install Ubuntu 18.04 | 2018 | 待办可做 | Ubuntu 18.04 安装失败，需复现早期 casper 路径问题 |
+| 392 | Can't install Ubuntu 18.04 | 2018 | 本 fork 已缓解 | 7z 读不了 ISO 多为镜像损坏/不完整或 p7zip 过旧；本 fork 在 7z 退出码非零时不再抛原始 `returned non-zero exit status 2`，改为捕获 stderr 并提示校验 ISO/升级 p7zip，新增 tests/test_7zip_errors.py |
 | 393 | Can't install Ubuntu 14.04.5 simultaneously with Ubuntu 16.04.4 | 2018 | 待办可做 | 同盘安装两个 Ubuntu 存在目录/引导冲突 |
-| 395 | Can't install Slackware 14.2 | 2018 | 待办可做 | Slackware 14.2 未正确安装或引导 |
+| 395 | Can't install Slackware 14.2 | 2018 | 本 fork 已缓解 | 7z 读不了 ISO 多为镜像损坏/不完整或 p7zip 过旧；本 fork 在 7z 退出码非零时不再抛原始 `returned non-zero exit status 2`，改为捕获 stderr 并提示校验 ISO/升级 p7zip，新增 tests/test_7zip_errors.py |
 | 396 | SystemRescueCD 5.2.2 not booting from BIOS/UEFI | 2018 | 本 fork 已修 | `0d895c4`：SystemRescueCD 5.x 条目追加 subdir=/multibootusb/<iso>；tests/test_systemrescuecd_menu.py。 |
 | 401 | PartedMagic distro detection Fails due to SuperGrubDisk detection rule | 2018 | 本 fork 已修 | `a7c74a9`：Super Grub Disk 规则移入 fallback_vector 末位，不再误判 PartedMagic；tests/test_distro.py::KeywordMisdetectionTests。 |
 | 408 | Artix Linux Support | 2018 | 本 fork 已修 | `0ccb616`：GRUB 重写保留 $2/${var} 变量展开并识别 Artix，UEFI Artix 条目正常；tests/test_artix_uefi_menu.py。 |
@@ -313,7 +317,7 @@
 | 429 | Cannot BIOS boot Windows 10 1803/1809 on git | 2018 | 待办可做 | BIOS 下 Win10 1803/1809 无法引导，与 #439 修复相关需回归 |
 | 439 | Boot to Windows installer not working | 2019 | 本 fork 已缓解 | 上游 91f494c 已修 UEFI 引导 Windows 安装器，fork 继承；待真机确认 |
 | 459 | Wrong detection of Windows ISO, detect as memdisk_iso instead | 2019 | 本 fork 已缓解 | 上游 0b504f2 已修 Windows ISO 被误判为 memdisk_iso，fork 继承 |
-| 469 | Windows 10 fails exit status 2 | 2019 | 待办可做 | Windows 10 报 exit status 2，需日志复现 |
+| 469 | Windows 10 fails exit status 2 | 2019 | 本 fork 已缓解 | 7z 读不了 ISO 多为镜像损坏/不完整或 p7zip 过旧；本 fork 在 7z 退出码非零时不再抛原始 `returned non-zero exit status 2`，改为捕获 stderr 并提示校验 ISO/升级 p7zip，新增 tests/test_7zip_errors.py |
 | 476 | Various version of Windows 10 will overwrite each other | 2019 | 本 fork 已缓解 | 35421d0 / 902f746：新增 Windows 根目录冲突检测并在 GUI/CLI/install_distro() 拦截第二次安装，避免覆盖 /bootmgr /boot /sources /EFI；仍不支持多 Windows 共存（与 #415/#261 同属架构限制）。 |
 | 522 | Error when writing Windows iso | 2020 | 需 Linux 真机或真实 U 盘 | 写 Windows ISO 报错，需真机复现 |
 | 532 | multiple window iso dose not work anymore | 2020 | 上游特性/超范围 | 多 Windows ISO 失效，同 #261/#476 架构限制 |
@@ -361,8 +365,8 @@
 
 ## 后续建议
 
-1. **待办池已修项复核留项**：#502（Ubuntu 14.04 图标缺失，缺环境）、#188（KDE io-slave 报错，缺复现）、#545（Cannot add ISO，正文无日志）、#395（Slackware 14.2，缺可复现样本）、#192（Fedora 26 netinst 写入失败，缺样本）等保留待办；#513（Clonezilla RAM 模式）、#500（Kali 持久化）本地无确定性根因，见台账。
-2. **发行版识别迭代候选**：#172/#178/#179/#200/#231/#267/#272/#292/#308/#392/#393/#428/#452/#535/#551 等，可按用户反馈的 ISO 逐个补规则并加单测；#395/#192 的实际报错（7z l exit 2 / 写入失败）尚缺可复现样本，保留待办。
+1. **待办池已修项复核留项**：#502（Ubuntu 14.04 图标缺失，缺环境）、#188（KDE io-slave 报错，缺复现）、#545（Cannot add ISO，正文无日志）、#192（Fedora 26 netinst 写入失败，缺样本）等保留待办；#513（Clonezilla RAM 模式）、#500（Kali 持久化）本地无确定性根因，见台账。
+2. **发行版识别迭代候选**：#172/#178/#179/#200/#231/#267/#272/#292/#393/#428/#452/#535/#551 等，可按用户反馈的 ISO 逐个补规则并加单测；#192 的实际报错（写入失败）尚缺可复现样本，保留待办；#308/#392/#395/#469 的 `7z l` exit status 2 已由失败诊断提示缓解（捕获 stderr，提示校验 ISO/升级 p7zip，tests/test_7zip_errors.py），镜像本身损坏/不完整或 p7zip 过旧需报告者自行校验。
 3. **需真机/U 盘验证（只登记不执行）**：写盘、syslinux 安装、UEFI/BIOS 引导类共 36 条，需用户提供可擦除 U 盘与测试机后再逐项安排。
 4. **上游特性/超范围**：共 30 条（macOS/ARM/FreeBSD 等平台移植、Snap/Flatpak/PPA 打包、Secure Boot、多 Windows 镜像等），fork 维持 README 中的维护边界，不承诺实现。
 5. **建议的 GitHub 操作（本轮不执行）**：优先给 `本 fork 已修` 的 open issue 回复修复说明并请报告者验证，验证后可关闭；给 `上游特性/超范围` 逐条说明维护边界；给其余条目补主题标签（需用户确认后再在 GitHub 上操作）。
