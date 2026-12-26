@@ -558,10 +558,11 @@ def update_mbusb_cfg_file(iso_link, usb_uuid, usb_mount, distro):
         if distro == "hbcd":
             if os.path.exists(os.path.join(usb_mount, "multibootusb", "menu.lst")):
                 _config_file = os.path.join(usb_mount, "multibootusb", "menu.lst")
-                config_file = open(_config_file, "w", encoding='utf-8')
-                string = re.sub(r'/HBCD', '/multibootusb/' + name_from_iso + '/HBCD', _config_file)
-                config_file.write(string)
-                config_file.close()
+                with open(_config_file, 'r', encoding='utf-8') as config_file:
+                    string = config_file.read()
+                string = re.sub(r'/HBCD', '/multibootusb/' + name_from_iso + '/HBCD', string)
+                with open(_config_file, 'w', encoding='utf-8') as config_file:
+                    config_file.write(string)
             with open(sys_cfg_file, "a", encoding='utf-8') as f:
                 f.write("#start " + iso_basename(config.image_path) + "\n")
                 f.write("LABEL " + label + "\n")
