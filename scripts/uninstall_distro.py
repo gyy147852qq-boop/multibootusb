@@ -52,6 +52,25 @@ class UninstallThread(threading.Thread):
         do_uninstall_distro(self.target_distro, self.uninstall_distro_dir_name)
 
 
+# Distros whose install_distro() branch extracts the whole ISO to the USB root.
+_ROOT_INSTALL_DISTROS = frozenset((
+    'windows', 'pc-unlocker', 'pc-tool', 'grub2only',
+    'generic', 'grub4dos', 'reactos',
+))
+
+
+def distro_extracts_to_usb_root(target_distro):
+    """
+    Return True when install_distro() writes the ISO contents to the USB root.
+
+    Other distros are installed below /multibootusb/<iso_name>; the paths in
+    their iso_file_list.cfg are relative to that directory, so deleting them
+    from the USB root removes shared files such as /EFI or /boot that belong
+    to MultiBootUSB itself or to another installed distro.
+    """
+    return str(target_distro or '').strip().lower() in _ROOT_INSTALL_DISTROS
+
+
 def delete_frm_file_list(iso_file_list, uninstall_distro_dir_name):
     """
     Generic way to remove files from USB disk.
@@ -125,6 +144,13 @@ def do_uninstall_distro(target_distro, uninstall_distro_dir_name):
 
     uninstall_distro_dir_name_fullpath = os.path.join(
         usb_mount, "multibootusb", uninstall_distro_dir_name)
+    multibootusb_cfg = os.path.join(uninstall_distro_dir_name_fullpath,
+                                    "multibootusb.cfg")
+    if os.path.exists(multibootusb_cfg):
+        with open(multibootusb_cfg, 'r', encoding='utf-8', errors='replace') as cfg:
+            configured_distro = cfg.read().strip()
+        if configured_distro:
+            target_distro = configured_distro
     uninstall_distro_iso_name = os.path.join(
         usb_mount, uninstall_distro_dir_name) + '.iso'
     filelist_fname = os.path.join(uninstall_distro_dir_name_fullpath,
@@ -161,7 +187,8 @@ def do_uninstall_distro(target_distro, uninstall_distro_dir_name):
     if os.path.exists(uninstall_distro_dir_name_fullpath):
         shutil.rmtree(uninstall_distro_dir_name_fullpath)
 
-    delete_frm_file_list(iso_file_list, uninstall_distro_dir_name)
+    if distro_extracts_to_usb_root(target_distro):
+        delete_frm_file_list(iso_file_list, uninstall_distro_dir_name)
 
     update_sys_cfg_file(uninstall_distro_dir_name)
     update_grub_cfg_file(uninstall_distro_dir_name)
